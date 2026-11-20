@@ -47,6 +47,13 @@ coverage/
 # Playwright session state saved by `npm run cms:login` - never commit it
 .auth/
 
+# Supabase CLI local state. supabase/.temp holds this machine's link to one project
+# (project-ref, pooler-url, linked-project.json, cli-latest, *-version). It is written by
+# `supabase link` / `supabase start`, is meaningless on another machine and goes stale on every
+# CLI upgrade - it was committed by accident and is untracked in the same commit that adds this
+# rule (git rm --cached). Never commit it.
+supabase/.temp/
+
 # Scratch / build output files - never commit (repo hygiene rule)
 tsc-*.txt
 tc-done.txt
