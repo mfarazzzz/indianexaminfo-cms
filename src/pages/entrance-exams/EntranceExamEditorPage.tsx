@@ -58,6 +58,11 @@ import { SyllabusTab } from "@/components/entrance-exams/SyllabusTab";
 // R2.1 (editor shell, CMS only): the section rail and its registry-driven data.
 import { EditorSectionRail } from "@/components/entrance-exams/EditorSectionRail";
 import { ReaderCompletenessPanel } from "@/components/entrance-exams/ReaderCompletenessPanel";
+// V1 (owner batch 12): the verify-mode panel (flag-gated, default OFF) and its
+// pure helpers. See docs/design/verify-mode.md slice B1.
+import { VerifyModePanel } from "@/components/entrance-exams/VerifyModePanel";
+import { buildVerifyFacts, VERIFY_QUEUE_HREF } from "@/lib/exams/verifyMode";
+import { flagOn } from "@/config/featureFlags";
 import { computeReaderCompleteness, type ReaderFormView, type ReaderUpdateView } from "@/lib/exams/readerCompleteness";
 import { listExamUpdates } from "@/services/examUpdatesService";
 import { buildRail, type RailItem, type RailTabId, TAB_LABELS } from "@/pages/entrance-exams/editorSections";
@@ -767,6 +772,18 @@ export function EntranceExamEditorPage() {
     dates: dateFields as { date?: string | null }[],
     hasUnsavedChanges: isDirty,
     canPublish: canPublishExam,
+  });
+
+  // V1 (owner batch 12) — the facts the Verify panel shows. Read from live form
+  // state with the SAME reads the reader-completeness checklist uses below, so the
+  // panel and the reader view can never disagree about what is stored. Pure: no
+  // fetch, no write (lib/exams/verifyMode).
+  const verifyFacts = buildVerifyFacts({
+    dates: dateFields as { date?: string | null }[],
+    vacancy: form.watch("vacancy") as string | undefined,
+    fee: (form.watch("applicationFee") as Record<string, unknown> | null) ?? null,
+    eligibility: (form.watch("eligibility") as Record<string, unknown> | null) ?? null,
+    selectionAnswered,
   });
 
   // Human label for the surface that's dirty — named in the dialog so the editor
@@ -1635,6 +1652,23 @@ export function EntranceExamEditorPage() {
             onJump={jumpToFix}
           />
         </div>
+      )}
+      {/* V1 (owner batch 12): Verify mode, slice B1 of docs/design/verify-mode.md.
+          Behind FEATURE_FLAGS.VERIFY_MODE (default OFF — see src/config/featureFlags.ts),
+          so nothing changes on screen until the owner flips it and rebuilds. The one
+          write it can trigger is handleVerifyToggle -> setExamVerification, the same
+          path the header control uses: assertPermission and trg_enforce_exam_verify
+          are untouched by this panel. Not rendered for a new, unsaved record. */}
+      {flagOn("VERIFY_MODE") && exam && (
+        <VerifyModePanel
+          facts={verifyFacts}
+          officialWebsite={watchedOfficialWebsite}
+          reasons={verifyReasons}
+          verifiedAt={verifiedStamp}
+          busy={verifying}
+          onVerify={() => void handleVerifyToggle(true)}
+          nextHref={VERIFY_QUEUE_HREF}
+        />
       )}
       {/* Tabs */}
       <div className="flex gap-0 border-b border-slate-200 bg-white rounded-t-lg overflow-x-auto">

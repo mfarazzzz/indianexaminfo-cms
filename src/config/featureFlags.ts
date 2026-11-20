@@ -15,8 +15,20 @@
  * This is a SOURCE constant, not an environment variable — changing it requires a CMS rebuild
  * (Vite inlines it at build time). The owner's standing rule: no automated UI/deploy by me.
  */
-export const FEATURE_FLAGS: Record<"SOCIAL_QUEUE", boolean> = {
+export const FEATURE_FLAGS: Record<"SOCIAL_QUEUE" | "VERIFY_MODE", boolean> = {
   SOCIAL_QUEUE: true,
+  /**
+   * V1 (owner batch 12): slice B1 of docs/design/verify-mode.md — a Verify panel in
+   * the exam editor showing the official source link, the five stored fact groups
+   * with a tick each, and one "Mark verified" button that calls the EXISTING
+   * setExamVerification path (assertPermission + trg_enforce_exam_verify unchanged).
+   *
+   * DEFAULT OFF, by the owner's instruction for this batch: the panel is mounted and
+   * tested, but no editor sees it until the owner flips this to true and rebuilds.
+   * It cannot verify anything by itself; the flag only decides whether the panel is
+   * rendered (see EntranceExamEditorPage).
+   */
+  VERIFY_MODE: false,
 };
 
 /** Read a flag without letting a typo silently disable a feature. */
