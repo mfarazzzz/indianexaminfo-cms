@@ -34,8 +34,16 @@ export default defineConfig({
     },
   },
   resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
+    alias: [
+      // The two social Edge Functions import supabase-js by URL (the Deno convention). vitest
+      // cannot resolve that specifier, so it is aliased to an in-memory double: the S1
+      // integration test then drives the REAL handler source with no network and no database
+      // (owner batch 12). Only this exact specifier is redirected.
+      {
+        find: /^https:\/\/esm\.sh\/@supabase\/supabase-js@2$/,
+        replacement: path.resolve(__dirname, './src/__tests__/mocks/supabaseJsEdge.ts'),
+      },
+      { find: '@', replacement: path.resolve(__dirname, './src') },
+    ],
   },
 })
