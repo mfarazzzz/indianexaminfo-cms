@@ -405,3 +405,11 @@ LIVE on the host (build stamp `1657a20` confirmed 8 Nov — push to main, the ho
 confirm the admin build stamp) ·
 `kill_switch` and `dry_run` are ON, so nothing can post until you change those deliberately.
 Channel management exists in the UI (super-admin only) — §6 step 3.
+
+**Deployed state after owner batch 12 (20 Nov 2026, nothing pushed by the assistant):** frontend
+`e687963`, CMS `c2d7f29`, Edge Functions **v4 — unchanged, no function was deployed in this
+batch**. The social code that shipped in batch 12 is test-only plus one read-only CMS panel
+(S2): `setExamVerification` and the publish worker are untouched, `kill_switch` and `dry_run`
+stay ON, and the queue still holds 0 rows — which is why the pipeline was proven by the S1
+integration test against a mocked Supabase client and a mocked Telegram `fetch`, not by a live
+dry run.
