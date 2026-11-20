@@ -160,3 +160,52 @@ describe("the vacancy window card", () => {
     expect(screen.getByText("Links")).toBeTruthy();
   });
 });
+
+describe("the Telegram preview on the edit page (owner batch 12, S2)", () => {
+  const loaded = () => vacancy({
+    state: "all-india",
+    notificationDate: "2026-10-01", applicationStartDate: "2026-10-05", applicationEndDate: "2026-11-30",
+    officialNotificationUrl: "https://uphealth.up.gov.in/n.pdf",
+    vacancyCount: 5244,
+    verifiedAt: "2026-10-02T09:00:00Z",
+  });
+
+  it("renders the exact caption and the /go/ link for the row that is open", async () => {
+    mount(loaded());
+    const text = (await screen.findByTestId("caption-preview-text")).textContent ?? "";
+    expect(text).toContain("<b>UP Swasthya Vibhag Ambulance Driver Bharti 2026</b>");
+    expect(text).toContain("UP Directorate of Health");
+    // The region LABEL, not the stored slug — the same word social-candidate resolves.
+    expect(text).toContain("All India");
+    expect(text).not.toContain("all-india");
+    expect(text).toContain("5,244 posts");
+    expect(text).toContain("Last date:");
+    expect(screen.getByTestId("caption-preview-url").getAttribute("href"))
+      .toBe("https://www.indianexaminfo.com/go/up-swasthya-vibhag-ambulance-driver-2026");
+    // Published and verified: nothing would block the candidate.
+    expect(screen.getByTestId("caption-preview-ready")).toBeTruthy();
+  });
+
+  it("follows the form live, before saving, and never writes", async () => {
+    mount(loaded());
+    await screen.findByTestId("caption-preview-text");
+    expect(screen.getByTestId("caption-preview-text").textContent).toContain("Last date:");
+
+    fireEvent.change(screen.getByLabelText("Application End (Last Date)"), { target: { value: "" } });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("caption-preview-text").textContent).not.toContain("Last date");
+    });
+    expect(screen.getByTestId("caption-preview-omitted").textContent).toContain("last date");
+    // A preview is a render, not a save: nothing was updated.
+    expect(svc.updateSarkariNaukri).not.toHaveBeenCalled();
+    expect(svc.createSarkariNaukri).not.toHaveBeenCalled();
+  });
+
+  it("states the refusals for a draft that has not been verified", async () => {
+    mount(vacancy({ state: "all-india", workflowStatus: "draft", verifiedAt: null }));
+    const refusals = await screen.findByTestId("caption-preview-refusals");
+    expect(refusals.textContent).toContain("not published");
+    expect(refusals.textContent).toContain("not verified");
+  });
+});

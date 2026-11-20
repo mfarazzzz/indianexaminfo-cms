@@ -39,6 +39,7 @@ import {
 import { proposeVacancySlug } from "@/lib/vacancy/vacancySlug";
 import { jobPostingGaps } from "@/lib/vacancy/jobPostingGaps";
 import { getErrorMessage } from "@/lib/utils";
+import { CaptionPreview } from "@/components/shared/CaptionPreview";
 
 interface QuickAddForm {
   title: string;
@@ -577,6 +578,27 @@ export function VacancyQuickAddPage() {
           </div>
         </div>
       </div>
+
+      {/* ── The Telegram preview (owner batch 12, S2) ────────────────────────
+          Read-only. It is BELOW step 3 on purpose: the caption is built from the row's
+          columns, so it is shown once the values exist. A draft is never a candidate —
+          the card says so in those words rather than hiding the refusal. */}
+      <CaptionPreview
+        form={{
+          title: form.title,
+          organization: form.organization,
+          stateLabel,
+          vacancyCount: form.vacancyCount,
+          applicationEndDate: form.applicationEndDate || null,
+          slug: form.slug,
+          // This page only ever creates a draft, and a draft is never verified.
+          workflowStatus: "draft",
+          verifiedAt: null,
+          notificationDate: form.notificationDate || null,
+          applicationStartDate: form.applicationStartDate || null,
+          officialNotificationUrl: form.officialNotificationUrl || null,
+        }}
+      />
 
       {/* ── The duplicate gate ───────────────────────────────────────────── */}
       {(checking || duplicates.length > 0) && (

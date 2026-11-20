@@ -208,4 +208,27 @@ describe("Quick add from notice", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it("S2 — previews the Telegram post for the values in step 3, and writes nothing", async () => {
+    mount();
+    type("quick-official-url", OFFICIAL_URL);
+    await fillRequiredFields();
+
+    const text = screen.getByTestId("caption-preview-text").textContent ?? "";
+    expect(text).toContain("<b>Uttar Pradesh Police Constable Recruitment 2026</b>");
+    // The region LABEL, resolved from the loaded regions list.
+    expect(text).toContain("Uttar Pradesh");
+    expect(text).not.toContain("uttar-pradesh");
+    expect(screen.getByTestId("caption-preview-url").getAttribute("href"))
+      .toBe("https://www.indianexaminfo.com/go/up-police-constable-2026");
+
+    // This page only creates drafts, so the card must say a candidate cannot exist yet
+    // rather than showing a green light over a row that the queue would refuse.
+    const refusals = screen.getByTestId("caption-preview-refusals");
+    expect(refusals.textContent).toContain("not published");
+    expect(refusals.textContent).toContain("not verified");
+
+    // Reading the preview is not a write.
+    expect(svc.createSarkariNaukri).not.toHaveBeenCalled();
+  });
 });

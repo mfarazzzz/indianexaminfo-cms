@@ -109,7 +109,12 @@ describe("Save + Verify", () => {
     fireEvent.click(await screen.findByTestId("vacancy-save-and-verify"));
 
     await waitFor(() => {
-      expect(screen.getByText(/Verified/)).toBeTruthy();
+      // The page carries several "Verified" strings — the status line under the Verify
+      // button, the checklist item, and (owner batch 12) the Telegram preview's JobPosting
+      // checklist. Matching the word anywhere on the page was already ambiguous; this names
+      // the element that actually records the state.
+      expect(screen.getByTestId("vacancy-checklist").textContent)
+        .toContain("✓ Verified against the notice");
     });
     expect(screen.queryByText("Unverified")).toBeNull();
   });

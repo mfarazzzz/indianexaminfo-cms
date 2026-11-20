@@ -10,6 +10,7 @@ import {
 } from "@/services/sarkariNaukriService";
 import { getRegions, type Region } from "@/services/regionService";
 import { OpenReportsBanner } from "@/components/messages/OpenReportsBanner";
+import { CaptionPreview } from "@/components/shared/CaptionPreview";
 
 // Verification is enforced server-side by the DB trigger (migration
 // 20260927140000_sarkari_verification_trigger.sql). That migration is APPLIED to
@@ -196,6 +197,13 @@ export function SarkariNaukriEditPage() {
   const isExam = item.recruitmentType === "exam";
 
   /**
+   * The region LABEL for the Telegram preview (owner batch 12, S2). social-candidate resolves
+   * the same label from `regions` before it builds a caption, so the preview shows the word a
+   * reader would see ("Uttar Pradesh") rather than the slug that is stored on the row.
+   */
+  const stateLabel = regions.find((r) => r.slug === item.state)?.label ?? "";
+
+  /**
    * Owner batch 7, C2a — the one-screen checklist. These are the five fields a vacancy needs
    * before its "last date" appears to a reader and before it can show as a Google job
    * listing, plus the verification that the notice was actually checked, in the order they
@@ -312,6 +320,27 @@ export function SarkariNaukriEditPage() {
           ))}
         </ul>
       </div>
+
+      {/* Owner batch 12, S2 — the read-only Telegram preview. It sits directly under the
+          vacancy window because that is the card whose five fields build the caption, so the
+          effect of each edit is visible in the same glance. Nothing here writes: no row is
+          created, no candidate is queued — it renders the text a post WOULD carry, and names
+          the reasons social-candidate would refuse the row. */}
+      <CaptionPreview
+        form={{
+          title: item.title ?? "",
+          organization: item.organization ?? "",
+          stateLabel,
+          vacancyCount: item.vacancyCount ?? null,
+          applicationEndDate: item.applicationEndDate ?? null,
+          slug: item.slug ?? "",
+          workflowStatus: item.workflowStatus ?? "draft",
+          verifiedAt,
+          notificationDate: item.notificationDate ?? null,
+          applicationStartDate: item.applicationStartDate ?? null,
+          officialNotificationUrl: item.officialNotificationUrl ?? null,
+        }}
+      />
 
       {/* Recruitment Type Toggle */}
       <div className="rounded-lg border border-slate-200 bg-white p-4">
