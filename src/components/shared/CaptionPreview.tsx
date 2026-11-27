@@ -11,10 +11,11 @@
  * moment — a half-filled draft shows an honest half-built caption instead of an error.
  */
 import { AlertTriangle, Ban, MessageSquare, Eye } from "lucide-react";
-import { previewVacancyCaption, type VacancyCaptionForm } from "@/lib/social/captionPreview";
+import { previewVacancyCaption, previewManualSocialCopy, type VacancyCaptionForm } from "@/lib/social/captionPreview";
 
-export function CaptionPreview({ form }: { form: VacancyCaptionForm }) {
+export function CaptionPreview({ form, savedForm }: { form: VacancyCaptionForm; savedForm?: VacancyCaptionForm }) {
   const preview = previewVacancyCaption(form);
+  const manualCopy = savedForm ? previewManualSocialCopy(savedForm) : [];
 
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-5" data-testid="caption-preview-card">
@@ -75,6 +76,18 @@ export function CaptionPreview({ form }: { form: VacancyCaptionForm }) {
           </ul>
         </div>
       )}
+
+      <section className="mt-4 border-t border-slate-200 pt-3" data-testid="manual-social-copy">
+        <h3 className="text-sm font-semibold">Manual social copy — no automatic posting</h3>
+        <p className="mt-1 text-xs text-slate-500">Only saved, published, verified fields are used. Editing clears this copy; save, verify and reload to review the saved version.</p>
+        {manualCopy.length === 0 ? <p className="mt-2 text-xs text-amber-800">No copy-ready post yet: save and verify a published vacancy with its official notice link.</p> : manualCopy.map((post) => (
+          <details key={post.platform} className="mt-2 text-xs">
+            <summary>{post.platform} — select and copy</summary>
+            <textarea aria-label={`${post.platform} copy`} readOnly value={post.text} rows={7} className="mt-2 w-full rounded border border-slate-200 p-2" />
+            <p className="mt-1 text-slate-500">{post.imageGuidance}</p>
+          </details>
+        ))}
+      </section>
 
       {preview.refusals.length > 0 ? (
         <div className="mt-3 rounded border border-red-200 bg-red-50 p-3" data-testid="caption-preview-refusals">

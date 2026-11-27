@@ -11,7 +11,7 @@
  * list comes from JOBPOSTING_GATES rather than a second hand-kept copy.
  */
 import { describe, it, expect } from "vitest";
-import { previewVacancyCaption, type VacancyCaptionForm } from "./captionPreview";
+import { previewVacancyCaption, previewManualSocialCopy, type VacancyCaptionForm } from "./captionPreview";
 import { buildVacancyCaption, TELEGRAM_CAPTION_MAX } from "../../../supabase/functions/_shared/social.ts";
 import { JOBPOSTING_GATES } from "@/lib/utils/vacancyBulkOps";
 
@@ -130,6 +130,35 @@ describe("the refusals are the ones social-candidate actually applies", () => {
 
   it("refuses a row with no title", () => {
     expect(previewVacancyCaption(form({ title: "" })).refusals.some((r) => r.includes("no title"))).toBe(true);
+  });
+});
+
+describe("manual copy for three platforms", () => {
+  it("uses the same checked structured facts without Telegram markup", () => {
+    const posts = previewManualSocialCopy(form(), SITE);
+    expect(posts.map((p) => p.platform)).toEqual(["WhatsApp channel", "Facebook page", "Instagram"]);
+    for (const post of posts) {
+      expect(post.text).toContain("UP Police Constable 2026");
+      expect(post.text).toContain("5,244 posts");
+      expect(post.text).toContain(`${SITE}/go/${COMPLETE.slug}`);
+      expect(post.text).not.toContain("<b>");
+      expect(post.imageGuidance).toMatch(/\d+ × \d+ px/);
+    }
+    expect(posts[2].imageGuidance).toContain("not clickable");
+  });
+
+  it.each([{ verifiedAt: null }, { workflowStatus: "draft" }, { officialNotificationUrl: null }, { slug: "zz-test-x" }])("refuses unchecked or reference data (%j)", (over) => {
+    expect(previewManualSocialCopy(form(over), SITE)).toEqual([]);
+  });
+
+  it("omits missing facts rather than making them up", () => {
+    const posts = previewManualSocialCopy(form({ vacancyCount: null, applicationEndDate: null }), SITE);
+    expect(posts[0].text).not.toMatch(/posts|Last date|undefined|null/);
+  });
+
+  it("restores literal field characters without interpreting nested HTML", () => {
+    const posts = previewManualSocialCopy(form({ title: "A & B <b>Recruitment</b>" }), SITE);
+    expect(posts[0].text).toContain("A & B <b>Recruitment</b>");
   });
 });
 

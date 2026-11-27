@@ -76,6 +76,16 @@ describe("the Telegram preview card", () => {
     expect(screen.getByTestId("caption-preview-text").textContent).not.toContain("5,244");
   });
 
+  it("offers manual copy only when a saved verified snapshot is supplied", () => {
+    const { rerender } = render(<CaptionPreview form={COMPLETE} savedForm={COMPLETE} />);
+    for (const platform of ["WhatsApp channel", "Facebook page", "Instagram"]) {
+      expect(screen.getByRole("textbox", { name: `${platform} copy`, hidden: true }).getAttribute("readonly")).not.toBeNull();
+    }
+    rerender(<CaptionPreview form={{ ...COMPLETE, vacancyCount: "12" }} />);
+    expect(screen.queryByRole("textbox", { name: "Instagram copy", hidden: true })).toBeNull();
+    expect(screen.getByTestId("manual-social-copy").textContent).toContain("No copy-ready post yet");
+  });
+
   it("has no way to write: no service import, no client, no insert", () => {
     const source = readFileSync(resolve(__dirname, "CaptionPreview.tsx"), "utf8");
     expect(source).not.toMatch(/from\s+"@\/services\//);

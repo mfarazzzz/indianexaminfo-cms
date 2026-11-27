@@ -45,6 +45,25 @@ export interface VacancyCaptionForm {
   officialNotificationUrl?: string | null;
 }
 
+export interface ManualSocialCopy {
+  platform: "WhatsApp channel" | "Facebook page" | "Instagram";
+  text: string;
+  imageGuidance: string;
+}
+
+/** Manual copy uses the same structured caption, never notice prose or an AI completion. */
+export function previewManualSocialCopy(form: VacancyCaptionForm, siteUrl = SITE.frontendUrl): ManualSocialCopy[] {
+  const preview = previewVacancyCaption(form, siteUrl);
+  if (preview.refusals.length || preview.truncated || !form.officialNotificationUrl?.trim()) return [];
+  const text = preview.caption.replace(/<\/?b>/g, "")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  return [
+    { platform: "WhatsApp channel", text, imageGuidance: "Suggested image: 1080 × 1080 px. Use only checked facts; include the source and last date only when present." },
+    { platform: "Facebook page", text, imageGuidance: "Suggested image: 1200 × 630 px. Check phone cropping and keep essential text away from the edges." },
+    { platform: "Instagram", text, imageGuidance: "Suggested feed image: 1080 × 1350 px; story: 1080 × 1920 px. Caption URLs are not clickable: set and check the reader link in your profile before posting." },
+  ];
+}
+
 export interface CaptionPreview {
   /** The exact text social-publish would send, Telegram HTML included. */
   caption: string;
