@@ -3,7 +3,7 @@
 -- Owner batch 14. NOT APPLIED. The owner's word is: "APPLY FOOTER RESOURCES"
 -- ============================================================================
 --
--- THE PROBLEM (verified on the LIVE database 2026-11-20, read-only)
+-- THE PROBLEM (verified on the LIVE database 2026-11-24, read-only)
 -- /resources is one of the last two orphans in the live crawl. Measured against the live
 -- sitemap after the f002201 deploy (qa/parity/crawl-hygiene-live-postpush.txt,
 -- 2026-11-20T17:59:28Z, 873 URLs crawled, all 200):
@@ -41,7 +41,7 @@
 -- "All Resources", url /resources, in the same column, with the next free id in
 -- the same …002x series. Nothing existing is updated, reordered or deleted.
 --
--- Live counts this proposal was written against (single SELECT, 2026-11-20):
+-- Live counts this proposal was written against (single SELECT, 2026-11-24):
 --   menu_items rows, all menus ..................... 168
 --   menu_items rows in footer-nav ..................  27
 --   footer-nav rows pointing at /resources .........   0
@@ -56,10 +56,14 @@
 -- appears after the next revalidation/redeploy of the frontend, not on a restart.
 --
 -- ROLLBACK: the block at the bottom deletes exactly this row, by id AND url AND
--- label, and is safe to run at any time (it deletes nothing else, ever).
+-- label, menu, position and proposal marker. Rollback also needs owner approval
+-- and fresh counts; it refuses a row that has since been edited.
 -- ---------------------------------------------------------------------------
 
 BEGIN;
+
+-- Serialize this guarded insert with other menu edits; only after owner approval.
+LOCK TABLE public.menu_items IN SHARE ROW EXCLUSIVE MODE;
 
 -- ── PRE-FLIGHT: what the Resources column says right now ────────────────────
 SELECT mi.id, mi.label, mi.url, mi.column_index, mi.order_index, mi.is_active
@@ -91,7 +95,7 @@ SELECT
   true,
   'link',
   2,
-  '{}'::jsonb
+  '{"proposal":"batch14-footer-resources"}'::jsonb
 WHERE
   -- the footer menu is the one this file names, and it is still called footer-nav
   EXISTS (SELECT 1 FROM public.menus m
@@ -100,14 +104,18 @@ WHERE
   -- the Resources heading is still the heading of column 2
   AND EXISTS (SELECT 1 FROM public.menu_items h
                WHERE h.id = 'f6000000-0000-0000-0000-000000000020'::uuid
+                 AND h.menu_id = 'a1000000-0000-0000-0000-000000000003'::uuid
                  AND h.label = 'Resources'
                  AND h.url IS NULL
+                 AND h.item_type = 'heading'
+                 AND h.is_active = true
+                 AND h.order_index = 0
                  AND h.column_index = 2)
   -- column 2 is still exactly the seven rows listed above
   AND (SELECT count(*) FROM public.menu_items mi
         JOIN public.menus m ON m.id = mi.menu_id
        WHERE m.slug = 'footer-nav' AND mi.column_index = 2) = 7
-  -- footer-nav still has the 27 rows counted on 2026-11-20
+  -- footer-nav still has the 27 rows counted on 2026-11-24
   AND (SELECT count(*) FROM public.menu_items mi
         JOIN public.menus m ON m.id = mi.menu_id
        WHERE m.slug = 'footer-nav') = 27
@@ -134,4 +142,8 @@ COMMIT;
 -- DELETE FROM public.menu_items
 --  WHERE id = 'f6000000-0000-0000-0000-000000000027'
 --    AND url = '/resources'
---    AND label = 'All Resources';
+--    AND label = 'All Resources'
+--    AND menu_id = 'a1000000-0000-0000-0000-000000000003'
+--    AND column_index = 2 AND order_index = 7 AND parent_id IS NULL
+--    AND item_type = 'link' AND is_active = true AND opens_in_new_tab = false
+--    AND metadata = '{"proposal":"batch14-footer-resources"}'::jsonb;
