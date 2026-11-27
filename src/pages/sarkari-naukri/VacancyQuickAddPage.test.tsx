@@ -194,6 +194,45 @@ describe("Quick add from notice", () => {
     expect(svc.createSarkariNaukri).not.toHaveBeenCalled();
   });
 
+  it("fails closed on a duplicate-read error and preserves the form for retry", async () => {
+    svc.findVacancyDuplicates.mockRejectedValue(new Error("database unavailable"));
+    mount();
+    await fillRequiredFields();
+    fireEvent.click(screen.getByRole("button", { name: /Create draft/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("VACANCY-DUPLICATE-CHECK");
+    expect(svc.createSarkariNaukri).not.toHaveBeenCalled();
+    expect(val("quick-title")).toContain("Police Constable");
+    svc.findVacancyDuplicates.mockResolvedValue([]);
+    fireEvent.click(screen.getByRole("button", { name: /Create draft/i }));
+    await waitFor(() => expect(svc.createSarkariNaukri).toHaveBeenCalledTimes(1));
+  });
+
+  it("locks creation while the final duplicate check is still pending", async () => {
+    let finish!: (hits: never[]) => void;
+    svc.findVacancyDuplicates.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
+    mount();
+    await fillRequiredFields();
+    const button = screen.getByRole("button", { name: /Create draft/i });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(button).toBeDisabled();
+    expect(svc.findVacancyDuplicates).toHaveBeenCalledTimes(1);
+    expect(svc.createSarkariNaukri).not.toHaveBeenCalled();
+    finish([]);
+    await waitFor(() => expect(svc.createSarkariNaukri).toHaveBeenCalledTimes(1));
+  });
+
+  it("reports a draft-insert error id without erasing the editor's values", async () => {
+    svc.createSarkariNaukri.mockRejectedValue(new Error("insert refused"));
+    const { toast } = await import("sonner");
+    mount();
+    await fillRequiredFields();
+    fireEvent.click(screen.getByRole("button", { name: /Create draft/i }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("VACANCY-DRAFT-CREATE")));
+    expect(val("quick-slug")).toBe("up-police-constable-2026");
+    expect(screen.getByRole("button", { name: /Create draft/i })).not.toBeDisabled();
+  });
+
   it("never fetches a URL — no new network surface", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);

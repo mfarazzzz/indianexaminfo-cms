@@ -20,7 +20,7 @@
  *     the 361 existing vacancies; a hit is shown as a LINK to the existing row
  *     instead of a second copy of the same notice.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Loader2, Wand2, Save, Check, AlertTriangle, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
@@ -109,6 +109,9 @@ export function VacancyQuickAddPage() {
   const [duplicates, setDuplicates] = useState<VacancyDuplicateHit[]>([]);
   const [checking, setChecking] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [duplicateError, setDuplicateError] = useState<string | null>(null);
+  const createPending = useRef(false);
+  const duplicateRequest = useRef(0);
 
   useEffect(() => {
     getRegions().then(setRegions).catch(() => setRegions([]));
@@ -223,23 +226,31 @@ export function VacancyQuickAddPage() {
       setDuplicates([]);
       return;
     }
+    const request = ++duplicateRequest.current;
     setChecking(true);
     try {
-      setDuplicates(await findVacancyDuplicates(form.slug, form.title));
+      const hits = await findVacancyDuplicates(form.slug, form.title);
+      if (request === duplicateRequest.current) {
+        setDuplicates(hits);
+        setDuplicateError(null);
+      }
     } catch {
-      setDuplicates([]);
+      if (request === duplicateRequest.current) {
+        setDuplicateError("Duplicate check unavailable. Creating a draft requires a successful recheck. Error id: VACANCY-DUPLICATE-CHECK");
+      }
     } finally {
-      setChecking(false);
+      if (request === duplicateRequest.current) setChecking(false);
     }
   }, [form.slug, form.title]);
 
   useEffect(() => {
     const t = setTimeout(() => { void runDuplicateCheck(); }, 700);
-    return () => clearTimeout(t);
+    return () => { clearTimeout(t); duplicateRequest.current++; };
   }, [runDuplicateCheck]);
 
   // ── Create (DRAFT ONLY) ────────────────────────────────────────────────────
   const handleCreate = async () => {
+    if (createPending.current) return;
     if (!form.title.trim()) { toast.error("Title is required"); return; }
     if (!form.slug.trim()) { toast.error("Slug is required"); return; }
     if (!form.organization.trim()) { toast.error("Organization is required"); return; }
@@ -252,15 +263,18 @@ export function VacancyQuickAddPage() {
     }
 
     // The duplicate gate: never create a second copy of a notice we already have.
-    const hits = await findVacancyDuplicates(form.slug, form.title);
-    if (hits.length > 0) {
-      setDuplicates(hits);
-      toast.error("This notice is already in the table — open the existing row instead.");
-      return;
-    }
-
+    createPending.current = true;
     setCreating(true);
+    let stage = "duplicate";
     try {
+      const hits = await findVacancyDuplicates(form.slug, form.title);
+      setDuplicateError(null);
+      if (hits.length > 0) {
+        setDuplicates(hits);
+        toast.error("This notice is already in the table — open the existing row instead.");
+        return;
+      }
+      stage = "create";
       const created = await createSarkariNaukri({
         slug: form.slug.trim(),
         title: form.title.trim(),
@@ -283,8 +297,13 @@ export function VacancyQuickAddPage() {
       toast.success("Draft created. Fill the rest and publish when it is checked.");
       navigate(`/vacancies/${created.id}`);
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      const message = stage === "duplicate"
+        ? "Duplicate check failed — nothing created. Your form is unchanged. Error id: VACANCY-DUPLICATE-CHECK"
+        : `Could not create the draft. Your form is unchanged. Error id: VACANCY-DRAFT-CREATE. ${getErrorMessage(err)}`;
+      if (stage === "duplicate") setDuplicateError(message);
+      toast.error(message);
     } finally {
+      createPending.current = false;
       setCreating(false);
     }
   };
@@ -601,6 +620,7 @@ export function VacancyQuickAddPage() {
       />
 
       {/* ── The duplicate gate ───────────────────────────────────────────── */}
+      {duplicateError && <p role="alert" className="text-sm text-red-700">{duplicateError}</p>}
       {(checking || duplicates.length > 0) && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4" data-testid="quick-add-duplicates">
           {checking && (
