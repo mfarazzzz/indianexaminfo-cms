@@ -70,10 +70,20 @@ Deno.serve(async (req) => {
     return json({ ok: false, error: "unauthorized" }, 401);
   }
   let body: { source_type?: string; source_id?: string; event?: string; channel?: string; page_url?: string };
-  try { body = await req.json(); } catch { return json({ ok: false, error: "bad json" }, 400); }
+  try {
+    const raw = await req.text();
+    if (new TextEncoder().encode(raw).byteLength > 4096) return json({ ok: false, error: "body too large" }, 413);
+    body = JSON.parse(raw);
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("bad body");
+  } catch { return json({ ok: false, error: "bad json" }, 400); }
 
   const { source_type = "exam", source_id, event = "published", channel = "telegram", page_url = "" } = body;
-  if (!source_id) return json({ ok: false, error: "source_id required" }, 400);
+  if (typeof source_id !== "string" || !source_id) return json({ ok: false, error: "source_id required" }, 400);
+  // Batch 14 — only the channel and source kinds the worker can actually handle become drafts.
+  if (channel !== "telegram" || (source_type !== "exam" && source_type !== VACANCY_SOURCE_TYPE) ||
+      typeof event !== "string" || !event || typeof page_url !== "string") {
+    return json({ ok: false, error: "unsupported channel, source type or event" }, 400);
+  }
 
   const supabase = createClient(SUPABASE_URL, ANON_KEY, {
     global: { headers: { Authorization: authHeader } }, auth: { persistSession: false },
@@ -97,8 +107,9 @@ Deno.serve(async (req) => {
     .eq("exam_id", source_id).maybeSingle();
   if (error || !exam) return json({ ok: false, error: "exam not found" }, 404);
 
-  const { data: meta } = await supabase.from("exams").select("name, slug, pillar, official_website")
+  const { data: meta, error: metaErr } = await supabase.from("exams").select("name, slug, pillar, official_website")
     .eq("id", source_id).maybeSingle();
+  if (metaErr) return json({ ok: false, error: "exam details unavailable — nothing queued" }, 503);
   if (!meta) return json({ ok: false, error: "exam meta missing" }, 404);
 
   const landing = await resolveLanding(meta.slug, page_url);
@@ -201,9 +212,11 @@ async function vacancyCandidate(
 
   // The state LABEL ("Uttar Pradesh"), never the slug. `regions` is readable by everyone
   // (its policy is `using true`), and a missing label only drops one line of the caption.
+  // A FAILED read is different: the caption would silently differ from the preview, so stop.
   let stateLabel = "";
   if (vac.state) {
-    const { data: region } = await supabase.from("regions").select("label").eq("slug", vac.state).maybeSingle();
+    const { data: region, error: regionErr } = await supabase.from("regions").select("label").eq("slug", vac.state).maybeSingle();
+    if (regionErr) return json({ ok: false, error: "region label unavailable — nothing queued" }, 503);
     stateLabel = region?.label ?? "";
   }
 

@@ -33,6 +33,8 @@ export interface FakeState {
   rpc: Record<string, (args?: FakeRow) => FakeResult>;
   /** Every rpc call, in order — used to prove the worker never even claims under a kill switch. */
   rpcCalls: Array<{ name: string; args?: FakeRow }>;
+  /** Inject database failures by table and operation, without touching a live client. */
+  errors: Record<string, unknown>;
 }
 
 let current: FakeState | null = null;
@@ -44,7 +46,7 @@ export function installFakeState(state: FakeState): void {
 
 /** An empty state: no rows, no rpcs, no calls. Each test fills in what it needs. */
 export function makeFakeState(): FakeState {
-  return { db: {}, rpc: {}, rpcCalls: [] };
+  return { db: {}, rpc: {}, rpcCalls: [], errors: {} };
 }
 
 function state(): FakeState {
@@ -68,6 +70,7 @@ class Query implements PromiseLike<FakeResult> {
   private opts: { onConflict?: string; ignoreDuplicates?: boolean } | undefined;
   private readonly filters: Array<(r: FakeRow) => boolean> = [];
   private limitN: number | null = null;
+  private returnSelected = false;
 
   constructor(private readonly st: FakeState, private readonly table: string) {}
 
@@ -81,6 +84,7 @@ class Query implements PromiseLike<FakeResult> {
   }
 
   select(_columns?: string): this {
+    if (this.op === "update") this.returnSelected = true;
     return this;
   }
 
@@ -124,6 +128,8 @@ class Query implements PromiseLike<FakeResult> {
   }
 
   private run(): FakeResult {
+    const error = this.st.errors[`${this.table}.${this.op}`];
+    if (error) return { data: null, error };
     if (this.op === "select") {
       const rows = this.matched();
       return { data: this.limitN === null ? rows : rows.slice(0, this.limitN), error: null };
@@ -145,11 +151,15 @@ class Query implements PromiseLike<FakeResult> {
       return { data: null, error: null };
     }
     for (const row of this.matched()) Object.assign(row, this.payload as FakeRow);
-    return { data: null, error: null };
+    return { data: this.returnSelected ? this.matched() : null, error: null };
   }
 
   single(): Promise<FakeResult> {
-    return Promise.resolve({ data: this.matched()[0] ?? null, error: null });
+    const result = this.run();
+    if (result.error) return Promise.resolve(result);
+    const rows = Array.isArray(result.data) ? result.data : [];
+    if (rows.length > 1) return Promise.resolve({ data: null, error: { message: "multiple rows" } });
+    return Promise.resolve({ data: rows[0] ?? null, error: null });
   }
 
   maybeSingle(): Promise<FakeResult> {

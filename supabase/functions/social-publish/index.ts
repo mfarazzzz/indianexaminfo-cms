@@ -7,7 +7,7 @@
  * Deployed WITH verify_jwt (default): the browser "Run due queue" button calls this
  * with the signed-in user's JWT; the function then uses its OWN service-role key (from
  * env) for the privileged writes (claim + status='sent', which the staff trigger blocks).
- * TG_BOT_TOKEN is read once, used only in the Authorization header, and NEVER put in
+ * TG_BOT_TOKEN is read once, used only inside the Telegram request URL, and NEVER put in
  * a payload, a caption, or a log line (redactError guards the error path).
  *
  * Owner batch 9:
@@ -57,47 +57,78 @@ Deno.serve(async (req) => {
   const authHeader = req.headers.get("authorization") ?? "";
   if (!authHeader.startsWith("Bearer ") || !SERVICE_KEY) return json({ ok: false, error: "unauthorized" }, 401);
   let body: { limit?: number; channel?: string; action?: string; channel_id?: string };
-  try { body = await req.json(); } catch { body = {}; }
+  try {
+    const raw = await req.text();
+    if (new TextEncoder().encode(raw).byteLength > 4096) return json({ ok: false, error: "body too large" }, 413);
+    body = JSON.parse(raw);
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("bad body");
+  } catch { return json({ ok: false, error: "bad json" }, 400); }
   const channel = body.channel ?? "telegram";
-  const limit = Math.min(Math.max(body.limit ?? 10, 1), 50);
+  if (channel !== "telegram" || (body.action && body.action !== "check_channel")) return json({ ok: false, error: "unsupported action or channel" }, 400);
+  if (body.limit !== undefined && (!Number.isSafeInteger(body.limit) || body.limit < 1)) return json({ ok: false, error: "limit must be a positive integer" }, 400);
+  const limit = Math.min(body.limit ?? 10, 50);
 
   const supabase = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
   // ── P3: "Check channel" — READ-ONLY, and deliberately BEFORE the kill switch ──
   // It posts nothing, and the moment an operator needs it is while the switch is
   // still on, so the kill_switch short-circuit below must not swallow it.
+  const caller = createClient(SUPABASE_URL, ANON_KEY, {
+    global: { headers: { Authorization: authHeader } }, auth: { persistSession: false },
+  });
   if (body.action === "check_channel") {
-    const caller = createClient(SUPABASE_URL, ANON_KEY, {
-      global: { headers: { Authorization: authHeader } }, auth: { persistSession: false },
-    });
     return await checkChannel(caller, String(body.channel_id ?? ""), json);
   }
+  const { data: allowed, error: permissionErr } = await caller.rpc("current_user_has_permission", { perm_slug: "manage_social" });
+  if (permissionErr || allowed !== true) return json({ ok: false, error: "Could not authorize queue execution", sent: 0 }, 403);
 
-  const { data: cfg } = await supabase.from("social_config").select("kill_switch, dry_run, telegram_daily_cap").eq("id", 1).single();
-  if (cfg?.kill_switch) return json({ ok: true, killed: true, sent: 0 });   // ship OFF → nothing happens
+  const { data: cfg, error: cfgErr } = await supabase.from("social_config").select("kill_switch, dry_run, telegram_daily_cap").eq("id", 1).single();
+  if (cfgErr || !cfg || typeof cfg.kill_switch !== "boolean" || typeof cfg.dry_run !== "boolean" ||
+      !Number.isSafeInteger(cfg.telegram_daily_cap) || cfg.telegram_daily_cap < 0) {
+    return json({ ok: false, error: "Safety configuration unavailable — nothing claimed or sent", sent: 0 }, 503);
+  }
+  if (cfg.kill_switch) return json({ ok: true, killed: true, sent: 0 });   // ship OFF → nothing happens
+  // Snapshot the flags read above; any later change is caught by the re-read before a send.
+  const dryRun: boolean = cfg.dry_run;
+  const dailyCap: number = cfg.telegram_daily_cap;
 
   // J2-4 — the BATCH SIZE THE WORKER PASSES is cap - sent_today - currently_queued, never
   // negative, and it is computed BEFORE the claim: a claim marks rows 'queued', so claiming
   // ten rows when three remain under the cap would park seven in 'queued' and spend capacity
   // that does not exist. A row already 'queued' counts as spent, because it may be mid-send in
   // another request; counting only 'sent' would let successive clicks overrun the day.
-  const { data: sentToday } = await supabase.rpc("social_sent_today", { p_channel: channel });
-  const { data: queuedNow } = await supabase.rpc("social_queued_count", { p_channel: channel });
-  const cap = cfg?.telegram_daily_cap ?? 20;
-  let headroom = queueHeadroom(cap, sentToday ?? 0, queuedNow ?? 0);
-  if (headroom <= 0) return json({ ok: true, sent: 0, headroom: 0, reason: "cap_reached", dry_run: !!cfg?.dry_run });
+  const { data: sentToday, error: sentErr } = await supabase.rpc("social_sent_today", { p_channel: channel });
+  const { data: queuedNow, error: queuedErr } = await supabase.rpc("social_queued_count", { p_channel: channel });
+  if (sentErr || queuedErr || !Number.isSafeInteger(sentToday) || sentToday < 0 ||
+      !Number.isSafeInteger(queuedNow) || queuedNow < 0) {
+    return json({ ok: false, error: "Daily-cap counts unavailable — nothing claimed or sent", sent: 0 }, 503);
+  }
+  let headroom = queueHeadroom(dailyCap, sentToday, queuedNow);
+  // The claim RPC also expires stale queued rows. Run that cleanup before a queued row can
+  // permanently consume all headroom; a zero limit cleans up without claiming new work.
+  if (headroom <= 0 && queuedNow > 0) {
+    const { error: cleanupErr } = await supabase.rpc("claim_due_social_posts", { p_limit: 0, p_channel: channel });
+    if (cleanupErr) return json({ ok: false, error: "Stale-queue cleanup failed — nothing claimed or sent", sent: 0 }, 503);
+    const { data: remaining, error: remainingErr } = await supabase.rpc("social_queued_count", { p_channel: channel });
+    if (remainingErr || !Number.isSafeInteger(remaining) || remaining < 0) {
+      return json({ ok: false, error: "Queue count unavailable after cleanup — nothing claimed or sent", sent: 0 }, 503);
+    }
+    headroom = queueHeadroom(dailyCap, sentToday, remaining);
+  }
+  if (headroom <= 0) return json({ ok: true, sent: 0, headroom: 0, reason: "cap_reached", dry_run: dryRun });
+
+  const { data: chat, error: chatErr } = await supabase.from("social_channels").select("external_id").eq("channel", channel).eq("is_active", true).maybeSingle();
+  if (chatErr || !chat?.external_id) return json({ ok: false, error: "Exactly one active destination is required — nothing claimed or sent", sent: 0 }, 503);
 
   // Atomic claim (FOR UPDATE SKIP LOCKED) → two clicks cannot double-post, bounded by the
   // remaining capacity for the day rather than by whatever the button asked for.
   const { data: claimed, error: claimErr } = await supabase.rpc("claim_due_social_posts", { p_limit: Math.min(limit, headroom), p_channel: channel });
-  if (claimErr) return json({ ok: false, error: claimErr.message }, 500);
+  if (claimErr) return json({ ok: false, error: "Queue claim failed", sent: 0 }, 500);
   const rows = (claimed ?? []) as Array<{
     id: string; caption: string; landing_url: string; channel_id: string | null;
     source_type: string; source_id: string;
   }>;
-  if (rows.length === 0) return json({ ok: true, sent: 0, dry_run: !!cfg?.dry_run });
-
-  const { data: chat } = await supabase.from("social_channels").select("external_id").eq("channel", channel).eq("is_active", true).limit(1).maybeSingle();
+  if (rows.length === 0) return json({ ok: true, sent: 0, dry_run: dryRun });
 
   // J3/P5 — refuse reference TEST content, in both senses the owner named: the record's own
   // slug, and a landing URL whose path carries a zz-test- segment. One batched read for the
@@ -106,7 +137,11 @@ Deno.serve(async (req) => {
   const examIds = rows.filter((r) => r.source_type === "exam").map((r) => r.source_id);
   const examSlugById: Record<string, string> = {};
   if (examIds.length > 0) {
-    const { data: slugRows } = await supabase.from("exams").select("id, slug").in("id", examIds);
+    const { data: slugRows, error: sourceErr } = await supabase.from("exams").select("id, slug").in("id", examIds);
+    if (sourceErr) {
+      const restored = await restoreClaimed(supabase, rows, "approved");
+      return json({ ok: false, error: "Source check unavailable — nothing sent", sent: 0, restored }, restored ? 503 : 500);
+    }
     for (const s of (slugRows ?? []) as Array<{ id: string; slug: string }>) {
       if (s?.id && typeof s.slug === "string") examSlugById[s.id] = s.slug;
     }
@@ -119,7 +154,11 @@ Deno.serve(async (req) => {
   const vacancyIds = rows.filter((r) => r.source_type === VACANCY_SOURCE_TYPE).map((r) => r.source_id);
   const vacancySlugById: Record<string, string> = {};
   if (vacancyIds.length > 0) {
-    const { data: slugRows } = await supabase.from("sarkari_naukri").select("id, slug").in("id", vacancyIds);
+    const { data: slugRows, error: sourceErr } = await supabase.from("sarkari_naukri").select("id, slug").in("id", vacancyIds);
+    if (sourceErr) {
+      const restored = await restoreClaimed(supabase, rows, "approved");
+      return json({ ok: false, error: "Source check unavailable — nothing sent", sent: 0, restored }, restored ? 503 : 500);
+    }
     for (const s of (slugRows ?? []) as Array<{ id: string; slug: string }>) {
       if (s?.id && typeof s.slug === "string") vacancySlugById[s.id] = s.slug;
     }
@@ -127,38 +166,62 @@ Deno.serve(async (req) => {
 
   const results: Array<{ id: string; status: string }> = [];
   for (const row of rows) {
+    const sourceKnown = row.source_type === "exam" ? examSlugById[row.source_id]
+      : row.source_type === VACANCY_SOURCE_TYPE ? vacancySlugById[row.source_id] : null;
+    if (!sourceKnown) {
+      const restored = await restoreClaimed(supabase, [row], "failed", "source record is unavailable; verify before re-approving");
+      results.push({ id: row.id, status: restored ? "source_unavailable" : "source_restore_failed" });
+      continue;
+    }
     const refusal = testContentRefusal({ landingUrl: row.landing_url, examSlugById, vacancySlugById, sourceId: row.source_id });
     if (refusal) {
-      await supabase.from("social_posts")
-        .update({ status: "failed", error: `reference test content is never posted (${refusal})` })
-        .eq("id", row.id);
-      await supabase.from("social_publish_log")
-        .insert({ post_id: row.id, channel, status: "skipped", provider_code: "test_content", error_message: `refused before send: ${refusal}` });
-      results.push({ id: row.id, status: "refused_test_content" });
+      const restored = await restoreClaimed(supabase, [row], "failed", `reference test content is never posted (${refusal})`);
+      if (restored) {
+        await supabase.from("social_publish_log")
+          .insert({ post_id: row.id, channel, status: "skipped", provider_code: "test_content", error_message: `refused before send: ${refusal}` });
+      }
+      results.push({ id: row.id, status: restored ? "refused_test_content" : "refusal_restore_failed" });
       continue;
     }
     if (headroom <= 0) {
-      await supabase.from("social_posts").update({ status: "approved" }).eq("id", row.id);
-      results.push({ id: row.id, status: "cap_reached" });
-      continue;
-    }
-    if (cfg?.dry_run) {
-      // DRY RUN: write the EXACT payload to the log, post nothing, return the row to 'approved'.
-      await supabase.from("social_publish_log").insert({ post_id: row.id, channel, status: "skipped", provider_code: "dry_run", error_message: null });
-      await supabase.from("social_posts").update({ status: "approved" }).eq("id", row.id);
-      results.push({ id: row.id, status: "dry_run" });
-      continue;
-    }
-    if (!TG_BOT_TOKEN || !chat?.external_id) {
-      await supabase.from("social_posts").update({ status: "failed", error: "missing TG_BOT_TOKEN or chat id" }).eq("id", row.id);
-      results.push({ id: row.id, status: "config_missing" });
+      const restored = await restoreClaimed(supabase, [row], "approved");
+      results.push({ id: row.id, status: restored ? "cap_reached" : "cap_restore_failed" });
       continue;
     }
     const payload = telegramPayload(chat.external_id, row.caption);
+    const { error: payloadErr } = await supabase.from("social_posts").update({ payload }).eq("id", row.id);
+    if (payloadErr) {
+      const restored = await restoreClaimed(supabase, [row], "approved");
+      results.push({ id: row.id, status: restored ? "payload_not_saved" : "payload_restore_failed" });
+      continue;
+    }
+    if (dryRun) {
+      // DRY RUN: store the exact payload on the post and a log marker; never call Telegram.
+      const { error: logErr } = await supabase.from("social_publish_log").insert({ post_id: row.id, channel, status: "skipped", provider_code: "dry_run", error_message: null });
+      if (logErr) {
+        const restored = await restoreClaimed(supabase, [row], "approved");
+        results.push({ id: row.id, status: restored ? "dry_run_log_failed" : "dry_run_restore_failed" });
+        continue;
+      }
+      const restored = await restoreClaimed(supabase, [row], "approved");
+      results.push({ id: row.id, status: restored ? "dry_run" : "dry_run_restore_failed" });
+      continue;
+    }
+    if (!TG_BOT_TOKEN || !chat?.external_id) {
+      const restored = await restoreClaimed(supabase, [row], "failed", "missing TG_BOT_TOKEN or chat id");
+      results.push({ id: row.id, status: restored ? "config_missing" : "config_restore_failed" });
+      continue;
+    }
+    // Re-read the switches immediately before a real send, including mid-batch changes.
+    const { data: latest, error: latestErr } = await supabase.from("social_config").select("kill_switch, dry_run").eq("id", 1).single();
+    if (latestErr || latest?.kill_switch !== false || latest?.dry_run !== false) {
+      const restored = await restoreClaimed(supabase, [row], "approved");
+      results.push({ id: row.id, status: restored ? "safety_stop" : "safety_restore_failed" });
+      continue;
+    }
     // J2-3 — the body is built from the CURRENT caption of the claimed row, never from the
     // stored payload column, and the column is then overwritten with what was actually sent,
     // so `payload` stays the auditable record of the send rather than a stale draft.
-    await supabase.from("social_posts").update({ payload }).eq("id", row.id);
     const t0 = Date.now();
     try {
       const res = await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
@@ -182,8 +245,25 @@ Deno.serve(async (req) => {
       results.push({ id: row.id, status: "error" });
     }
   }
-  return json({ ok: true, dry_run: !!cfg?.dry_run, results });
+  return json({ ok: true, dry_run: dryRun, results });
 });
+
+/** Return every claimed-but-unsent row to a terminal/retryable state and verify the write. */
+async function restoreClaimed(
+  supabase: any,
+  rows: Array<{ id: string }>,
+  status: "approved" | "failed",
+  error?: string,
+): Promise<boolean> {
+  let ok = true;
+  for (const row of rows) {
+    const { data, error: restoreErr } = await supabase.from("social_posts")
+      .update(status === "failed" ? { status, error } : { status })
+      .eq("id", row.id).select("id");
+    if (restoreErr || !Array.isArray(data) || data.length !== 1 || data[0]?.id !== row.id) ok = false;
+  }
+  return ok;
+}
 
 /**
  * P3 (owner batch 9) — "Check channel": a READ-ONLY look at one configured chat.

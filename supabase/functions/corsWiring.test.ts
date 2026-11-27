@@ -78,7 +78,7 @@ describe("check_channel is read-only and reachable with the kill switch on (P3)"
   it("the check runs before the kill_switch short-circuit", () => {
     // A check posts nothing, and the moment an operator needs it is while the switch is
     // still on — so the switch must not swallow it.
-    expect(at(s, 'body.action === "check_channel"')).toBeLessThan(at(s, "if (cfg?.kill_switch)"));
+    expect(at(s, 'body.action === "check_channel"')).toBeLessThan(at(s, "if (cfg.kill_switch)"));
   });
 
   it("it can only read: no posting method is reachable from the check", () => {

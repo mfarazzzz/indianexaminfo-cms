@@ -92,6 +92,7 @@ afterAll(() => {
 beforeEach(() => {
   state = makeFakeState();
   installFakeState(state);
+  state.rpc.current_user_has_permission = () => ({ data: true, error: null });
   fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
     if (url.includes("api.telegram.org")) {
@@ -282,6 +283,7 @@ describe("S1 — the publish worker's dry-run branch (real social-publish)", () 
 
     // The post stays APPROVED — a dry run must not consume it, and must not mark it sent.
     expect(row.status).toBe("approved");
+    expect(row.payload).toEqual({ chat_id: "@IndianExamInfo", text: row.caption, parse_mode: "HTML", disable_web_page_preview: false });
     expect(telegramCalls(), "a dry run may not touch Telegram").toHaveLength(0);
   });
 
@@ -319,6 +321,144 @@ describe("S1 — the publish worker's dry-run branch (real social-publish)", () 
     expect(row.status).toBe("sent");
     expect(row.external_id).toBe("4242");
     expect(state.db.social_publish_log[0]).toMatchObject({ post_id: "post-1", status: "success" });
+  });
+});
+
+describe("Batch 14 — fail-closed publish safety", () => {
+  async function ready() {
+    state.db.sarkari_naukri = [STORED_VACANCY];
+    await candidateFor(VACANCY_ID);
+    const row = approveOnlyPost();
+    seedConfig({ kill_switch: false, dry_run: false });
+    return row;
+  }
+
+  it.each(["missing", "error", "invalid"])("refuses %s safety configuration before claiming", async (mode) => {
+    await ready();
+    if (mode === "missing") state.db.social_config = [];
+    if (mode === "error") state.errors["social_config.select"] = { message: "unavailable" };
+    if (mode === "invalid") state.db.social_config[0].dry_run = null;
+    const { res, body } = await runQueue();
+    expect(res.status).toBe(503);
+    expect(body.sent).toBe(0);
+    expect(state.rpcCalls.some((c) => c.name === "claim_due_social_posts")).toBe(false);
+    expect(telegramCalls()).toHaveLength(0);
+  });
+
+  it.each(["social_sent_today", "social_queued_count"])("refuses failed %s counts before claiming", async (rpc) => {
+    await ready();
+    state.rpc[rpc] = () => ({ data: null, error: { message: "read failed" } });
+    expect((await runQueue()).res.status).toBe(503);
+    expect(state.rpcCalls.some((c) => c.name === "claim_due_social_posts")).toBe(false);
+    expect(telegramCalls()).toHaveLength(0);
+  });
+
+  it("requires manage_social authorization even for a valid bearer", async () => {
+    await ready();
+    state.rpc.current_user_has_permission = () => ({ data: false, error: null });
+    expect((await runQueue()).res.status).toBe(403);
+    expect(state.rpcCalls.some((c) => c.name === "claim_due_social_posts")).toBe(false);
+    expect(telegramCalls()).toHaveLength(0);
+  });
+
+  it("refuses ambiguous active channels", async () => {
+    await ready();
+    state.db.social_channels.push({ ...state.db.social_channels[0], id: "chan-2" });
+    expect((await runQueue()).res.status).toBe(503);
+    expect(telegramCalls()).toHaveLength(0);
+  });
+
+  it("refuses a failed source read after claiming", async () => {
+    const row = await ready();
+    state.errors["sarkari_naukri.select"] = { message: "read failed" };
+    expect((await runQueue()).res.status).toBe(503);
+    expect(row.status).toBe("approved");
+    expect(telegramCalls()).toHaveLength(0);
+  });
+
+  it("never sends when the exact payload could not be saved", async () => {
+    const row = await ready();
+    Object.defineProperty(state.errors, "social_posts.update", {
+      configurable: true,
+      get() {
+        delete state.errors["social_posts.update"];
+        return { message: "write failed" };
+      },
+    });
+    expect((await runQueue()).body.results).toEqual([{ id: "post-1", status: "payload_not_saved" }]);
+    expect(row.status).toBe("approved");
+    expect(telegramCalls()).toHaveLength(0);
+  });
+
+  it("returns the row to approved when the dry-run log cannot be written", async () => {
+    const row = await ready();
+    seedConfig({ kill_switch: false, dry_run: true });
+    state.errors["social_publish_log.insert"] = { message: "log failed" };
+    expect((await runQueue()).body.results).toEqual([{ id: "post-1", status: "dry_run_log_failed" }]);
+    expect(row.status).toBe("approved");
+    expect(telegramCalls()).toHaveLength(0);
+  });
+
+  it("expires stale queued rows before queued capacity can block the worker", async () => {
+    const row = await ready();
+    let reads = 0;
+    state.rpc.social_queued_count = () => ({ data: reads++ === 0 ? 20 : 0, error: null });
+    const { body } = await runQueue();
+    expect(body.results).toEqual([{ id: "post-1", status: "sent" }]);
+    expect(state.rpcCalls.some((c) => c.name === "claim_due_social_posts" && c.args?.p_limit === 0)).toBe(true);
+    expect(row.status).toBe("sent");
+  });
+
+  it.each(["kill_switch", "dry_run"])("stops when %s turns on after the claim", async (flag) => {
+    const row = await ready();
+    const claim = state.rpc.claim_due_social_posts;
+    state.rpc.claim_due_social_posts = (args) => {
+      const result = claim(args);
+      state.db.social_config[0][flag] = true;
+      return result;
+    };
+    expect((await runQueue()).body.results).toEqual([{ id: "post-1", status: "safety_stop" }]);
+    expect(row.status).toBe("approved");
+    expect(telegramCalls()).toHaveLength(0);
+  });
+
+  it.each([{ channel: "facebook" }, { limit: "10" }, { limit: -1 }, null])("refuses invalid request %j", async (body) => {
+    const response = await publish(post("https://synth.supabase.co/functions/v1/social-publish", body));
+    expect(response.status).toBe(400);
+    expect(telegramCalls()).toHaveLength(0);
+  });
+
+  it("refuses oversized bodies", async () => {
+    const response = await publish(post("https://synth.supabase.co/functions/v1/social-publish", { padding: "x".repeat(4097) }));
+    expect(response.status).toBe(413);
+    expect(telegramCalls()).toHaveLength(0);
+  });
+
+  it.each([
+    { source_type: "sarkari_naukri", source_id: VACANCY_ID, channel: "facebook" },
+    { source_type: "blog", source_id: VACANCY_ID },
+    { source_type: "sarkari_naukri", source_id: 42 },
+    { source_type: "sarkari_naukri", source_id: VACANCY_ID, event: "" },
+    null,
+  ])("candidate refuses invalid request %j and drafts nothing", async (body) => {
+    state.db.sarkari_naukri = [STORED_VACANCY];
+    const response = await candidate(post("https://synth.supabase.co/functions/v1/social-candidate", body));
+    expect(response.status).toBe(400);
+    expect(state.db.social_posts ?? []).toHaveLength(0);
+  });
+
+  it("candidate refuses an oversized body", async () => {
+    const response = await candidate(post("https://synth.supabase.co/functions/v1/social-candidate", { source_id: VACANCY_ID, padding: "x".repeat(4097) }));
+    expect(response.status).toBe(413);
+    expect(state.db.social_posts ?? []).toHaveLength(0);
+  });
+
+  it("candidate drafts nothing when the region label read fails", async () => {
+    state.db.sarkari_naukri = [STORED_VACANCY];
+    state.errors["regions.select"] = { message: "read failed" };
+    const { res } = await candidateFor(VACANCY_ID);
+    expect(res.status).toBe(503);
+    expect(state.db.social_posts ?? []).toHaveLength(0);
   });
 });
 
