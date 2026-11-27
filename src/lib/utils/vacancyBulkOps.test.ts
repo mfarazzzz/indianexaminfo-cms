@@ -206,9 +206,11 @@ describe("planVacancyRows — the safety rules", () => {
 
 describe("applyVacancyPlans", () => {
   const update = vi.fn();
-  const eq = vi.fn(async () => ({ error: null }));
+  const select = vi.fn();
+  const eq = vi.fn(() => ({ select }));
   beforeEach(() => {
     vi.clearAllMocks();
+    select.mockResolvedValue({ data: [{ id: ID }], error: null });
     update.mockReturnValue({ eq });
     vi.mocked(db.from).mockReturnValue({ update } as never);
   });
@@ -227,7 +229,7 @@ describe("applyVacancyPlans", () => {
   });
 
   it("surfaces a per-row database failure instead of aborting the batch", async () => {
-    update.mockReturnValue({ eq: vi.fn(async () => ({ error: { message: "row is locked" } })) });
+    select.mockResolvedValue({ data: null, error: { message: "row is locked" } });
     const res = await applyVacancyPlans([
       { rowNumber: 2, id: ID, slug: null, writes: { exam_date: "2026-12-01" }, skipped: [], errors: [], warnings: [], valid: true },
       { rowNumber: 3, id: OTHER, slug: null, writes: { exam_date: "2026-12-02" }, skipped: [], errors: [], warnings: [], valid: true },
@@ -235,6 +237,15 @@ describe("applyVacancyPlans", () => {
     expect(res.updated).toBe(0);
     expect(res.failures).toHaveLength(2);
     expect(res.failures[0].message).toBe("row is locked");
+  });
+
+  it.each([[], null, [{ id: OTHER }]])("does not count an unconfirmed update as success (%j)", async (data) => {
+    select.mockResolvedValue({ data, error: null });
+    const res = await applyVacancyPlans([
+      { rowNumber: 2, id: ID, slug: null, writes: { exam_date: "2026-12-01" }, skipped: [], errors: [], warnings: [], valid: true },
+    ] as VacancyRowPlan[]);
+    expect(res.updated).toBe(0);
+    expect(res.failures[0].message).toContain("VACANCY-FILL-NOT-CONFIRMED");
   });
 });
 

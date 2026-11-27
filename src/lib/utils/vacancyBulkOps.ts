@@ -48,25 +48,25 @@ const URL_COLUMNS = ["official_notification_url", "application_url"] as const;
  */
 export const TOP_VACANCY_SLUGS: readonly string[] = [
   "up-swasthya-vibhag-ambulance-driver-2026",
-  "up-district-hospital-ward-boy-2026-gorakhpur",
-  "tamil-nadu-anganwadi-worker-2026-chennai",
+  "bihar-mgnrega-rozgar-sewak-2026",
+  "rajasthan-health-dept-radiographer-2026",
+  "west-bengal-gram-panchayat-sahayak-2026",
   "gujarat-anganwadi-worker-helper-bharti-2026-ahmedabad",
-  "up-swasthya-vibhag-pharmacist-2026",
-  "jharkhand-forest-guard-2026",
+  "up-nagar-nigam-safai-karmi-2026-kanpur",
   "up-nagar-nigam-safai-karmi-2026-lucknow",
   "uttarakhand-anganwadi-bharti-2026-haridwar",
-  "rajasthan-health-dept-radiographer-2026",
-  "ibps-clerk-2026-prelims-result",
-  "up-nagar-nigam-safai-karmi-2026-kanpur",
-  "up-fisheries-dept-matsya-mitra-2026",
-  "west-bengal-gram-panchayat-sahayak-2026",
-  "karnataka-anganwadi-2026-belgaum",
-  "rajasthan-forest-guard-vanrakshak-2026",
-  "rajasthan-pwd-work-charged-2026",
-  "bihar-anganwadi-bharti-2026-east-champaran",
-  "up-asha-worker-bharti-2026-varanasi",
-  "up-nagar-palika-parishad-clerk-2026",
+  "jharkhand-forest-guard-2026",
+  "chhattisgarh-mitanin-asha-bharti-2026-raipur",
+  "up-asha-bharti-2026-gorakhpur-division",
+  "up-district-hospital-ward-boy-2026-gorakhpur",
+  "tamil-nadu-anganwadi-worker-2026-chennai",
+  "up-swasthya-vibhag-pharmacist-2026",
+  "mp-gds-bharti-2026-jabalpur-division",
   "mp-mahila-supervisor-icds-2026",
+  "up-nagar-palika-parishad-clerk-2026",
+  "up-district-court-peon-2026-kanpur",
+  "rajasthan-pwd-work-charged-2026",
+  "up-gramin-dak-sevak-2026-kanpur-division",
 ];
 
 /** The five conditions buildSarkariJobPostingSchema() checks, in the order they are filled. */
@@ -307,8 +307,12 @@ export async function applyVacancyPlans(
   for (const plan of plans) {
     if (!plan.valid) { refused++; continue; }
     if (Object.keys(plan.writes).length === 0 || !plan.id) { untouched++; continue; }
-    const { error } = await db.from("sarkari_naukri").update(plan.writes).eq("id", plan.id);
+    const { data, error } = await db.from("sarkari_naukri").update(plan.writes).eq("id", plan.id).select("id");
     if (error) { failures.push({ row: plan.rowNumber, id: plan.id, message: error.message }); continue; }
+    if (!data || data.length !== 1 || data[0].id !== plan.id) {
+      failures.push({ row: plan.rowNumber, id: plan.id, message: "Update was not confirmed. Refresh and review this row. Error id: VACANCY-FILL-NOT-CONFIRMED" });
+      continue;
+    }
     updated++;
   }
   return { updated, refused, untouched, failures };
