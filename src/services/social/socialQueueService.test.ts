@@ -25,7 +25,7 @@ vi.mock("@/lib/supabase/client", () => ({
 import { db } from "@/lib/supabase/client";
 import {
   createCandidate, createChannel, updateChannel, listChannels, checkChannel,
-  validateTelegramChatId, validateChannelLabel,
+  validateTelegramChatId, validateChannelLabel, getConfig, runDueQueue,
 } from "./socialQueueService";
 
 const mockFrom = vi.mocked(db.from);
@@ -49,6 +49,21 @@ beforeEach(() => {
   mockInvoke.mockReset();
   mockFrom.mockReset();
   vi.spyOn(console, "warn").mockImplementation(() => {});
+});
+
+describe("Batch 14 — honest safety read and execution errors", () => {
+  it("does not hide a failed configuration read", async () => {
+    mockFrom.mockReturnValue(chain({ data: null, error: { message: "read failed" } }));
+    await expect(getConfig()).rejects.toThrow("SOCIAL-CONFIG-READ");
+  });
+  it("refuses missing safety configuration", async () => {
+    mockFrom.mockReturnValue(chain({ data: null, error: null }));
+    await expect(getConfig()).rejects.toThrow("SOCIAL-CONFIG-MISSING");
+  });
+  it("does not report a refused worker result as success", async () => {
+    mockInvoke.mockResolvedValue({ data: { ok: false }, error: null } as any);
+    await expect(runDueQueue()).rejects.toThrow("SOCIAL-QUEUE-RUN");
+  });
 });
 
 describe("createCandidate — layer 1 of the test-content guard (P5)", () => {

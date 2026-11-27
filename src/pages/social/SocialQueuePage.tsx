@@ -7,8 +7,8 @@
  * social_channels_admin_write RLS policy allows), a config panel (kill switch, dry-run, cap)
  * shown to all but editable only by super-admin, and a "Run due queue" button.
  *
- * NOTHING HERE POSTS. While `dry_run` is on the worker writes the exact payload to
- * social_publish_log and returns the row to 'approved'; while `kill_switch` is on it returns
+ * NOTHING HERE POSTS DIRECTLY. While `dry_run` is on the worker stores the exact payload
+ * on the post, records a dry_run log marker and returns the row to 'approved'; while `kill_switch` is on it returns
  * before claiming anything. The banner below says so in those words, because the only
  * dangerous-looking moment in this screen is a button labelled "Run due queue".
  *
@@ -24,6 +24,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { flagOn } from "@/config/featureFlags";
 import { useAuth } from "@/hooks/useAuth";
+import { telegramPayload } from "../../../supabase/functions/_shared/social.ts";
 import {
   listQueue, decide, setCaption, getConfig, setConfig, runDueQueue,
   listChannels, createChannel, updateChannel, checkChannel,
@@ -52,15 +53,24 @@ export function SocialQueuePage() {
   // re-check of one channel does not wipe the answer for another.
   const [checks, setChecks] = useState<Record<string, ChannelCheck>>({});
   const [checking, setChecking] = useState<string | null>(null);
+  const [dryRunReviewed, setDryRunReviewed] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!enabled) return;
     setLoading(true);
+    setChecks({});
     try {
       const [q, c, ch] = await Promise.all([listQueue(), getConfig(), listChannels()]);
-      setRows(q); setCfg(c); setChannels(ch);
+      setRows(q); setCfg(c); setChannels(ch); setLoadError(null);
+      setDryRunReviewed(false);
     }
-    catch (e) { toast.error((e as Error).message); }
+    catch (e) {
+      setCfg(null);
+      setDryRunReviewed(false);
+      setLoadError("Could not confirm queue safety. Running is disabled. Error id: SOCIAL-QUEUE-READ");
+      toast.error((e as Error).message);
+    }
     finally { setLoading(false); }
   }, [enabled]);
   useEffect(() => { load(); }, [load]);
@@ -90,6 +100,9 @@ export function SocialQueuePage() {
     catch (e) { toast.error((e as Error).message); }
   };
   const patchCfg = async (p: Partial<SocialConfig>) => {
+    if ((p.kill_switch === false || p.dry_run === false) && !window.confirm(
+      "You are removing a safety stop. Review the ready-to-go-live checklist first. Both switches off allows real Telegram sends. Manual approval stays required for the first 30 days and beyond. Continue?",
+    )) return;
     try { await setConfig(p); await load(); } catch (e) { toast.error((e as Error).message); }
   };
   const addChannel = async () => {
@@ -108,6 +121,7 @@ export function SocialQueuePage() {
   };
   const runCheck = async (ch: SocialChannel) => {
     setChecking(ch.id);
+    setChecks((prev) => { const next = { ...prev }; delete next[ch.id]; return next; });
     try {
       const result = await checkChannel(ch.id);
       setChecks((prev) => ({ ...prev, [ch.id]: result }));
@@ -117,7 +131,15 @@ export function SocialQueuePage() {
     finally { setChecking(null); }
   };
 
-  const activeTelegram = channels.filter((c) => c.is_active && c.external_id);
+  const activeTelegram = channels.filter((c) => c.channel === "telegram" && c.is_active && c.external_id);
+  const activeCheck = activeTelegram.length === 1 ? checks[activeTelegram[0].id] : undefined;
+  const readiness = [
+    ["Channel checked: exactly one active Telegram channel", activeTelegram.length === 1 && activeCheck?.ok === true && activeCheck.chat_type === "channel"],
+    ["Bot is an administrator with permission to post", activeCheck?.bot_is_admin === true && activeCheck.can_post_messages === true],
+    ["At least one manually approved post", rows.some((r) => r.status === "approved" && r.channel === "telegram")],
+    ["Dry-run payload and skipped/dry_run log reviewed by the owner", dryRunReviewed],
+    ["Safety switches still ON: kill switch and dry run", cfg?.kill_switch === true && cfg.dry_run === true],
+  ] as const;
 
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
@@ -128,19 +150,31 @@ export function SocialQueuePage() {
           <p className="font-semibold">
             {cfg.kill_switch
               ? "KILL SWITCH ON: nothing is posted to any channel."
-              : "DRY RUN: nothing is posted — the exact message is written to the log and the item returns to Approved."}
+              : "DRY RUN: nothing is posted — the exact payload is stored on the post, with a dry_run log marker, and the item returns to Approved."}
           </p>
           <p className="mt-1 text-xs text-amber-800">
             {cfg.kill_switch
-              ? "Running the queue claims nothing while this is on. Un-tick \"Kill switch\" below to reach the dry-run step."
-              : "Un-tick \"Dry run\" to send for real. The daily cap is " + cfg.telegram_daily_cap + " posts per day, and only then does Telegram get anything."}
+              ? "Running claims nothing while this is on. Inspect the no-send payload preview below; keep both switches on until the owner deliberately changes them."
+              : "Removing the remaining dry-run stop permits real sends. Review the checklist first. Daily cap: " + cfg.telegram_daily_cap + " posts."}
           </p>
         </div>
       )}
 
+      {loadError && <p role="alert" className="text-sm text-red-700">{loadError}</p>}
+      <section className="rounded-lg border border-slate-200 bg-white p-4" data-testid="social-readiness">
+        <h2 className="text-sm font-semibold">Ready to go live — owner checklist</h2>
+        <ul className="mt-2 space-y-1 text-sm">
+          {readiness.map(([label, done]) => <li key={label}>{done ? "Confirmed" : "Not confirmed"} — {label}</li>)}
+        </ul>
+        <label className="mt-3 flex items-center gap-2 text-xs">
+          <input type="checkbox" checked={dryRunReviewed} onChange={(e) => setDryRunReviewed(e.target.checked)} disabled={!isSuperAdmin} />
+          I reviewed the dry-run evidence (owner acknowledgment, not an automatic proof)
+        </label>
+        <p className="mt-2 text-xs text-slate-600">A payload preview does not prove a worker dry run. This acknowledgment resets on refresh. Manual approval is required for the first 30 days; this system does not turn it off afterward. This checklist never changes switches or posts.</p>
+      </section>
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold text-slate-800">Social queue — Telegram</h1>
-        <button onClick={run} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+        <button onClick={run} disabled={loading || !cfg} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
           Run due queue {cfg?.dry_run ? "(dry run)" : ""}
         </button>
       </div>
@@ -173,11 +207,11 @@ export function SocialQueuePage() {
         </p>
 
         {channels.length === 0 && (
-          <p className="text-xs text-slate-500 mb-3">No channel configured yet — a real send (not a dry run) would report <code>config_missing</code> until one is added.</p>
+          <p className="text-xs text-slate-500 mb-3">No channel configured yet — no destination is confirmed. Keep both safety switches on.</p>
         )}
         {activeTelegram.length > 1 && (
           <p className="mb-3 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-            {activeTelegram.length} active channels are configured. The publish worker picks one active row for “telegram” — keep exactly one active to remove the ambiguity.
+            {activeTelegram.length} active channels are configured. No unique destination is confirmed. Keep exactly one active channel; the hardened worker refuses ambiguous destinations.
           </p>
         )}
 
@@ -258,6 +292,11 @@ export function SocialQueuePage() {
             ) : (
               <p className="whitespace-pre-wrap text-sm text-slate-600">{r.caption}</p>
             )}
+            <details className="mt-2 text-xs" data-testid={`payload-preview-${r.id}`}>
+              <summary>No-send payload preview (current caption)</summary>
+              <pre className="whitespace-pre-wrap break-words rounded bg-slate-50 p-2">{JSON.stringify(telegramPayload(activeTelegram.length === 1 ? activeTelegram[0].external_id! : "DESTINATION NOT CONFIRMED", r.caption), null, 2)}</pre>
+              {r.payload && <><p>Stored payload (inspect with its dry_run log marker):</p><pre className="whitespace-pre-wrap break-words rounded bg-slate-50 p-2">{JSON.stringify(r.payload, null, 2)}</pre></>}
+            </details>
             <a href={r.landing_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs text-blue-600 hover:underline">{r.landing_url}</a>
             {r.status === "draft" && (
               <div className="mt-3 flex gap-2">

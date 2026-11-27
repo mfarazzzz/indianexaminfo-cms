@@ -143,6 +143,40 @@ describe("with the feature flag off", () => {
   });
 });
 
+describe("Batch 14 — readiness and no-send preview", () => {
+  it("shows five honest checklist items and a payload without running or changing switches", async () => {
+    render(<SocialQueuePage />);
+    await screen.findByText("Main channel");
+    const readiness = screen.getByTestId("social-readiness");
+    expect(readiness.querySelectorAll("li")).toHaveLength(5);
+    expect(readiness.textContent).toContain("Not confirmed — At least one manually approved post");
+    expect(readiness.textContent).toContain("Confirmed — Safety switches still ON");
+    expect(readiness.textContent).toContain("first 30 days");
+    const payload = screen.getByTestId("payload-preview-p1").textContent ?? "";
+    expect(payload).toContain('"text": "SSC CGL 2026 notification is out."');
+    expect(svc.runDueQueue).not.toHaveBeenCalled();
+    expect(svc.setConfig).not.toHaveBeenCalled();
+  });
+
+  it("disables running when safety reads fail", async () => {
+    svc.getConfig.mockRejectedValue(new Error("config unreadable"));
+    render(<SocialQueuePage />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("SOCIAL-QUEUE-READ");
+    expect(screen.getByRole("button", { name: /Run due queue/ })).toBeDisabled();
+  });
+
+  it("canceling the owner confirmation never changes a safety switch", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    try {
+      render(<SocialQueuePage />);
+      await screen.findByText("Main channel");
+      fireEvent.click(screen.getByRole("checkbox", { name: /Kill switch/i }));
+      expect(confirm).toHaveBeenCalled();
+      expect(svc.setConfig).not.toHaveBeenCalled();
+    } finally { confirm.mockRestore(); }
+  });
+});
+
 describe("Check channel (P3, owner batch 9)", () => {
   it("a super-admin gets one button per channel, and it calls the read-only check", async () => {
     svc.checkChannel.mockResolvedValue({

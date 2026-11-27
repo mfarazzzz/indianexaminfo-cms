@@ -16,6 +16,7 @@ export interface SocialPostRow {
   id: string; status: SocialStatus; channel: string; source_label: string | null;
   caption: string; landing_url: string; attempts: number; scheduled_at: string | null;
   approved_at: string | null; error: string | null;
+  payload?: Record<string, unknown> | null;
 }
 export interface SocialConfig { kill_switch: boolean; dry_run: boolean; telegram_daily_cap: number; }
 
@@ -24,7 +25,7 @@ const DISABLED = "Social queue is disabled (schema not applied).";
 export async function listQueue(): Promise<SocialPostRow[]> {
   if (!flagOn("SOCIAL_QUEUE")) return [];
   const { data, error } = await db.from("social_posts")
-    .select("id,status,channel,source_label,caption,landing_url,attempts,scheduled_at,approved_at,error")
+    .select("id,status,channel,source_label,caption,landing_url,attempts,scheduled_at,approved_at,error,payload")
     .order("created_at", { ascending: false }).limit(200);
   if (error) throw error;
   return (data ?? []) as SocialPostRow[];
@@ -45,8 +46,10 @@ export async function decide(id: string, status: "approved" | "skipped"): Promis
 
 export async function getConfig(): Promise<SocialConfig | null> {
   if (!flagOn("SOCIAL_QUEUE")) return null;
-  const { data } = await db.from("social_config").select("kill_switch,dry_run,telegram_daily_cap").eq("id", 1).maybeSingle();
-  return (data as SocialConfig) ?? null;
+  const { data, error } = await db.from("social_config").select("kill_switch,dry_run,telegram_daily_cap").eq("id", 1).maybeSingle();
+  if (error) throw new Error("Safety configuration could not be read. Error id: SOCIAL-CONFIG-READ");
+  if (!data) throw new Error("Safety configuration is missing. Error id: SOCIAL-CONFIG-MISSING");
+  return data as SocialConfig;
 }
 
 /** super-admin only (enforced by the social_config_admin_write RLS policy). */
@@ -61,7 +64,8 @@ export async function runDueQueue(limit = 10): Promise<{ ok: boolean; killed?: b
   if (!flagOn("SOCIAL_QUEUE")) return { ok: false };
   const { data, error } = await db.functions.invoke("social-publish", { body: { limit, channel: "telegram" } });
   if (error) throw error;
-  return (data ?? { ok: false }) as { ok: boolean; killed?: boolean; dry_run?: boolean; results?: unknown[] };
+  if (data?.ok !== true) throw new Error("Queue execution was refused or returned no result. Error id: SOCIAL-QUEUE-RUN");
+  return data as { ok: boolean; killed?: boolean; dry_run?: boolean; results?: unknown[] };
 }
 
 /**
