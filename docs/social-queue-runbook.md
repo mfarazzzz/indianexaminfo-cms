@@ -77,9 +77,49 @@ staff-write guard trigger, and granted `manage_social` to super-admin. Kill swit
 run defaulted to **true** and still read true:
 `select kill_switch, dry_run, telegram_daily_cap from social_config where id = 1;`
 
-## 4. Deploy the functions — DONE, redeployed 29 Oct as version 2, then 8 Nov 2026 as version 3, then 8 Nov 2026 as version 4 (by the agent, with your approval)
+## 4. Deploy the functions — DONE, redeployed 29 Oct as version 2, 8 Nov 2026 as versions 3 and 4, and 27 Nov 2026 as version 6 (by the agent, with your approval)
 
-### 4a. Version 4 — 8 Nov 2026, owner batch 9 Phase P (CORS + `check_channel`)
+### 4a. Version 6 — 27 Nov 2026, owner batch 14 (fail-closed safety reads)
+
+Both functions were deployed with `verify_jwt: true`. The publisher now refuses a missing,
+errored or invalid `social_config` read before claiming, requires `manage_social`, rechecks both
+switches immediately before a real send, and restores claimed-but-unsent rows with a verified
+write. The candidate refuses unsupported channels/source kinds and failed metadata or region
+reads. `social_config` was not changed.
+
+| function | version before → after | `ezbr_sha256` (read-back) |
+|---|---|---|
+| `social-candidate` | **4 → 6** | `732c9f35947b7deff9998621c1676e079c4742c3a72da48d78e659a54472ba1a` |
+| `social-publish` | **4 → 6** | `d13f059f05fec0ccaee164d3486a6655c4f4b72ee0aaa63a573e112db6149916` |
+
+Local sources uploaded (read-back source matched):
+
+| file | bytes | lines | sha256 |
+|---|---:|---:|---|
+| `supabase/functions/_shared/social.ts` | 16695 | 347 | `f86d863213aa65b77d01f21eb85061ee1a711f958707b723bdbf15d0b8b54b6d` |
+| `supabase/functions/social-candidate/index.ts` | 13300 | 244 | `000d01761f3f1dcd2f17f1eeb5abd0d7c0cf0c368aece98c3ef50a76b8ed9038` |
+| `supabase/functions/social-publish/index.ts` | 23569 | 396 | `72684881ffe4dca1365991256ea08f437c3f533e4a525af8c0b720c43c5f5465` |
+
+An intermediate v5 upload was superseded before probing because its manually supplied text had
+drifted from the local source; one v6 upload attempt was rejected by Deno before activation. The
+final v6 read-back above is the accepted source.
+
+Live probes after v6:
+
+```
+social-candidate  POST no auth → 401 UNAUTHORIZED_NO_AUTH_HEADER
+social-candidate  GET  no auth → 401 UNAUTHORIZED_NO_AUTH_HEADER
+social-candidate  POST bad JWT → 401 UNAUTHORIZED_INVALID_JWT_FORMAT
+social-publish    POST no auth → 401 UNAUTHORIZED_NO_AUTH_HEADER
+social-publish    GET  no auth → 401 UNAUTHORIZED_NO_AUTH_HEADER
+social-publish    POST bad JWT → 401 UNAUTHORIZED_INVALID_JWT_FORMAT
+both functions   OPTIONS allowed CMS origin → 200 + exact Access-Control-Allow-Origin
+```
+
+Read-only after deploy: `kill_switch=true`, `dry_run=true`, `telegram_daily_cap=20`,
+`social_posts=0`, `queued=0`, `sent=0`, `dry_run_logs=0`. Nothing was posted.
+
+### 4b. Version 4 — 8 Nov 2026, owner batch 9 Phase P (CORS + `check_channel`)
 
 **The bug the owner reported.** At ~11:40 IST (06:10 UTC) on 8 Nov the `/social` page showed a red
 toast **"Failed to send a request to the Edge Function"** when he pressed **Run due queue**. That
@@ -235,7 +275,7 @@ before sending (the shared `testContentRefusal` helper).
 **The idempotency key** is `channel|source_type|source_id|event` — so a vacancy that is
 verified and published twice produces **one** candidate row, not two.
 
-### 4c. Version 2 — 29 Oct 2026 (the original deploy)
+### 4d. Version 2 — 29 Oct 2026 (the original deploy)
 
 Both deployed with `verify_jwt = true`; each returns **401** to an unauthenticated `POST` and
 `GET` and to a bogus bearer token. Probed from outside on 29 Oct, verbatim:
@@ -397,10 +437,9 @@ result — **never** the bot token or a JWT; the token is not needed to diagnose
   Proven by `supabase/functions/_shared/social.test.ts` ("landing url — the reader page,
   never the project host").
 
-End: SCHEMA APPLIED (20261028171123) · BOTH FUNCTIONS DEPLOYED **v4** on 8 Nov 2026 (verify_jwt
-true; v3 added the sarkari_naukri vacancy branch, v4 adds the allow-list CORS on every response
-path and P3 `check_channel` — see §4a for the version/`ezbr_sha256` read-back and the
-after-fix `OPTIONS` probe, which now returns the same headers as `ai-fill`) · CMS FLAG ON and
+End: SCHEMA APPLIED (20261028171123) · BOTH FUNCTIONS DEPLOYED **v6** on 27 Nov 2026 (verify_jwt
+true; fail-closed safety reads and unsent-claim restoration — see §4a for the version/
+`ezbr_sha256` read-back, 401 matrix and preflight probe) · CMS FLAG ON and
 LIVE on the host (build stamp `1657a20` confirmed 8 Nov — push to main, the host builds it,
 confirm the admin build stamp) ·
 `kill_switch` and `dry_run` are ON, so nothing can post until you change those deliberately.
