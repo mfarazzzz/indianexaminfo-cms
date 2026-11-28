@@ -81,13 +81,16 @@ export async function deleteAuthor(id: string): Promise<void> {
 
 export async function getBlogPosts(opts?: {
   section?: BlogSection; postType?: PostType; authorId?: string; status?: string;
-  isFeatured?: boolean; search?: string; limit?: number; offset?: number;
+  isFeatured?: boolean; search?: string; missingFeaturedImage?: boolean; limit?: number; offset?: number;
 }): Promise<{ data: BlogPost[]; count: number }> {
   let q = db.from("blog_posts").select("*, blog_authors(*)", { count: "exact" }).order("updated_at", { ascending: false });
   if (opts?.section) q = q.eq("section", opts.section);
   if (opts?.postType) q = q.eq("post_type", opts.postType);
   if (opts?.authorId) q = q.eq("author_id", opts.authorId);
   if (opts?.status) q = q.eq("status", opts.status);
+  if (opts?.missingFeaturedImage) {
+    q = q.eq("status", "published").or("featured_image.is.null,featured_image.eq.");
+  }
   if (opts?.isFeatured !== undefined) q = q.eq("is_featured", opts.isFeatured);
   if (opts?.search) q = q.ilike("title", `%${opts.search}%`);
   if (opts?.limit) q = q.limit(opts.limit);

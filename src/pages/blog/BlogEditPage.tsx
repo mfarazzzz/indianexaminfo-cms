@@ -21,7 +21,7 @@ import { BLOG_SECTIONS, POST_TYPES, SITE } from "@/config/site";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermission } from "@/hooks/usePermission";
 import { P } from "@/config/permissions";
-import { cn , getErrorMessage } from "@/lib/utils";
+import { cn , getErrorMessage, validateFeaturedImageFile } from "@/lib/utils";
 import type { BlogAuthor } from "@/types/blog";
 
 const schema = z.object({
@@ -44,6 +44,9 @@ const schema = z.object({
   seoDescription: z.string().optional(),
   canonicalUrl: z.string().optional(),
   faqs: z.array(z.object({ question: z.string(), answer: z.string() })).default([]),
+}).refine((data) => !data.featuredImage || (data.featuredImageCaption?.trim().length ?? 0) >= 10, {
+  path: ["featuredImageCaption"],
+  message: "Add at least 10 characters of alt text describing the featured image.",
 });
 type FormData = z.infer<typeof schema>;
 
@@ -207,8 +210,9 @@ export function BlogEditPage() {
               <textarea {...register("excerpt")} rows={2} className="w-full resize-none rounded border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
-              <label className="form-label">Featured Image Caption</label>
+              <label className="form-label">Featured image alt text / caption</label>
               <input {...register("featuredImageCaption")} className="w-full rounded border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+              <p className="mt-1 text-xs text-slate-500">Required when a featured image is set. Describe what the image shows; do not stuff keywords.</p>
             </div>
           </section>
 
@@ -306,7 +310,13 @@ export function BlogEditPage() {
           <div className="rounded-lg border border-slate-200 bg-white p-4">
             <h3 className="mb-3 text-sm font-semibold">Featured Image</h3>
             <Controller name="featuredImage" control={control} render={({ field }) => (
-              <ImageUploader value={field.value} onChange={field.onChange} folder="blog" />
+              <ImageUploader
+                value={field.value}
+                onChange={field.onChange}
+                folder="blog"
+                validateFile={validateFeaturedImageFile}
+                helpText="JPG, PNG or WebP; at least 1200×630px; wide shape; up to 5 MB"
+              />
             )} />
           </div>
 

@@ -19,6 +19,8 @@ export function BlogListPage() {
   const [search, setSearch] = useState("");
   const [section, setSection] = useState("");
   const [status, setStatus] = useState("");
+  const [missingOnly, setMissingOnly] = useState(false);
+  const [missingCount, setMissingCount] = useState<number | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BlogPost | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -27,7 +29,8 @@ export function BlogListPage() {
     try {
       const { data: rows, count } = await getBlogPosts({
         section: section as never || undefined,
-        status: status || undefined,
+        status: missingOnly ? "published" : status || undefined,
+        missingFeaturedImage: missingOnly,
         search: search || undefined,
       });
       setData(rows);
@@ -37,12 +40,22 @@ export function BlogListPage() {
     } finally {
       setLoading(false);
     }
-  }, [section, status, search]);
+  }, [section, status, search, missingOnly]);
+
+  const refreshMissingCount = useCallback(() => {
+    getBlogPosts({ status: "published", missingFeaturedImage: true, limit: 1 })
+      .then(({ count }) => setMissingCount(count))
+      .catch(() => setMissingCount(null));
+  }, []);
 
   useEffect(() => {
     const t = setTimeout(load, 300);
     return () => clearTimeout(t);
   }, [load]);
+
+  useEffect(() => {
+    refreshMissingCount();
+  }, [refreshMissingCount]);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
@@ -51,6 +64,7 @@ export function BlogListPage() {
       await deleteBlogPost(deleteTarget.id);
       toast.success("Post deleted.");
       setDeleteTarget(null);
+      refreshMissingCount();
       load();
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -149,6 +163,10 @@ export function BlogListPage() {
           <p className="text-sm text-slate-500">{total} posts</p>
         </div>
         <div className="flex gap-2">
+          <button onClick={() => setMissingOnly((value) => !value)}
+            className={`rounded border px-4 py-2 text-sm font-medium ${missingOnly ? "border-amber-300 bg-amber-50 text-amber-800" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+            {missingOnly ? "Show all posts" : `Missing featured images${missingCount == null ? "" : ` (${missingCount})`}`}
+          </button>
           <button onClick={() => navigate("/blog/authors")}
             className="rounded border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
             Manage Authors
@@ -159,6 +177,13 @@ export function BlogListPage() {
           </button>
         </div>
       </div>
+
+      {missingOnly && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="font-semibold">Featured-image worklist</p>
+          <p className="mt-1">Use a real JPG, PNG or WebP at least 1200×630px with a wide 1.7–2.1:1 shape and a file size under 5 MB. Add descriptive alt text/caption in the editor before saving. Do not generate or invent images.</p>
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-3 rounded-lg border border-slate-200 bg-white p-4">
         <div className="relative flex-1 min-w-48">
@@ -180,7 +205,7 @@ export function BlogListPage() {
         </select>
       </div>
 
-      <DataTable data={data} columns={columns} isLoading={loading} emptyMessage="No blog posts found." />
+      <DataTable data={data} columns={columns} isLoading={loading} emptyMessage={missingOnly ? "No published posts are missing a featured image." : "No blog posts found."} />
 
       <ConfirmDialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}
         title="Delete Blog Post" description={`Delete "${deleteTarget?.title}"?`}

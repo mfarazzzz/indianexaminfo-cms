@@ -10,6 +10,8 @@ interface ImageUploaderProps {
   folder?: string;
   className?: string;
   label?: string;
+  validateFile?: (file: File) => Promise<string | null>;
+  helpText?: string;
 }
 
 export function ImageUploader({
@@ -18,6 +20,8 @@ export function ImageUploader({
   folder = "images",
   className,
   label = "Upload Image",
+  validateFile,
+  helpText,
 }: ImageUploaderProps) {
   const { user } = useAuth();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -34,6 +38,18 @@ export function ImageUploader({
     if (validationError) {
       setError(validationError);
       return;
+    }
+    if (validateFile) {
+      try {
+        const featuredError = await validateFile(file);
+        if (featuredError) {
+          setError(featuredError);
+          return;
+        }
+      } catch {
+        setError("Could not read the image dimensions. Try a JPG, PNG or WebP file.");
+        return;
+      }
     }
 
     setUploading(true);
@@ -106,7 +122,7 @@ export function ImageUploader({
           <span className="text-xs text-slate-500">
             {uploading ? "Uploading…" : `${label} or drag & drop`}
           </span>
-          <span className="text-xs text-slate-400">JPG, PNG, WebP, SVG up to 5 MB</span>
+          <span className="text-xs text-slate-400">{helpText ?? "JPG, PNG, WebP, SVG up to 5 MB"}</span>
         </div>
       )}
 

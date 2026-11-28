@@ -186,6 +186,27 @@ export function validateImageFile(file: File): string | null {
   return null;
 }
 
+/** Discover featured images need a real raster, useful dimensions and a wide shape. */
+export async function validateFeaturedImageFile(file: File): Promise<string | null> {
+  const baseError = validateImageFile(file);
+  if (baseError) return baseError;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    return "Featured images must be JPG, PNG or WebP.";
+  }
+  const bitmap = await createImageBitmap(file);
+  const width = bitmap.width;
+  const height = bitmap.height;
+  bitmap.close();
+  if (width < 1200 || height < 630) {
+    return `Featured image is ${width}×${height}px. Use at least 1200×630px.`;
+  }
+  const ratio = width / height;
+  if (ratio < 1.7 || ratio > 2.1) {
+    return `Featured image shape is ${ratio.toFixed(2)}:1. Use a wide 1200×630px-style image.`;
+  }
+  return null;
+}
+
 
 /**
  * A4 — map a Postgres/PostgREST SQLSTATE code to plain editor language.
