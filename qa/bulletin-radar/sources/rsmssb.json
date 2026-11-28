@@ -1,0 +1,34 @@
+{
+  "id": "rsmssb",
+  "label": "RSMSSB",
+  "kind": "official",
+  "region": "Rajasthan",
+  "body": "Rajasthan Staff Selection Board",
+  "url": "https://rsmssb.rajasthan.gov.in/",
+  "checkEveryHours": 6,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:29:59.799Z",
+  "status": 0,
+  "finalUrl": "https://rsmssb.rajasthan.gov.in/",
+  "contentType": "",
+  "offers": "none",
+  "discoveredFeeds": [],
+  "feedStatus": null,
+  "snapshotItems": [],
+  "robots": {
+    "status": 0,
+    "url": "https://rsmssb.rajasthan.gov.in/robots.txt",
+    "relevant": [],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": null,
+    "url": "",
+    "matches": [],
+    "explicitProhibition": false
+  },
+  "usable": false,
+  "usabilityReason": "source returned network error",
+  "error": "fetch failed"
+}

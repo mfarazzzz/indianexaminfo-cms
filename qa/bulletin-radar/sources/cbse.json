@@ -1,0 +1,34 @@
+{
+  "id": "cbse",
+  "label": "CBSE",
+  "kind": "official",
+  "region": "India",
+  "body": "Central Board of Secondary Education",
+  "url": "https://www.cbse.gov.in/",
+  "checkEveryHours": 12,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:30:06.668Z",
+  "status": 403,
+  "finalUrl": "https://www.cbse.gov.in/",
+  "contentType": "text/html",
+  "offers": "none",
+  "discoveredFeeds": [],
+  "feedStatus": null,
+  "snapshotItems": [],
+  "robots": {
+    "status": 403,
+    "url": "https://www.cbse.gov.in/robots.txt",
+    "relevant": [],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": null,
+    "url": "",
+    "matches": [],
+    "explicitProhibition": false
+  },
+  "usable": false,
+  "usabilityReason": "source returned 403",
+  "error": null
+}

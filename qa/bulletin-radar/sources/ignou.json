@@ -1,0 +1,39 @@
+{
+  "id": "ignou",
+  "label": "IGNOU",
+  "kind": "official",
+  "region": "India",
+  "body": "Indira Gandhi National Open University",
+  "url": "https://www.ignou.ac.in/",
+  "checkEveryHours": 12,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:30:37.505Z",
+  "status": 200,
+  "finalUrl": "https://www.ignou.ac.in/",
+  "contentType": "text/html;charset=UTF-8",
+  "offers": "page",
+  "discoveredFeeds": [],
+  "feedStatus": null,
+  "snapshotItems": [
+    {
+      "title": "Tenders of IGNOU",
+      "link": "https://www.ignou.ac.in/#"
+    }
+  ],
+  "robots": {
+    "status": 404,
+    "url": "https://www.ignou.ac.in/robots.txt",
+    "relevant": [],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": null,
+    "url": "",
+    "matches": [],
+    "explicitProhibition": false
+  },
+  "usable": true,
+  "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+  "error": null
+}

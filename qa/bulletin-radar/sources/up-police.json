@@ -1,0 +1,34 @@
+{
+  "id": "up-police",
+  "label": "UP Police",
+  "kind": "official",
+  "region": "Uttar Pradesh",
+  "body": "Uttar Pradesh Police",
+  "url": "https://uppolice.gov.in/",
+  "checkEveryHours": 6,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:31:28.277Z",
+  "status": 0,
+  "finalUrl": "https://uppolice.gov.in/",
+  "contentType": "",
+  "offers": "none",
+  "discoveredFeeds": [],
+  "feedStatus": null,
+  "snapshotItems": [],
+  "robots": {
+    "status": 0,
+    "url": "https://uppolice.gov.in/robots.txt",
+    "relevant": [],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": null,
+    "url": "",
+    "matches": [],
+    "explicitProhibition": false
+  },
+  "usable": false,
+  "usabilityReason": "source returned network error",
+  "error": "The operation was aborted due to timeout"
+}

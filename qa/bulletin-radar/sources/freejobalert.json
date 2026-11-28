@@ -1,0 +1,134 @@
+{
+  "id": "freejobalert",
+  "label": "Free Job Alert",
+  "kind": "aggregator",
+  "region": "India",
+  "body": "FreeJobAlert",
+  "url": "https://www.freejobalert.com/",
+  "checkEveryHours": 0,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:31:56.921Z",
+  "status": 200,
+  "finalUrl": "https://www.freejobalert.com/",
+  "contentType": "text/html; charset=UTF-8",
+  "offers": "feed",
+  "discoveredFeeds": [
+    "https://www.freejobalert.com/feed/",
+    "https://www.freejobalert.com/articles/rssb-cet-12th-admit-card-2026-3084818"
+  ],
+  "feedStatus": 200,
+  "snapshotItems": [
+    {
+      "title": "NIScPR Recruitment 2026 – Walkin for 5 Project Associate, Project Scientist and More Posts",
+      "link": "https://www.freejobalert.com/articles/niscpr-recruitment-2026-project-associate-project-scientist-3085693",
+      "date": "Sat, 28 Nov 2026 19:10:19 GMT"
+    },
+    {
+      "title": "MMMUT Recruitment 2026 – Apply Online for 7 Junior Research Fellow Posts",
+      "link": "https://www.freejobalert.com/articles/mmmut-recruitment-2026-junior-research-fellow-3085691",
+      "date": "Sat, 28 Nov 2026 18:40:12 GMT"
+    },
+    {
+      "title": "GMRC Recruitment 2026 – Apply Online for 19 Joint General Manager, Manager and More Posts",
+      "link": "https://www.freejobalert.com/articles/gmrc-recruitment-2026-joint-general-manager-manager-3085689",
+      "date": "Sat, 28 Nov 2026 16:50:12 GMT"
+    },
+    {
+      "title": "Nalanda University Placement Officer Recruitment 2026 – Apply Online",
+      "link": "https://www.freejobalert.com/articles/nalanda-university-placement-officer-recruitment-2026-3085687",
+      "date": "Sat, 28 Nov 2026 16:10:22 GMT"
+    },
+    {
+      "title": "Nalanda University Program Manager Recruitment 2026 – Apply Online",
+      "link": "https://www.freejobalert.com/articles/nalanda-university-program-manager-recruitment-2026-3085685",
+      "date": "Sat, 28 Nov 2026 16:10:14 GMT"
+    },
+    {
+      "title": "RHFL Technical Manager Recruitment 2026 – Apply Online",
+      "link": "https://www.freejobalert.com/articles/rhfl-technical-manager-recruitment-2026-3085683",
+      "date": "Sat, 28 Nov 2026 15:50:12 GMT"
+    },
+    {
+      "title": "DHGMCH Recruitment 2026 – Apply Offline for 12 House Staff / Junior Resident Posts",
+      "link": "https://www.freejobalert.com/articles/dhgmch-recruitment-2026-house-staff-junior-resident-3085681",
+      "date": "Sat, 28 Nov 2026 15:30:20 GMT"
+    },
+    {
+      "title": "GOVT ITI(W) Temporary Contract Instructor Recruitment 2026 – Apply Offline",
+      "link": "https://www.freejobalert.com/articles/govt-iti-w-temporary-contract-instructor-recruitment-2026-3085679",
+      "date": "Sat, 28 Nov 2026 15:30:12 GMT"
+    }
+  ],
+  "robots": {
+    "status": 200,
+    "url": "https://www.freejobalert.com/robots.txt",
+    "relevant": [
+      "User-agent: *",
+      "Allow: /",
+      "Disallow: /*?utm_",
+      "Disallow: /*?replytocom",
+      "Disallow: /*?amp",
+      "Disallow: /api/",
+      "Disallow: /home",
+      "Disallow: /home$",
+      "User-agent: GPTBot",
+      "Allow: /",
+      "User-agent: OAI-SearchBot",
+      "Allow: /",
+      "User-agent: ChatGPT-User",
+      "Allow: /",
+      "User-agent: ClaudeBot",
+      "Allow: /",
+      "User-agent: anthropic-ai",
+      "Allow: /",
+      "User-agent: Claude-Web",
+      "Allow: /",
+      "User-agent: PerplexityBot",
+      "Allow: /",
+      "User-agent: Google-Extended",
+      "Allow: /",
+      "User-agent: CCBot",
+      "Allow: /",
+      "User-agent: Bytespider",
+      "Allow: /",
+      "User-agent: FacebookBot",
+      "Allow: /",
+      "User-agent: Meta-ExternalAgent",
+      "Allow: /",
+      "User-agent: Applebot-Extended",
+      "Allow: /",
+      "User-agent: Amazonbot",
+      "Allow: /",
+      "User-agent: cohere-ai",
+      "Allow: /",
+      "User-agent: DuckAssistBot",
+      "Allow: /"
+    ],
+    "applicableRules": [
+      "Allow: /",
+      "Disallow: /*?utm_",
+      "Disallow: /*?replytocom",
+      "Disallow: /*?amp",
+      "Disallow: /api/",
+      "Disallow: /home",
+      "Disallow: /home$"
+    ],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": 200,
+    "url": "https://www.freejobalert.com/privacy-policy/",
+    "matches": [
+      {
+        "line": 374,
+        "keywords": [
+          "commercial"
+        ]
+      }
+    ],
+    "explicitProhibition": false
+  },
+  "usable": true,
+  "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+  "error": null
+}

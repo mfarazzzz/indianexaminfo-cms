@@ -1,0 +1,34 @@
+{
+  "id": "upsc",
+  "label": "UPSC",
+  "kind": "official",
+  "region": "India",
+  "body": "Union Public Service Commission",
+  "url": "https://upsc.gov.in/",
+  "checkEveryHours": 6,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:29:56.028Z",
+  "status": 403,
+  "finalUrl": "https://www.upsc.gov.in/",
+  "contentType": "text/html",
+  "offers": "none",
+  "discoveredFeeds": [],
+  "feedStatus": null,
+  "snapshotItems": [],
+  "robots": {
+    "status": 403,
+    "url": "https://www.upsc.gov.in/robots.txt",
+    "relevant": [],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": null,
+    "url": "",
+    "matches": [],
+    "explicitProhibition": false
+  },
+  "usable": false,
+  "usabilityReason": "source returned 403",
+  "error": null
+}

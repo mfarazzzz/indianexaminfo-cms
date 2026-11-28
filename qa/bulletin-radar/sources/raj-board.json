@@ -1,0 +1,34 @@
+{
+  "id": "raj-board",
+  "label": "Rajasthan Board",
+  "kind": "official",
+  "region": "Rajasthan",
+  "body": "Board of Secondary Education, Rajasthan",
+  "url": "https://rajeduboard.rajasthan.gov.in/",
+  "checkEveryHours": 12,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:30:34.267Z",
+  "status": 200,
+  "finalUrl": "https://rajeduboard.rajasthan.gov.in/",
+  "contentType": "text/html; charset=UTF-8",
+  "offers": "page",
+  "discoveredFeeds": [],
+  "feedStatus": null,
+  "snapshotItems": [],
+  "robots": {
+    "status": 200,
+    "url": "https://rajeduboard.rajasthan.gov.in/robots.txt",
+    "relevant": [],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": null,
+    "url": "",
+    "matches": [],
+    "explicitProhibition": false
+  },
+  "usable": true,
+  "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+  "error": null
+}

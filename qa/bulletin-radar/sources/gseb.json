@@ -1,0 +1,45 @@
+{
+  "id": "gseb",
+  "label": "GSEB",
+  "kind": "official",
+  "region": "Gujarat",
+  "body": "Gujarat Secondary and Higher Secondary Education Board",
+  "url": "https://www.gseb.org/",
+  "checkEveryHours": 12,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:30:35.514Z",
+  "status": 200,
+  "finalUrl": "https://www.gseb.org/",
+  "contentType": "text/html",
+  "offers": "page",
+  "discoveredFeeds": [
+    "javascript:;"
+  ],
+  "feedStatus": 0,
+  "snapshotItems": [
+    {
+      "title": "School Result Record (SR) 2026",
+      "link": "https://sr.gseb.org/"
+    },
+    {
+      "title": "Result 2026",
+      "link": "https://result.gseb.org/"
+    }
+  ],
+  "robots": {
+    "status": 404,
+    "url": "https://www.gseb.org/robots.txt",
+    "relevant": [],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": null,
+    "url": "",
+    "matches": [],
+    "explicitProhibition": false
+  },
+  "usable": true,
+  "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+  "error": null
+}

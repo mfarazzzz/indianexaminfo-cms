@@ -1,0 +1,34 @@
+{
+  "id": "mpbse",
+  "label": "MPBSE",
+  "kind": "official",
+  "region": "Madhya Pradesh",
+  "body": "Madhya Pradesh Board of Secondary Education",
+  "url": "https://mpbse.nic.in/",
+  "checkEveryHours": 12,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:30:31.216Z",
+  "status": 0,
+  "finalUrl": "https://mpbse.nic.in/",
+  "contentType": "",
+  "offers": "none",
+  "discoveredFeeds": [],
+  "feedStatus": null,
+  "snapshotItems": [],
+  "robots": {
+    "status": 0,
+    "url": "https://mpbse.nic.in/robots.txt",
+    "relevant": [],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": null,
+    "url": "",
+    "matches": [],
+    "explicitProhibition": false
+  },
+  "usable": false,
+  "usabilityReason": "source returned network error",
+  "error": "fetch failed"
+}

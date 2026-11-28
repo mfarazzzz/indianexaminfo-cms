@@ -1,0 +1,34 @@
+{
+  "id": "ssc",
+  "label": "SSC",
+  "kind": "official",
+  "region": "India",
+  "body": "Staff Selection Commission",
+  "url": "https://ssc.gov.in/",
+  "checkEveryHours": 6,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:29:57.616Z",
+  "status": 200,
+  "finalUrl": "https://ssc.gov.in/",
+  "contentType": "text/html",
+  "offers": "page",
+  "discoveredFeeds": [],
+  "feedStatus": null,
+  "snapshotItems": [],
+  "robots": {
+    "status": 404,
+    "url": "https://ssc.gov.in/robots.txt",
+    "relevant": [],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": null,
+    "url": "",
+    "matches": [],
+    "explicitProhibition": false
+  },
+  "usable": true,
+  "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+  "error": null
+}

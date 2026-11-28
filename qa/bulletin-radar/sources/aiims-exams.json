@@ -1,0 +1,54 @@
+{
+  "id": "aiims-exams",
+  "label": "AIIMS Exams",
+  "kind": "official",
+  "region": "India",
+  "body": "All India Institute of Medical Sciences",
+  "url": "https://www.aiimsexams.ac.in/",
+  "checkEveryHours": 12,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:30:01.163Z",
+  "status": 200,
+  "finalUrl": "https://www.aiimsexams.ac.in/",
+  "contentType": "text/html; charset=utf-8",
+  "offers": "page",
+  "discoveredFeeds": [],
+  "feedStatus": null,
+  "snapshotItems": [
+    {
+      "title": "Recruitments",
+      "link": "https://www.aiimsexams.ac.in/landingpage/courses/undefined"
+    },
+    {
+      "title": "Notices",
+      "link": "https://www.aiimsexams.ac.in/landingpage/notice"
+    },
+    {
+      "title": "Miscellaneous Notice",
+      "link": "https://www.aiimsexams.ac.in/landingpage/miscellaneous-notice"
+    }
+  ],
+  "robots": {
+    "status": 404,
+    "url": "https://www.aiimsexams.ac.in/robots.txt",
+    "relevant": [],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": 200,
+    "url": "https://www.aiimsexams.ac.in/landingpage/info/privacy-policy-info",
+    "matches": [
+      {
+        "line": 1,
+        "keywords": [
+          "commercial"
+        ]
+      }
+    ],
+    "explicitProhibition": false
+  },
+  "usable": true,
+  "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+  "error": null
+}

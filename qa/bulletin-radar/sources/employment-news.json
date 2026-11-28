@@ -1,0 +1,34 @@
+{
+  "id": "employment-news",
+  "label": "Employment News",
+  "kind": "official",
+  "region": "India",
+  "body": "Employment News, Ministry of Information and Broadcasting",
+  "url": "https://employmentnews.gov.in/",
+  "checkEveryHours": 12,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:31:53.795Z",
+  "status": 0,
+  "finalUrl": "https://employmentnews.gov.in/",
+  "contentType": "",
+  "offers": "none",
+  "discoveredFeeds": [],
+  "feedStatus": null,
+  "snapshotItems": [],
+  "robots": {
+    "status": 0,
+    "url": "https://employmentnews.gov.in/robots.txt",
+    "relevant": [],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": null,
+    "url": "",
+    "matches": [],
+    "explicitProhibition": false
+  },
+  "usable": false,
+  "usabilityReason": "source returned network error",
+  "error": "fetch failed"
+}

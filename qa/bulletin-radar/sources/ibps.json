@@ -1,0 +1,55 @@
+{
+  "id": "ibps",
+  "label": "IBPS",
+  "kind": "official",
+  "region": "India",
+  "body": "Institute of Banking Personnel Selection",
+  "url": "https://www.ibps.in/",
+  "checkEveryHours": 12,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:30:03.175Z",
+  "status": 200,
+  "finalUrl": "https://www.ibps.in/",
+  "contentType": "text/html; charset=UTF-8",
+  "offers": "feed",
+  "discoveredFeeds": [
+    "https://www.ibps.in/index.php/feed/",
+    "https://www.ibps.in/index.php/comments/feed/",
+    "https://www.ibps.in/xmlrpc.php?rsd",
+    "https://www.ibps.in/index.php/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.ibps.in%2F&#038;format=xml"
+  ],
+  "feedStatus": 200,
+  "snapshotItems": [
+    {
+      "title": "ab dummy check",
+      "link": "https://www.ibps.in/index.php/2024/01/22/dummy-expiry-check/",
+      "date": "Mon, 22 Jan 2024 12:20:36 +0000"
+    },
+    {
+      "title": "Hello world!",
+      "link": "https://www.ibps.in/index.php/2023/07/31/hello-world/",
+      "date": "Mon, 31 Jul 2023 07:40:01 +0000"
+    },
+    {
+      "title": "Hello world!",
+      "link": "https://www.ibps.in/index.php/2023/07/25/hello-world-2/",
+      "date": "Tue, 25 Jul 2023 05:53:07 +0000"
+    }
+  ],
+  "robots": {
+    "status": 404,
+    "url": "https://www.ibps.in/robots.txt",
+    "relevant": [],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": null,
+    "url": "",
+    "matches": [],
+    "explicitProhibition": false
+  },
+  "usable": true,
+  "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+  "error": null
+}

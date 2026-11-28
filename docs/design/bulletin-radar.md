@@ -1,0 +1,215 @@
+# Bulletin Web Radar — P1 design and evidence
+
+**Status:** proposal only. No table, policy, extension, Edge Function, cron job, schedule, source enablement, or live write was created.  
+**Audit date:** 29 Nov 2026.  
+**Existing public bulletin:** retained unchanged as the optional public “Latest updates” flow for human-verified items.
+
+## 1. Existing Bulletin audit
+
+The current CMS Bulletin is an **internal date/content-gap work queue**, not a web radar.
+
+| Existing piece | Current behavior | Reuse decision |
+|---|---|---|
+| `bulletin_signals` proposal | Computes arrived/upcoming/backlog windows from dates already stored in `exam_editions` and `sarkari_naukri`; checks whether the target content already exists. | Reuse as the internal completeness queue. Do not replace it. |
+| `bulletin_editor_state` proposal | Assignment, snooze and done-by-hand state; no content and no publish right. | Reuse the permission and human-action pattern. |
+| `page_traffic` | Search Console click totals; newest period only. | Reuse for ranking and top-20 watch priority. Live rows are currently 0. |
+| Verification queue | Unverified vacancies ranked by clicks; names the official-link and end-date blockers. | Reuse. Radar never bypasses verification. |
+| Reader reports | Open page-error reports, newest first. | Reuse unchanged. |
+| DEV `?mock=1` fixtures | Same presentational board and pure model, no network or DB writes. | Reuse this offline-review pattern for the radar inbox. |
+| Public bulletins | Human-authored `content_posts` entries with official link, publish gate and optional social draft. | Retain unchanged; radar may offer a human action later, never auto-publish. |
+| Quick add / AI Fill | Human reviews extracted facts and explicitly creates a draft. | Reuse; radar only pre-fills source link/title and never writes. |
+
+**Live read-only schema/count probe:**
+
+```text
+bulletin_rules=null; bulletin_editor_state=null; bulletin_signals=null
+page_traffic=present; cron.job=null; pg_cron=false; pg_net=true
+page_traffic_rows=0; published_exams=397; verified_exams=5
+published_vacancies=361; verified_vacancies=0
+vacancies_with_official_link=0; exams_with_official_website=401
+```
+
+Consequences:
+
+- The old Bulletin tables are still unapplied proposals.
+- There is no existing web collector, source registry, deduplication, external matching, change detector, run-health log, kill switch, or schedule.
+- Vacancy change-watching cannot start until official links exist; all 361 currently have none.
+- Exam watching can start from 401 stored official websites, but only 5 exams are verified, so “affects a published page” must remain a separate confidence/state field.
+
+## 2. Verified source audit
+
+The audit used a polite named user agent, sequential requests, a 25-second timeout and a 750 ms gap. It saved only real titles, links and dates — no article body or copied prose — under `qa/bulletin-radar/`.
+
+**All sources are OFF in the proposal.** “Usable” means technically collectable from this audit environment under the applicable robots rules and with no explicit automated-access prohibition found. It does not mean the source is official or that an item is verified.
+
+| Source | Kind | Region/body | Offers | Robots position | Terms position | Use |
+|---|---|---|---|---|---|---|
+| UPSC | official | India / UPSC | none | HTTP 403 | not reached | **No** today |
+| SSC | official | India / SSC | page | robots 404; no file | none found | **Conditional:** root has no extractable notice links/feed |
+| UPSSSC | official | Uttar Pradesh / UPSSSC | none | not reached | not reached | **No** from this environment (`fetch failed`) |
+| RSMSSB | official | Rajasthan / RSMSSB | none | not reached | not reached | **No** from this environment (`fetch failed`) |
+| AIIMS Exams | official | India / AIIMS | page | robots 404 | privacy 200; no automated-access prohibition found | **Yes**, default off |
+| IBPS | official | India / IBPS | feed | robots 404 | none found | **Yes**, default off |
+| NTA | official | India / NTA | page | robots 404 | none found | **Yes**, default off |
+| CBSE | official | India / CBSE | none | HTTP 403 | not reached | **No** today |
+| UP Board | official | Uttar Pradesh / UP Board | page | `User-agent: * Allow: /`; bot-specific AI disallows do not match this collector UA | none found | **Yes**, default off |
+| MPBSE | official | Madhya Pradesh / MPBSE | none | not reached | not reached | **No** from this environment (`fetch failed`) |
+| CGBSE | official | Chhattisgarh / CGBSE | page | robots 404 | none found | **Yes**, default off |
+| Rajasthan Board | official | Rajasthan / RBSE | page | robots 200; no applicable rule parsed | none found | **Conditional:** root yielded no item links |
+| GSEB | official | Gujarat / GSEB | page | robots 404 | none found | **Yes**, default off |
+| IGNOU | official | India / IGNOU | page | robots 404 | none found | **Yes**, default off |
+| UP Police | official | Uttar Pradesh / UP Police | none in final run | timed out | not reached | **Intermittent:** one earlier audit returned 200; final run timed out |
+| Indian Express Education | news | India / Indian Express | feed | robots 200; feed path allowed | none found | **Yes**, default off; never official proof |
+| The Hindu Education | news | India / The Hindu | none | robots 200 | readers/editor terms 200 | **No:** audited feed URL returned 404 |
+| Employment News | official | India / Ministry of I&B | none | not reached | not reached | **No** from this environment (`fetch failed`) |
+| SarkariResult | aggregator | India / SarkariResult | feed | robots 200; no applicable `*` block found | terms 200; no automated-access prohibition found | **Conditional and off:** aggregator-only proof is never official |
+| Free Job Alert | aggregator | India / FreeJobAlert | feed | robots 200; feed path allowed | privacy 200; no automated-access prohibition found | **Conditional and off:** aggregator-only proof is never official |
+
+### Proposed initial check frequency
+
+| Group | Sources | Frequency |
+|---|---|---:|
+| Fast official/news | NTA, Indian Express Education | every 6 hours |
+| Slower official | AIIMS Exams, IBPS, UP Board, CGBSE, GSEB, IGNOU | every 12 hours |
+| Conditional official roots | SSC, Rajasthan Board | off until a real notice URL is verified |
+| Aggregators | SarkariResult, Free Job Alert | off unless the owner explicitly approves; still never official proof |
+| Failed/intermittent | UPSC, UPSSSC, RSMSSB, CBSE, MPBSE, UP Police, The Hindu feed, Employment News | off; retry manually before any seed enablement |
+
+Evidence: [source audit](file:///D:/GitHub/indianexaminfo-cms/qa/bulletin-radar/source-audit.json) and the per-source sanitized snapshots beside it.
+
+## 3. Data design
+
+### Source registry — `radar_sources`
+
+One managed row per source: name, `official/news/aggregator`, region, body, entry URL, optional feed URL, check interval, enabled flag, usability state, robots/terms status and check time, last success, consecutive failures and notes. Secrets are not stored.
+
+### One item, many sources
+
+- `radar_items`: fingerprint, title, primary link, published date, guessed type, body/exam name, official flag, usefulness score, first/last seen and editor state.
+- `radar_item_sources`: one row per source occurrence with that source’s title, link, date and official flag.
+- There is **no article-body column**. Only facts and links are stored.
+
+### Duplicate decision
+
+1. Normalize the URL: lowercase host, remove hash, trailing slash and tracking parameters.
+2. Exact normalized official URL is the strongest duplicate key.
+3. Otherwise compare normalized title core + extracted body/exam name + guessed type; publication dates may differ by up to 3 days.
+4. Generic titles such as “Result” or “Admit Card” cannot merge without a distinctive body/exam token.
+5. The canonical item prefers an official source URL, then the earliest credible date. All source occurrences remain attached.
+
+### Match to an existing portal page
+
+- Exact normalized stored official URL/domain match: highest confidence.
+- Exact normalized exam/vacancy name core: high confidence.
+- Distinctive token overlap plus body/exam name and region: medium confidence.
+- A match below threshold stays “candidate not on our portal”; it is never silently attached.
+- Every match stores confidence and the reason so an editor can reject it.
+
+### Change detection
+
+For each published exam/vacancy official link:
+
+1. Fetch only the official page/link.
+2. Remove scripts, styles, header, nav and footer before extraction.
+3. Extract typed facts only: dated labels, official URLs and explicit status words.
+4. Hash the normalized fact object, not the HTML.
+5. Compare with the previous fact snapshot and emit result/admit-card/answer-key/date-change/corrigendum/withdrawn/link-dead flags.
+
+False-alarm controls:
+
+- Footer copyright years, build stamps, view counters, ad IDs and session parameters are excluded.
+- Navigation labels such as “Result” are ignored unless they are in the main content and have a real link/date.
+- A date without an event label is not a date-change flag.
+- HTML class/layout changes alone do not create a flag.
+- A dead link is a link-health flag, not proof that the exam was cancelled.
+
+Watch priority is `page_traffic.clicks DESC`, then verified/published state and recency. With zero traffic rows, the CMS must say “traffic unavailable” and use a deterministic verified/recent fallback rather than pretending it is a traffic ranking.
+
+### Human actions
+
+- **Dismiss:** remember the fingerprint and keep it in handled history.
+- **Create draft:** open the existing Quick add or exam editor with source link/title pre-filled. No insert occurs until the editor explicitly creates a draft.
+- **Open affected page:** show the proposed field-level change for review, then open the existing CMS page. No field is changed by the radar.
+- **Public bulletin/social draft:** optional later human action through the existing flows, after official-source and verification checks. Nothing automatic.
+
+## 4. CMS screen
+
+A `/bulletin/radar` sub-screen inside the Bulletin section will provide:
+
+- Daily summary: new items, official items, unconfirmed aggregator items, affected published pages, source errors.
+- “New since last visit” inbox with a 25-item daily cap and “show more”.
+- Filters: type, state/body, pillar and official-only.
+- Separate “not on our portal” and “updates to existing” lists.
+- Already-handled history, including dismissals.
+- Source/run health: last run, per-source errors, budget state and kill-switch state.
+- Phone-sized cards rather than the existing wide work-queue table.
+
+P2 renders this from saved real fixtures. It does not read or write the proposed tables.
+
+## 5. Schedule options on free tiers
+
+| Option | What it needs | Free-tier fit | Decision |
+|---|---|---|---|
+| Manual / dry run | Local CLI or owner-approved CMS action | No schedule, no background compute | **Safest first live step** |
+| Supabase Cron + `pg_net` | Enable `pg_cron`; create one cron job; store service credential in Vault | `pg_net` is present; `pg_cron` is absent. Four runs/day is tiny against 500,000 Edge invocations/month. | Proposal only; owner must approve extension + exact schedule + credential handling |
+| GitHub Actions schedule | Workflow file, owner-managed secret, four daily runs | Public standard runners are free; private usage draws included compute. Minimum schedule interval is 5 minutes, but this design needs only 6 hours. | Alternative only; no workflow/schedule created |
+| Always-on VPS process | Server and process manager | Violates free-tier/minimal-infra intent | Rejected |
+
+Supabase documents 150 s free Edge wall time, 2 s CPU, 256 MB memory, 500,000 free Edge invocations/month, 500 MB DB and 5 GB egress. The collector must stay below 120 s per run and use asynchronous I/O.
+
+## 6. Request/compute budget and quota behavior
+
+Proposed steady state with eight enabled official/news sources and four runs/day:
+
+- 2 fast sources × 4 checks/day = 8 requests/day.
+- 6 slower sources × 2 checks/day = 12 requests/day.
+- Top-20 official page watch, five pages per run = 20 requests/day.
+- Robots/terms cached; refresh at most daily = 8 requests/day initially.
+- **Total: about 48 source requests/day, 1,440/month**, plus a small weekly recache.
+- **Edge invocations: 4/day = 120/month.**
+- Hard caps: 150 requests/run, 2,500/day, 25 new editor items/day, eight sources/run, 120 s/run, 750 ms between fetches, concurrency 2.
+
+When a quota or budget is exhausted:
+
+1. Stop before the next fetch.
+2. Record `budget_exhausted` or `quota_exhausted` in run health.
+3. Keep already collected facts; do not partially write an item.
+4. Show a plain CMS banner and preserve the last successful run time.
+5. Resume only after the next budget window or an owner-approved reset.
+
+Kill switch: `radar_settings.kill_switch=true` prevents every fetch and write immediately, including scheduled and manual collection. The proposal defaults collection OFF, dry-run ON, kill switch OFF.
+
+## 7. Honest editor-volume estimate
+
+The 12 technically reachable snapshots contained 69 current titles/links, not 69 new items per day. At four checks/day, exact-link and title/body deduplication should collapse repeated feed/page entries.
+
+**Planning estimate, not a measured promise:**
+
+- 10–40 raw relevant candidates/day.
+- 4–12 distinct radar items/day.
+- 2–8 items/day requiring editor attention after official-only and existing-page filtering.
+- A 25-item daily cap prevents a flood; “show more” remains explicit.
+
+P2’s dry run will report actual observed counts from a few real sources without writing.
+
+## 8. Safety rules
+
+- Test slugs/titles (`zz-test`, test fixtures and QA markers) are refused.
+- No copied article prose is stored or displayed.
+- Aggregator/news items are always `unconfirmed - find the official notice` until an official occurrence is attached.
+- No fact is published without an official source and human verification.
+- Source failure is isolated to that source; the rest of the run continues.
+- Logs contain source ID, status and sanitized error category only — no tokens, credentials or full URLs with secrets.
+- The collector never calls AI providers, changes PET/entity records, touches `ai_providers` or `social_config`, or posts socially.
+- The existing public bulletin remains optional and unchanged.
+
+## 9. Proposal
+
+[`supabase/proposed/20261129_bulletin_radar_PROPOSAL.sql`](file:///D:/GitHub/indianexaminfo-cms/supabase/proposed/20261129_bulletin_radar_PROPOSAL.sql) contains:
+
+- A read-only preflight probe with fresh collision/count checks.
+- A single guarded transaction that aborts unless the owner-approval setting is explicitly present and no radar object already exists.
+- Source/item/source-occurrence/dismissal/match/change/snapshot/run-health tables.
+- Super-admin/editor RLS using existing permission functions.
+- Default OFF sources, collection OFF, dry-run ON.
+- No cron, schedule, extension creation, Edge deployment, social/AI/PET changes or live data writes.

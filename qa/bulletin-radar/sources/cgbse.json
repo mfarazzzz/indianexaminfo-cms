@@ -1,0 +1,83 @@
+{
+  "id": "cgbse",
+  "label": "CGBSE",
+  "kind": "official",
+  "region": "Chhattisgarh",
+  "body": "Chhattisgarh Board of Secondary Education",
+  "url": "https://cgbse.nic.in/",
+  "checkEveryHours": 12,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:30:32.973Z",
+  "status": 200,
+  "finalUrl": "https://cgbse.nic.in/",
+  "contentType": "text/html; charset=utf-8",
+  "offers": "page",
+  "discoveredFeeds": [],
+  "feedStatus": null,
+  "snapshotItems": [
+    {
+      "title": "द्वितीय मुख्य / अवसर परीक्षा पुनर्गणना| (24-09-2026)",
+      "link": "https://vidia.cgbse.nic.in/result/Chance26/hscrt26.aspx"
+    },
+    {
+      "title": "द्वितीय मुख्य / अवसर परीक्षा पुनर्मूल्यांकन| (24-09-2026)",
+      "link": "https://vidia.cgbse.nic.in/result/Chance26/hscrv26.aspx"
+    },
+    {
+      "title": "द्वितीय मुख्य / अवसर परीक्षा| (13-08-2026)",
+      "link": "https://vidia.cgbse.nic.in/result/Chance26/Hs_C_26.aspx"
+    },
+    {
+      "title": "मुख्य परीक्षा पुनर्गणना (24-06-2026)",
+      "link": "https://vidia.cgbse.nic.in/result/hsrt_26.aspx"
+    },
+    {
+      "title": "मुख्य परीक्षा पुनर्मूल्यांकन (24-06-2026)",
+      "link": "https://vidia.cgbse.nic.in/result/hsrv_26.aspx"
+    },
+    {
+      "title": "मुख्य परीक्षा (29-04-2026)",
+      "link": "https://vidia.cgbse.nic.in/2026Results/X_Main26.html"
+    },
+    {
+      "title": "द्वितीय मुख्य / अवसर परीक्षा पुनर्गणना| (24-09-2026)",
+      "link": "https://vidia.cgbse.nic.in/result/Chance26/hrcrt26.aspx"
+    },
+    {
+      "title": "द्वितीय मुख्य / अवसर परीक्षा पुनर्मूल्यांकन| (24-09-2026)",
+      "link": "https://vidia.cgbse.nic.in/result/Chance26/hrcrv26.aspx"
+    },
+    {
+      "title": "द्वितीय मुख्य / अवसर परीक्षा (13-08-2026)",
+      "link": "https://vidia.cgbse.nic.in/result/Chance26/Hr_C_26.aspx"
+    },
+    {
+      "title": "मुख्य परीक्षा पुनर्गणना (24-06-2026)",
+      "link": "https://vidia.cgbse.nic.in/result/hrrt_26.aspx"
+    },
+    {
+      "title": "मुख्य परीक्षा पुनर्मूल्यांकन (24-06-2026)",
+      "link": "https://vidia.cgbse.nic.in/result/hrrv_26.aspx"
+    },
+    {
+      "title": "मुख्य परीक्षा (29-04-2026)",
+      "link": "https://vidia.cgbse.nic.in/2026Results/XII_Main26.html"
+    }
+  ],
+  "robots": {
+    "status": 404,
+    "url": "https://cgbse.nic.in/robots.txt",
+    "relevant": [],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": null,
+    "url": "",
+    "matches": [],
+    "explicitProhibition": false
+  },
+  "usable": true,
+  "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+  "error": null
+}

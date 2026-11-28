@@ -1,0 +1,93 @@
+{
+  "id": "sarkariresult",
+  "label": "SarkariResult",
+  "kind": "aggregator",
+  "region": "India",
+  "body": "SarkariResult",
+  "url": "https://www.sarkariresult.com/",
+  "checkEveryHours": 0,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:31:55.035Z",
+  "status": 200,
+  "finalUrl": "https://www.sarkariresult.com/",
+  "contentType": "text/html; charset=UTF-8",
+  "offers": "feed",
+  "discoveredFeeds": [
+    "https://www.sarkariresult.com/feed/",
+    "https://www.sarkariresult.com/comments/feed/",
+    "https://www.sarkariresult.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.sarkariresult.com%2F&#038;format=xml",
+    "https://www.sarkariresult.com/xmlrpc.php?rsd",
+    "https://www.sarkariresult.com/2026/rssb-cet-june26/",
+    "https://www.sarkariresult.com/2026/rajasthan-rssb-je-august26/",
+    "https://www.sarkariresult.com/2026/rssb-cet-graduate-level-july26/"
+  ],
+  "feedStatus": 200,
+  "snapshotItems": [
+    {
+      "title": "IBPS RRB 15th Gramin Bank Office Assistant Pre Admit Card 2026",
+      "link": "https://www.sarkariresult.com/2026/ibps-rrb-15th-august26/",
+      "date": "Sat, 28 Nov 2026 14:44:21 +0000"
+    },
+    {
+      "title": "UPCISB UP Cooperative Bank Various Post Mains Result 2026",
+      "link": "https://www.sarkariresult.com/2026/upcisb-various-post-mar26/",
+      "date": "Sat, 28 Nov 2026 14:12:00 +0000"
+    },
+    {
+      "title": "UP ECCE Educator Varanasi Online Form 2026 for 90 Post",
+      "link": "https://www.sarkariresult.com/2026/up-ecce-varanasi-dec26/",
+      "date": "Sat, 28 Nov 2026 13:45:44 +0000"
+    },
+    {
+      "title": "Kasturba Gandhi Balika School KGBV Maharajganj Various Post Recruitment 2026",
+      "link": "https://www.sarkariresult.com/2026/kgbv-maharajganj-nov-2026/",
+      "date": "Sat, 28 Nov 2026 13:42:07 +0000"
+    },
+    {
+      "title": "UPESSC UP Special TET E-Certificate 2026",
+      "link": "https://www.sarkariresult.com/2026/up-special-tet-exam/",
+      "date": "Sat, 28 Nov 2026 13:38:48 +0000"
+    },
+    {
+      "title": "UP Ayodhya ECCE Educator Online Form 2026",
+      "link": "https://www.sarkariresult.com/2026/up-ayodhya-ecce-educator-oct26/",
+      "date": "Sat, 28 Nov 2026 13:12:16 +0000"
+    },
+    {
+      "title": "BCECEB Senior Resident and Tutor Online Form 2026",
+      "link": "https://www.sarkariresult.com/2026/bceceb-sr-resident-tutor-oct26/",
+      "date": "Sat, 28 Nov 2026 12:54:52 +0000"
+    },
+    {
+      "title": "SSC CPO SI CAPF Re-Exam / Admit Card 2026 for 1871 Post",
+      "link": "https://www.sarkariresult.com/2026/ssc-cpo-si-capf-2026/",
+      "date": "Sat, 28 Nov 2026 12:17:02 +0000"
+    }
+  ],
+  "robots": {
+    "status": 200,
+    "url": "https://www.sarkariresult.com/robots.txt",
+    "relevant": [
+      "User-Agent: Googlebot",
+      "Allow: /",
+      "User-Agent: Googlebot-Mobile",
+      "Allow: /",
+      "User-Agent: Googlebot-Image",
+      "Allow: /",
+      "User-Agent: Mediapartners-Google",
+      "Allow: /",
+      "Disallow: /404.shtml"
+    ],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": 200,
+    "url": "https://www.sarkariresult.com/terms-and-conditions/",
+    "matches": [],
+    "explicitProhibition": false
+  },
+  "usable": true,
+  "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+  "error": null
+}

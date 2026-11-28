@@ -1,0 +1,83 @@
+{
+  "id": "nta",
+  "label": "NTA",
+  "kind": "official",
+  "region": "India",
+  "body": "National Testing Agency",
+  "url": "https://nta.ac.in/",
+  "checkEveryHours": 6,
+  "enabled": false,
+  "capturedAt": "2026-11-28T19:30:04.693Z",
+  "status": 200,
+  "finalUrl": "https://nta.ac.in/",
+  "contentType": "text/html; charset=utf-8",
+  "offers": "page",
+  "discoveredFeeds": [],
+  "feedStatus": null,
+  "snapshotItems": [
+    {
+      "title": "Tender",
+      "link": "https://nta.ac.in/Tender"
+    },
+    {
+      "title": "Corrigendum",
+      "link": "https://nta.ac.in/Download/Notice/NTA_Corrigendum_Duplicate_Scorecard.pdf"
+    },
+    {
+      "title": "Procedure for Duplicate Score Card",
+      "link": "https://nta.ac.in/Download/Notice/Duplicate_Score_Card.pdf"
+    },
+    {
+      "title": "Exam Calendar",
+      "link": "https://nta.ac.in/Download/Notice/ExamcalendarRevised.pdf"
+    },
+    {
+      "title": "Read More&nbsp;",
+      "link": "https://nta.ac.in/Download/Notice/Notice_20261128230042.PDF"
+    },
+    {
+      "title": "Read More&nbsp;",
+      "link": "https://nta.ac.in/Download/Notice/Notice_20261127225543.pdf"
+    },
+    {
+      "title": "Read More&nbsp;",
+      "link": "https://nta.ac.in/Download/Notice/Notice_20261127125048.pdf"
+    },
+    {
+      "title": "Read More&nbsp;",
+      "link": "https://nta.ac.in/Download/Notice/Notice_20261126205025.pdf"
+    },
+    {
+      "title": "Read More&nbsp;",
+      "link": "https://nta.ac.in/Download/Notice/Notice_20261126182327.pdf"
+    },
+    {
+      "title": "Read More&nbsp;",
+      "link": "https://nta.ac.in/Download/Notice/Notice_20261125231704.pdf"
+    },
+    {
+      "title": "Read More&nbsp;",
+      "link": "https://nta.ac.in/Download/Notice/Notice_20261125203042.pdf"
+    },
+    {
+      "title": "Read More&nbsp;",
+      "link": "https://nta.ac.in/Download/Notice/Notice_20261125175249.pdf"
+    }
+  ],
+  "robots": {
+    "status": 404,
+    "url": "https://nta.ac.in/robots.txt",
+    "relevant": [],
+    "applicableRules": [],
+    "disallowAll": false
+  },
+  "terms": {
+    "status": null,
+    "url": "",
+    "matches": [],
+    "explicitProhibition": false
+  },
+  "usable": true,
+  "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+  "error": null
+}

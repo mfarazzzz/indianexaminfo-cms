@@ -1,0 +1,1513 @@
+{
+  "capturedAt": "2026-11-28T19:31:57.684Z",
+  "userAgent": "IndianExamInfoBulletinRadar/0.1 (read-only source audit; https://www.indianexaminfo.com/contact)",
+  "sources": [
+    {
+      "id": "upsc",
+      "label": "UPSC",
+      "kind": "official",
+      "region": "India",
+      "body": "Union Public Service Commission",
+      "url": "https://upsc.gov.in/",
+      "checkEveryHours": 6,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:29:56.028Z",
+      "status": 403,
+      "finalUrl": "https://www.upsc.gov.in/",
+      "contentType": "text/html",
+      "offers": "none",
+      "discoveredFeeds": [],
+      "feedStatus": null,
+      "snapshotItems": [],
+      "robots": {
+        "status": 403,
+        "url": "https://www.upsc.gov.in/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": false,
+      "usabilityReason": "source returned 403",
+      "error": null
+    },
+    {
+      "id": "ssc",
+      "label": "SSC",
+      "kind": "official",
+      "region": "India",
+      "body": "Staff Selection Commission",
+      "url": "https://ssc.gov.in/",
+      "checkEveryHours": 6,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:29:57.616Z",
+      "status": 200,
+      "finalUrl": "https://ssc.gov.in/",
+      "contentType": "text/html",
+      "offers": "page",
+      "discoveredFeeds": [],
+      "feedStatus": null,
+      "snapshotItems": [],
+      "robots": {
+        "status": 404,
+        "url": "https://ssc.gov.in/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": true,
+      "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+      "error": null
+    },
+    {
+      "id": "upsssc",
+      "label": "UPSSSC",
+      "kind": "official",
+      "region": "Uttar Pradesh",
+      "body": "Uttar Pradesh Subordinate Services Selection Commission",
+      "url": "https://upsssc.gov.in/",
+      "checkEveryHours": 6,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:29:58.814Z",
+      "status": 0,
+      "finalUrl": "https://upsssc.gov.in/",
+      "contentType": "",
+      "offers": "none",
+      "discoveredFeeds": [],
+      "feedStatus": null,
+      "snapshotItems": [],
+      "robots": {
+        "status": 0,
+        "url": "https://upsssc.gov.in/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": false,
+      "usabilityReason": "source returned network error",
+      "error": "fetch failed"
+    },
+    {
+      "id": "rsmssb",
+      "label": "RSMSSB",
+      "kind": "official",
+      "region": "Rajasthan",
+      "body": "Rajasthan Staff Selection Board",
+      "url": "https://rsmssb.rajasthan.gov.in/",
+      "checkEveryHours": 6,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:29:59.799Z",
+      "status": 0,
+      "finalUrl": "https://rsmssb.rajasthan.gov.in/",
+      "contentType": "",
+      "offers": "none",
+      "discoveredFeeds": [],
+      "feedStatus": null,
+      "snapshotItems": [],
+      "robots": {
+        "status": 0,
+        "url": "https://rsmssb.rajasthan.gov.in/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": false,
+      "usabilityReason": "source returned network error",
+      "error": "fetch failed"
+    },
+    {
+      "id": "aiims-exams",
+      "label": "AIIMS Exams",
+      "kind": "official",
+      "region": "India",
+      "body": "All India Institute of Medical Sciences",
+      "url": "https://www.aiimsexams.ac.in/",
+      "checkEveryHours": 12,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:30:01.163Z",
+      "status": 200,
+      "finalUrl": "https://www.aiimsexams.ac.in/",
+      "contentType": "text/html; charset=utf-8",
+      "offers": "page",
+      "discoveredFeeds": [],
+      "feedStatus": null,
+      "snapshotItems": [
+        {
+          "title": "Recruitments",
+          "link": "https://www.aiimsexams.ac.in/landingpage/courses/undefined"
+        },
+        {
+          "title": "Notices",
+          "link": "https://www.aiimsexams.ac.in/landingpage/notice"
+        },
+        {
+          "title": "Miscellaneous Notice",
+          "link": "https://www.aiimsexams.ac.in/landingpage/miscellaneous-notice"
+        }
+      ],
+      "robots": {
+        "status": 404,
+        "url": "https://www.aiimsexams.ac.in/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": 200,
+        "url": "https://www.aiimsexams.ac.in/landingpage/info/privacy-policy-info",
+        "matches": [
+          {
+            "line": 1,
+            "keywords": [
+              "commercial"
+            ]
+          }
+        ],
+        "explicitProhibition": false
+      },
+      "usable": true,
+      "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+      "error": null
+    },
+    {
+      "id": "ibps",
+      "label": "IBPS",
+      "kind": "official",
+      "region": "India",
+      "body": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/",
+      "checkEveryHours": 12,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:30:03.175Z",
+      "status": 200,
+      "finalUrl": "https://www.ibps.in/",
+      "contentType": "text/html; charset=UTF-8",
+      "offers": "feed",
+      "discoveredFeeds": [
+        "https://www.ibps.in/index.php/feed/",
+        "https://www.ibps.in/index.php/comments/feed/",
+        "https://www.ibps.in/xmlrpc.php?rsd",
+        "https://www.ibps.in/index.php/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.ibps.in%2F&#038;format=xml"
+      ],
+      "feedStatus": 200,
+      "snapshotItems": [
+        {
+          "title": "ab dummy check",
+          "link": "https://www.ibps.in/index.php/2024/01/22/dummy-expiry-check/",
+          "date": "Mon, 22 Jan 2024 12:20:36 +0000"
+        },
+        {
+          "title": "Hello world!",
+          "link": "https://www.ibps.in/index.php/2023/07/31/hello-world/",
+          "date": "Mon, 31 Jul 2023 07:40:01 +0000"
+        },
+        {
+          "title": "Hello world!",
+          "link": "https://www.ibps.in/index.php/2023/07/25/hello-world-2/",
+          "date": "Tue, 25 Jul 2023 05:53:07 +0000"
+        }
+      ],
+      "robots": {
+        "status": 404,
+        "url": "https://www.ibps.in/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": true,
+      "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+      "error": null
+    },
+    {
+      "id": "nta",
+      "label": "NTA",
+      "kind": "official",
+      "region": "India",
+      "body": "National Testing Agency",
+      "url": "https://nta.ac.in/",
+      "checkEveryHours": 6,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:30:04.693Z",
+      "status": 200,
+      "finalUrl": "https://nta.ac.in/",
+      "contentType": "text/html; charset=utf-8",
+      "offers": "page",
+      "discoveredFeeds": [],
+      "feedStatus": null,
+      "snapshotItems": [
+        {
+          "title": "Tender",
+          "link": "https://nta.ac.in/Tender"
+        },
+        {
+          "title": "Corrigendum",
+          "link": "https://nta.ac.in/Download/Notice/NTA_Corrigendum_Duplicate_Scorecard.pdf"
+        },
+        {
+          "title": "Procedure for Duplicate Score Card",
+          "link": "https://nta.ac.in/Download/Notice/Duplicate_Score_Card.pdf"
+        },
+        {
+          "title": "Exam Calendar",
+          "link": "https://nta.ac.in/Download/Notice/ExamcalendarRevised.pdf"
+        },
+        {
+          "title": "Read More&nbsp;",
+          "link": "https://nta.ac.in/Download/Notice/Notice_20261128230042.PDF"
+        },
+        {
+          "title": "Read More&nbsp;",
+          "link": "https://nta.ac.in/Download/Notice/Notice_20261127225543.pdf"
+        },
+        {
+          "title": "Read More&nbsp;",
+          "link": "https://nta.ac.in/Download/Notice/Notice_20261127125048.pdf"
+        },
+        {
+          "title": "Read More&nbsp;",
+          "link": "https://nta.ac.in/Download/Notice/Notice_20261126205025.pdf"
+        },
+        {
+          "title": "Read More&nbsp;",
+          "link": "https://nta.ac.in/Download/Notice/Notice_20261126182327.pdf"
+        },
+        {
+          "title": "Read More&nbsp;",
+          "link": "https://nta.ac.in/Download/Notice/Notice_20261125231704.pdf"
+        },
+        {
+          "title": "Read More&nbsp;",
+          "link": "https://nta.ac.in/Download/Notice/Notice_20261125203042.pdf"
+        },
+        {
+          "title": "Read More&nbsp;",
+          "link": "https://nta.ac.in/Download/Notice/Notice_20261125175249.pdf"
+        }
+      ],
+      "robots": {
+        "status": 404,
+        "url": "https://nta.ac.in/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": true,
+      "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+      "error": null
+    },
+    {
+      "id": "cbse",
+      "label": "CBSE",
+      "kind": "official",
+      "region": "India",
+      "body": "Central Board of Secondary Education",
+      "url": "https://www.cbse.gov.in/",
+      "checkEveryHours": 12,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:30:06.668Z",
+      "status": 403,
+      "finalUrl": "https://www.cbse.gov.in/",
+      "contentType": "text/html",
+      "offers": "none",
+      "discoveredFeeds": [],
+      "feedStatus": null,
+      "snapshotItems": [],
+      "robots": {
+        "status": 403,
+        "url": "https://www.cbse.gov.in/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": false,
+      "usabilityReason": "source returned 403",
+      "error": null
+    },
+    {
+      "id": "upmsp",
+      "label": "UP Board",
+      "kind": "official",
+      "region": "Uttar Pradesh",
+      "body": "Uttar Pradesh Madhyamik Shiksha Parishad",
+      "url": "https://upmsp.edu.in/",
+      "checkEveryHours": 12,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:30:09.186Z",
+      "status": 200,
+      "finalUrl": "https://upmsp.edu.in/",
+      "contentType": "text/html; charset=utf-8",
+      "offers": "page",
+      "discoveredFeeds": [],
+      "feedStatus": null,
+      "snapshotItems": [
+        {
+          "title": "परीक्षाफल पोर्टल",
+          "link": "https://results.upmsp.edu.in/"
+        },
+        {
+          "title": "छात्रवृत्ति पोर्टल",
+          "link": "https://results.upmsp.edu.in/ScholarshipForHigherEducation"
+        },
+        {
+          "title": "हाई स्कूल एवं इंटरमीडिएट परीक्षा 2027 के केंद्र निर्धारण से सम्बन्धित विज्ञप्ति - 26-11-2026",
+          "link": "https://upmsp.edu.in/Downloads/Notification_Centre_26112026.pdf"
+        },
+        {
+          "title": "डाउनलोड करें",
+          "link": "https://upmsp.edu.in/Downloads/Notification_for_APAAR_ID.pdf"
+        },
+        {
+          "title": "डाउनलोड करें",
+          "link": "https://upmsp.edu.in/Downloads/Notification_for_DOB.pdf"
+        },
+        {
+          "title": "मेरठ",
+          "link": "https://upmsp.edu.in/Downloads/Meerut_Hs_ScrutinyResult2026.pdf"
+        },
+        {
+          "title": "बरेली",
+          "link": "https://upmsp.edu.in/Downloads/Bareilly_HS_ScrutinyResult2026.pdf"
+        },
+        {
+          "title": "प्रयागराज",
+          "link": "https://upmsp.edu.in/Downloads/Prayagraj_HS_ScrutinyResult2026.pdf"
+        },
+        {
+          "title": "वाराणसी",
+          "link": "https://upmsp.edu.in/Downloads/Varanasi_HS_ScrutinyResult2026.pdf"
+        },
+        {
+          "title": "गोरखपुर",
+          "link": "https://upmsp.edu.in/Downloads/Gorakhpur_HS_ScrutinyResult2026.pdf"
+        },
+        {
+          "title": "मेरठ",
+          "link": "https://upmsp.edu.in/Downloads/Meerut_INT_ScrutinyResult2026.pdf"
+        },
+        {
+          "title": "बरेली",
+          "link": "https://upmsp.edu.in/Downloads/Bareilly_INT_ScrutinyResult2026.pdf"
+        }
+      ],
+      "robots": {
+        "status": 200,
+        "url": "https://upmsp.edu.in/robots.txt",
+        "relevant": [
+          "User-agent: *",
+          "Allow: /",
+          "User-agent: Amazonbot",
+          "Disallow: /",
+          "User-agent: Applebot-Extended",
+          "Disallow: /",
+          "User-agent: Bytespider",
+          "Disallow: /",
+          "User-agent: CCBot",
+          "Disallow: /",
+          "User-agent: ClaudeBot",
+          "Disallow: /",
+          "User-agent: Diffbot",
+          "Disallow: /",
+          "User-agent: Google-Extended",
+          "Disallow: /",
+          "User-agent: GPTBot",
+          "Disallow: /",
+          "User-agent: omgili",
+          "Disallow: /",
+          "User-agent: anthropic-ai",
+          "Disallow: /",
+          "User-agent: Claude-Web",
+          "Disallow: /",
+          "User-agent: cohere-ai",
+          "Disallow: /",
+          "User-agent: MistralAI-Training",
+          "Disallow: /",
+          "User-agent: meta-externalagent",
+          "Disallow: /",
+          "User-agent: GoogleOther",
+          "Disallow: /",
+          "User-agent: Baiduspider",
+          "Disallow: /",
+          "User-agent: PetalBot",
+          "Disallow: /",
+          "User-agent: AwarioSmartBot",
+          "User-agent: AwarioRssBot",
+          "Disallow: /",
+          "User-agent: Google-CloudVertexBot",
+          "Disallow: /",
+          "User-agent: QualifiedBot",
+          "Disallow: /",
+          "User-agent: Cotoyogi",
+          "Disallow: /",
+          "User-agent: ICC-Crawler",
+          "Disallow: /",
+          "User-agent: atlassian-bot",
+          "Disallow: /",
+          "User-agent: FishBot",
+          "Disallow: /",
+          "User-agent: BorderxBot",
+          "Disallow: /",
+          "User-agent: NavuBot",
+          "Disallow: /",
+          "User-agent: SemrushBot-SWA",
+          "Disallow: /",
+          "User-agent: WARDBot",
+          "Disallow: /",
+          "User-agent: magpie-crawler"
+        ],
+        "applicableRules": [
+          "Allow: /"
+        ],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": true,
+      "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+      "error": null
+    },
+    {
+      "id": "mpbse",
+      "label": "MPBSE",
+      "kind": "official",
+      "region": "Madhya Pradesh",
+      "body": "Madhya Pradesh Board of Secondary Education",
+      "url": "https://mpbse.nic.in/",
+      "checkEveryHours": 12,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:30:31.216Z",
+      "status": 0,
+      "finalUrl": "https://mpbse.nic.in/",
+      "contentType": "",
+      "offers": "none",
+      "discoveredFeeds": [],
+      "feedStatus": null,
+      "snapshotItems": [],
+      "robots": {
+        "status": 0,
+        "url": "https://mpbse.nic.in/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": false,
+      "usabilityReason": "source returned network error",
+      "error": "fetch failed"
+    },
+    {
+      "id": "cgbse",
+      "label": "CGBSE",
+      "kind": "official",
+      "region": "Chhattisgarh",
+      "body": "Chhattisgarh Board of Secondary Education",
+      "url": "https://cgbse.nic.in/",
+      "checkEveryHours": 12,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:30:32.973Z",
+      "status": 200,
+      "finalUrl": "https://cgbse.nic.in/",
+      "contentType": "text/html; charset=utf-8",
+      "offers": "page",
+      "discoveredFeeds": [],
+      "feedStatus": null,
+      "snapshotItems": [
+        {
+          "title": "द्वितीय मुख्य / अवसर परीक्षा पुनर्गणना| (24-09-2026)",
+          "link": "https://vidia.cgbse.nic.in/result/Chance26/hscrt26.aspx"
+        },
+        {
+          "title": "द्वितीय मुख्य / अवसर परीक्षा पुनर्मूल्यांकन| (24-09-2026)",
+          "link": "https://vidia.cgbse.nic.in/result/Chance26/hscrv26.aspx"
+        },
+        {
+          "title": "द्वितीय मुख्य / अवसर परीक्षा| (13-08-2026)",
+          "link": "https://vidia.cgbse.nic.in/result/Chance26/Hs_C_26.aspx"
+        },
+        {
+          "title": "मुख्य परीक्षा पुनर्गणना (24-06-2026)",
+          "link": "https://vidia.cgbse.nic.in/result/hsrt_26.aspx"
+        },
+        {
+          "title": "मुख्य परीक्षा पुनर्मूल्यांकन (24-06-2026)",
+          "link": "https://vidia.cgbse.nic.in/result/hsrv_26.aspx"
+        },
+        {
+          "title": "मुख्य परीक्षा (29-04-2026)",
+          "link": "https://vidia.cgbse.nic.in/2026Results/X_Main26.html"
+        },
+        {
+          "title": "द्वितीय मुख्य / अवसर परीक्षा पुनर्गणना| (24-09-2026)",
+          "link": "https://vidia.cgbse.nic.in/result/Chance26/hrcrt26.aspx"
+        },
+        {
+          "title": "द्वितीय मुख्य / अवसर परीक्षा पुनर्मूल्यांकन| (24-09-2026)",
+          "link": "https://vidia.cgbse.nic.in/result/Chance26/hrcrv26.aspx"
+        },
+        {
+          "title": "द्वितीय मुख्य / अवसर परीक्षा (13-08-2026)",
+          "link": "https://vidia.cgbse.nic.in/result/Chance26/Hr_C_26.aspx"
+        },
+        {
+          "title": "मुख्य परीक्षा पुनर्गणना (24-06-2026)",
+          "link": "https://vidia.cgbse.nic.in/result/hrrt_26.aspx"
+        },
+        {
+          "title": "मुख्य परीक्षा पुनर्मूल्यांकन (24-06-2026)",
+          "link": "https://vidia.cgbse.nic.in/result/hrrv_26.aspx"
+        },
+        {
+          "title": "मुख्य परीक्षा (29-04-2026)",
+          "link": "https://vidia.cgbse.nic.in/2026Results/XII_Main26.html"
+        }
+      ],
+      "robots": {
+        "status": 404,
+        "url": "https://cgbse.nic.in/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": true,
+      "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+      "error": null
+    },
+    {
+      "id": "raj-board",
+      "label": "Rajasthan Board",
+      "kind": "official",
+      "region": "Rajasthan",
+      "body": "Board of Secondary Education, Rajasthan",
+      "url": "https://rajeduboard.rajasthan.gov.in/",
+      "checkEveryHours": 12,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:30:34.267Z",
+      "status": 200,
+      "finalUrl": "https://rajeduboard.rajasthan.gov.in/",
+      "contentType": "text/html; charset=UTF-8",
+      "offers": "page",
+      "discoveredFeeds": [],
+      "feedStatus": null,
+      "snapshotItems": [],
+      "robots": {
+        "status": 200,
+        "url": "https://rajeduboard.rajasthan.gov.in/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": true,
+      "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+      "error": null
+    },
+    {
+      "id": "gseb",
+      "label": "GSEB",
+      "kind": "official",
+      "region": "Gujarat",
+      "body": "Gujarat Secondary and Higher Secondary Education Board",
+      "url": "https://www.gseb.org/",
+      "checkEveryHours": 12,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:30:35.514Z",
+      "status": 200,
+      "finalUrl": "https://www.gseb.org/",
+      "contentType": "text/html",
+      "offers": "page",
+      "discoveredFeeds": [
+        "javascript:;"
+      ],
+      "feedStatus": 0,
+      "snapshotItems": [
+        {
+          "title": "School Result Record (SR) 2026",
+          "link": "https://sr.gseb.org/"
+        },
+        {
+          "title": "Result 2026",
+          "link": "https://result.gseb.org/"
+        }
+      ],
+      "robots": {
+        "status": 404,
+        "url": "https://www.gseb.org/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": true,
+      "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+      "error": null
+    },
+    {
+      "id": "ignou",
+      "label": "IGNOU",
+      "kind": "official",
+      "region": "India",
+      "body": "Indira Gandhi National Open University",
+      "url": "https://www.ignou.ac.in/",
+      "checkEveryHours": 12,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:30:37.505Z",
+      "status": 200,
+      "finalUrl": "https://www.ignou.ac.in/",
+      "contentType": "text/html;charset=UTF-8",
+      "offers": "page",
+      "discoveredFeeds": [],
+      "feedStatus": null,
+      "snapshotItems": [
+        {
+          "title": "Tenders of IGNOU",
+          "link": "https://www.ignou.ac.in/#"
+        }
+      ],
+      "robots": {
+        "status": 404,
+        "url": "https://www.ignou.ac.in/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": true,
+      "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+      "error": null
+    },
+    {
+      "id": "up-police",
+      "label": "UP Police",
+      "kind": "official",
+      "region": "Uttar Pradesh",
+      "body": "Uttar Pradesh Police",
+      "url": "https://uppolice.gov.in/",
+      "checkEveryHours": 6,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:31:28.277Z",
+      "status": 0,
+      "finalUrl": "https://uppolice.gov.in/",
+      "contentType": "",
+      "offers": "none",
+      "discoveredFeeds": [],
+      "feedStatus": null,
+      "snapshotItems": [],
+      "robots": {
+        "status": 0,
+        "url": "https://uppolice.gov.in/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": false,
+      "usabilityReason": "source returned network error",
+      "error": "The operation was aborted due to timeout"
+    },
+    {
+      "id": "indian-express-education",
+      "label": "Indian Express Education",
+      "kind": "news",
+      "region": "India",
+      "body": "Indian Express",
+      "url": "https://indianexpress.com/section/education/feed/",
+      "checkEveryHours": 6,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:31:29.366Z",
+      "status": 200,
+      "finalUrl": "https://indianexpress.com/section/education/feed/",
+      "contentType": "application/rss+xml; charset=UTF-8",
+      "offers": "feed",
+      "discoveredFeeds": [
+        "https://indianexpress.com/section/education/feed/"
+      ],
+      "feedStatus": 200,
+      "snapshotItems": [
+        {
+          "title": "Over 17,000 students dropped out of higher education in Odisha in three years",
+          "link": "https://indianexpress.com/article/education/over-17000-students-dropped-out-of-higher-education-in-odisha-in-three-years-10982490/",
+          "date": "Sat, 28 Nov 2026 11:35:14 +0000"
+        },
+        {
+          "title": "AIBE 22 exam tomorrow: Check last-day guidelines, documents to carry, permitted Bare Acts",
+          "link": "https://indianexpress.com/article/education/aibe-xxii-bar-exam-22-allindiabarexam-guidelines-timings-documents-omr-approved-ids-10982444/",
+          "date": "Sat, 28 Nov 2026 10:45:18 +0000"
+        },
+        {
+          "title": "CAT 2026 exam tomorrow: Check last-day guidelines, dress code, documents to carry",
+          "link": "https://indianexpress.com/article/education/cat-2026-exam-day-guidelines-dress-code-timings-documents-prohibited-items-iim-indore-10982350/",
+          "date": "Sat, 28 Nov 2026 08:58:14 +0000"
+        },
+        {
+          "title": "DU’s 10% PG seat hike draws concern over one-year master’s admissions",
+          "link": "https://indianexpress.com/article/education/delhi-university-pg-seat-hike-2027-28-one-year-masters-academic-council-10982443/",
+          "date": "Sat, 28 Nov 2026 05:17:52 +0000"
+        },
+        {
+          "title": "Less pressure to score, hostel wardens sharing meals: Inside Ministry’s plan to curb IIT suicides",
+          "link": "https://indianexpress.com/article/education/ministry-panel-seeks-redesign-of-hostels-to-check-student-suicides-10981799/",
+          "date": "Fri, 27 Nov 2026 22:34:59 +0000"
+        },
+        {
+          "title": "CSIR NET December 2026 city intimation slip out at csirnet.nta.nic.in",
+          "link": "https://indianexpress.com/article/education/csir-ugc-net-december-2026-exam-city-intimation-slip-out-csirnet-nta-nic-in-10981699/",
+          "date": "Fri, 27 Nov 2026 18:04:21 +0000"
+        },
+        {
+          "title": "Allahabad HC scraps UPPSC PCS 2025 prelims result, orders fresh mains exam",
+          "link": "https://indianexpress.com/article/education/allahabad-high-court-quashes-uppsc-pcs-2025-prelims-result-orders-fresh-mains-10981361/",
+          "date": "Fri, 27 Nov 2026 12:47:21 +0000"
+        },
+        {
+          "title": "CTET December 2026 City Intimation Slip Out: Where and how to download?",
+          "link": "https://indianexpress.com/article/education/ctet-december-2026-city-intimation-slip-out-steps-download-link-ctet-nic-in-10979649/",
+          "date": "Fri, 27 Nov 2026 12:07:51 +0000"
+        }
+      ],
+      "robots": {
+        "status": 200,
+        "url": "https://indianexpress.com/robots.txt",
+        "relevant": [
+          "User-agent: *",
+          "Allow: /",
+          "Disallow: /wp-admin/",
+          "Allow: /wp-admin/admin-ajax.php",
+          "Disallow: /1050432/",
+          "Disallow: /dummy/",
+          "Disallow: /homepage/",
+          "Disallow: /prime-suspect/",
+          "Disallow: /ie/daily/",
+          "Disallow: /static-home-ad-template/",
+          "Disallow: /static-article-ad-template/",
+          "Disallow: /entertainment/wallpapers/",
+          "Disallow: /entertainment/section/Television/617/",
+          "Disallow: /entertainment/old/screenawards08/best-editing.html",
+          "Disallow: /entertainment/fullstory.php",
+          "Disallow: /citiesfullstory.php",
+          "Disallow: /citiesarticle/",
+          "Disallow: /interstitial/",
+          "Disallow: /Blog-IE/",
+          "Disallow: /ajax/",
+          "Disallow: /ramnath-goenka-foundation/dump",
+          "Disallow: /entertainment/old/",
+          "Disallow: /citiesfullstory.php?newsid=*",
+          "Disallow: /inner_video.php?videoId=*",
+          "Disallow: /storyOld.php?storyId=*",
+          "Disallow: /entertainment/old/fullstory.php?content_id=*",
+          "Disallow: /entertainment/old/*",
+          "Disallow: /comments_print.php?content_id=*",
+          "Disallow: /search/*",
+          "Disallow: /comments/*",
+          "Disallow: /*?s",
+          "Disallow: /*?newsid",
+          "Disallow: /quote/*",
+          "Disallow: /openinappbtn/*",
+          "Disallow: /apple-app-site-association",
+          "Disallow: /ie_byline_authors",
+          "Disallow: /ie_byline_authors/*",
+          "Disallow: /just-now-breaking-scroll/*",
+          "Disallow: /?ref=*",
+          "Disallow: /login/*",
+          "Disallow: /registration/*",
+          "Disallow: /my-account/",
+          "Disallow: /reset-password/",
+          "Disallow: /forgot-password/",
+          "Disallow: /change-password/",
+          "Disallow: /subscriptions/",
+          "Disallow: /my-subscriptions/",
+          "Disallow: /purchase/",
+          "Disallow: /thank-you/",
+          "Disallow: /my-premium/",
+          "Disallow: /campaign/",
+          "Disallow: /campaign-premium/",
+          "Disallow: /allaccess_6/",
+          "Disallow: /international-offer/",
+          "Disallow: /allaccess_4/",
+          "Disallow: /special-offer/",
+          "Disallow: /brandlover/",
+          "Disallow: /limited-offer/",
+          "Disallow: /all-access-offer/",
+          "Disallow: /campaign-2/"
+        ],
+        "applicableRules": [
+          "Allow: /",
+          "Disallow: /wp-admin/",
+          "Allow: /wp-admin/admin-ajax.php",
+          "Disallow: /1050432/",
+          "Disallow: /dummy/",
+          "Disallow: /homepage/",
+          "Disallow: /prime-suspect/",
+          "Disallow: /ie/daily/",
+          "Disallow: /static-home-ad-template/",
+          "Disallow: /static-article-ad-template/",
+          "Disallow: /entertainment/wallpapers/",
+          "Disallow: /entertainment/section/Television/617/",
+          "Disallow: /entertainment/old/screenawards08/best-editing.html",
+          "Disallow: /entertainment/fullstory.php",
+          "Disallow: /citiesfullstory.php",
+          "Disallow: /citiesarticle/",
+          "Disallow: /interstitial/",
+          "Disallow: /Blog-IE/",
+          "Disallow: /ajax/",
+          "Disallow: /ramnath-goenka-foundation/dump",
+          "Disallow: /entertainment/old/",
+          "Disallow: /citiesfullstory.php?newsid=*",
+          "Disallow: /inner_video.php?videoId=*",
+          "Disallow: /storyOld.php?storyId=*",
+          "Disallow: /entertainment/old/fullstory.php?content_id=*",
+          "Disallow: /entertainment/old/*",
+          "Disallow: /comments_print.php?content_id=*",
+          "Disallow: /search/*",
+          "Disallow: /comments/*",
+          "Disallow: /*?s",
+          "Disallow: /*?newsid",
+          "Disallow: /quote/*",
+          "Disallow: /openinappbtn/*",
+          "Disallow: /apple-app-site-association",
+          "Disallow: /ie_byline_authors",
+          "Disallow: /ie_byline_authors/*",
+          "Disallow: /just-now-breaking-scroll/*",
+          "Disallow: /?ref=*",
+          "Disallow: /login/*",
+          "Disallow: /registration/*",
+          "Disallow: /my-account/",
+          "Disallow: /reset-password/",
+          "Disallow: /forgot-password/",
+          "Disallow: /change-password/",
+          "Disallow: /subscriptions/",
+          "Disallow: /my-subscriptions/",
+          "Disallow: /purchase/",
+          "Disallow: /thank-you/",
+          "Disallow: /my-premium/",
+          "Disallow: /campaign/",
+          "Disallow: /campaign-premium/",
+          "Disallow: /allaccess_6/",
+          "Disallow: /international-offer/",
+          "Disallow: /allaccess_4/",
+          "Disallow: /special-offer/",
+          "Disallow: /brandlover/",
+          "Disallow: /limited-offer/",
+          "Disallow: /all-access-offer/",
+          "Disallow: /campaign-2/",
+          "Disallow: /campaign-3/",
+          "Disallow: /campaign-4/",
+          "Disallow: /campaign-premium-2/",
+          "Disallow: /campaign-premium-3/",
+          "Disallow: /campaign-premium-4/",
+          "Disallow: /campaign-epaper/",
+          "Disallow: /campaign-epaper-2/",
+          "Disallow: /campaign-epaper-3/",
+          "Disallow: /campaign-epaper-4/",
+          "Disallow: /campaign-all-access/",
+          "Disallow: /campaign-all-access-2/",
+          "Disallow: /campaign-all-access-3/",
+          "Disallow: /campaign-all-access-4/",
+          "Disallow: /allaccess_5/",
+          "Disallow: /product-page-testing/",
+          "Disallow: /offers/",
+          "Disallow: /exclusive-benefits-subscription/",
+          "Disallow: /digital_1/",
+          "Disallow: /digital_2/",
+          "Disallow: /digital_3/",
+          "Disallow: /allaccess_1/",
+          "Disallow: /allaccess_2/",
+          "Disallow: /allaccess_3/",
+          "Disallow: /paytm/",
+          "Disallow: /partner/",
+          "Disallow: /student-offer/",
+          "Disallow: /student-offer-epaper/",
+          "Disallow: /offer-984296/",
+          "Disallow: /offer-136031/",
+          "Disallow: /offer-219690/",
+          "Disallow: /offer-775336/",
+          "Disallow: /offer-896318/",
+          "Disallow: /offer-77891/",
+          "Disallow: /offer-475573/",
+          "Disallow: /offer-21439/",
+          "Disallow: /offer-128025/",
+          "Disallow: /offer-896395/",
+          "Disallow: /offer-127491/",
+          "Disallow: /offer-148232/",
+          "Disallow: /offer-168695/",
+          "Disallow: /offer-185347/",
+          "Disallow: /offer-106369/",
+          "Disallow: /offer-177891/",
+          "Disallow: /offer-172173/",
+          "Disallow: /offer-121785/",
+          "Disallow: /offer-123027/",
+          "Disallow: /offer-196899/",
+          "Disallow: /offer-900619/",
+          "Disallow: /offer-932493/",
+          "Disallow: /offer-21229/",
+          "Disallow: /offer-212301/",
+          "Disallow: /offer-40405/",
+          "Disallow: /ias_setu/",
+          "Disallow: /upsc-campaign/",
+          "Disallow: /creditmantriie/",
+          "Disallow: /screenie/",
+          "Disallow: /sattvaie/",
+          "Disallow: /offer-160208/",
+          "Disallow: /offer-160028/",
+          "Disallow: /offer-162928/",
+          "Disallow: /offer-649228/",
+          "Disallow: /offer-169928/",
+          "Disallow: /upsc-subscription/",
+          "Disallow: /subscribe-upsc-plan/"
+        ],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": true,
+      "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+      "error": null
+    },
+    {
+      "id": "the-hindu-education",
+      "label": "The Hindu Education",
+      "kind": "news",
+      "region": "India",
+      "body": "The Hindu",
+      "url": "https://www.thehindu.com/education/feeds/default.aspx",
+      "checkEveryHours": 6,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:31:31.726Z",
+      "status": 404,
+      "finalUrl": "https://www.thehindu.com/education/feeds/default.aspx",
+      "contentType": "text/html; charset=UTF-8",
+      "offers": "none",
+      "discoveredFeeds": [
+        "https://www.thehindu.com/rssfeeds/"
+      ],
+      "feedStatus": 200,
+      "snapshotItems": [],
+      "robots": {
+        "status": 200,
+        "url": "https://www.thehindu.com/robots.txt",
+        "relevant": [
+          "User-agent: *",
+          "Disallow: /cgi-bin/",
+          "Disallow: /cdn-cgi/*",
+          "Disallow: /config/",
+          "Disallow: */analysis-logger/*",
+          "Disallow: /todays-paper/*article*.ece*",
+          "Disallow: /migration_catalog/",
+          "Disallow: */getapplink*",
+          "Disallow: /summercamp/",
+          "Disallow: */wf.fragment/*",
+          "Disallow: /poll/vote.do",
+          "Disallow: /photo/10000/",
+          "Disallow: */photo/10000/",
+          "Disallow: /news-service/*",
+          "Disallow: /search/",
+          "Disallow: /SEARCH/",
+          "Disallow: /Search/",
+          "Disallow: /22390678/",
+          "Disallow: /walkathon",
+          "Disallow: /heelsonwheels",
+          "Disallow: /archive/print/",
+          "Disallow: /todayspaper/",
+          "Disallow: /today-paper/",
+          "Disallow: /thseweekend",
+          "Disallow: /ywsummercamp",
+          "Disallow: /frnf2014",
+          "Disallow: /summermusic",
+          "Disallow: /summercamp",
+          "Disallow: /yw25",
+          "Disallow: /thischess",
+          "Disallow: /ywquiz",
+          "Disallow: /mumbaiedition",
+          "Disallow: /marathon",
+          "Disallow: /flndrmk-spl",
+          "Disallow: /system/",
+          "Disallow: /sachin",
+          "Disallow: /supermom2016",
+          "Disallow: /ywq2015",
+          "Disallow: /fooddirectory",
+          "Disallow: /chennaicoastalcleanup",
+          "Disallow: /onam-1",
+          "Disallow: /onam-2",
+          "Disallow: /hohkidscarnival",
+          "Disallow: /HOW2014",
+          "Disallow: /how2014",
+          "Disallow: /cookingcontest",
+          "Disallow: /youngworld",
+          "Disallow: /impulse2014",
+          "Disallow: /mssaward2015",
+          "Disallow: /mssaward2016",
+          "Disallow: /wow2015",
+          "Disallow: /wow2017/chennai/",
+          "Disallow: /wow2017/bangalore/",
+          "Disallow: /tickets2016/",
+          "Disallow: /tickets2017/",
+          "Disallow: /tickets2018/",
+          "Disallow: /ticket2018/",
+          "Disallow: /ywsummercamp/",
+          "Disallow: /tags/TH category/",
+          "Disallow: /tags/TopicRoot_TH/"
+        ],
+        "applicableRules": [
+          "Disallow: /cgi-bin/",
+          "Disallow: /cdn-cgi/*",
+          "Disallow: /config/",
+          "Disallow: */analysis-logger/*",
+          "Disallow: /todays-paper/*article*.ece*",
+          "Disallow: /migration_catalog/",
+          "Disallow: */getapplink*",
+          "Disallow: /summercamp/",
+          "Disallow: */wf.fragment/*",
+          "Disallow: /poll/vote.do",
+          "Disallow: /photo/10000/",
+          "Disallow: */photo/10000/",
+          "Disallow: /news-service/*",
+          "Disallow: /search/",
+          "Disallow: /SEARCH/",
+          "Disallow: /Search/",
+          "Disallow: /22390678/",
+          "Disallow: /walkathon",
+          "Disallow: /heelsonwheels",
+          "Disallow: /archive/print/",
+          "Disallow: /todayspaper/",
+          "Disallow: /today-paper/",
+          "Disallow: /thseweekend",
+          "Disallow: /ywsummercamp",
+          "Disallow: /frnf2014",
+          "Disallow: /summermusic",
+          "Disallow: /summercamp",
+          "Disallow: /yw25",
+          "Disallow: /thischess",
+          "Disallow: /ywquiz",
+          "Disallow: /mumbaiedition",
+          "Disallow: /marathon",
+          "Disallow: /flndrmk-spl",
+          "Disallow: /system/",
+          "Disallow: /sachin",
+          "Disallow: /supermom2016",
+          "Disallow: /ywq2015",
+          "Disallow: /fooddirectory",
+          "Disallow: /chennaicoastalcleanup",
+          "Disallow: /onam-1",
+          "Disallow: /onam-2",
+          "Disallow: /hohkidscarnival",
+          "Disallow: /HOW2014",
+          "Disallow: /how2014",
+          "Disallow: /cookingcontest",
+          "Disallow: /youngworld",
+          "Disallow: /impulse2014",
+          "Disallow: /mssaward2015",
+          "Disallow: /mssaward2016",
+          "Disallow: /wow2015",
+          "Disallow: /wow2017/chennai/",
+          "Disallow: /wow2017/bangalore/",
+          "Disallow: /tickets2016/",
+          "Disallow: /tickets2017/",
+          "Disallow: /tickets2018/",
+          "Disallow: /ticket2018/",
+          "Disallow: /ywsummercamp/",
+          "Disallow: /tags/TH category/",
+          "Disallow: /tags/TopicRoot_TH/",
+          "Disallow: /thehindu/",
+          "Disallow: /200*",
+          "Disallow: /201*",
+          "Disallow: */http:*",
+          "Disallow: */https:*",
+          "Disallow: */mailto:*",
+          "Disallow: *.ecehttp*",
+          "Disallow: *.ece1http*",
+          "Disallow: *.ece2http*",
+          "Disallow: /brandhub/sponsored-content/",
+          "Disallow: /coupons/",
+          "Disallow: *?homepage*",
+          "Disallow: *?service*",
+          "Disallow: *?type*",
+          "Disallow: */1000*",
+          "Disallow: */edge/widgets/*",
+          "Disallow: /*?*_gl=*",
+          "Disallow: /sitemap/archive/picture/",
+          "Disallow: * http:*",
+          "Disallow: * https:*",
+          "Disallow: *;http:*",
+          "Disallow: *;https:*",
+          "Disallow: *%20http:*",
+          "Disallow: *%20https:*",
+          "Disallow: */couponRedirect",
+          "Disallow: *?redirect=",
+          "Disallow: *?store=",
+          "Disallow: /tag/*/*/",
+          "Allow: /profile/*article*.ece",
+          "Allow: /profile/contributor/?",
+          "Allow: /profile/photographers/?",
+          "Allow: /profile/author/?",
+          "Allow: /profile/contributor/$",
+          "Allow: /profile/photographers/$",
+          "Allow: /profile/author/$",
+          "Allow: /profile/$",
+          "Disallow: /sitemap/archive*",
+          "Disallow: */fragment/*",
+          "Disallow: /sitemap/",
+          "Allow: /sitemap/$",
+          "Allow: /sitemap/update/all.xml$",
+          "Allow: /sitemap/update/section.xml$",
+          "Allow: /sitemap/liveblog.xml$",
+          "Allow: /sitemap/googlenews/all/all.xml$",
+          "Disallow: /*click_url*",
+          "Disallow: /*theme/images/th-online/th-circle-white.svg",
+          "Disallow: /*-$",
+          "Disallow: *//*",
+          "Disallow: */fontawesome-*",
+          "Disallow: */edge/widgets/*"
+        ],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": 200,
+        "url": "https://www.thehindu.com/readers-editor-terms/",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": false,
+      "usabilityReason": "source returned 404",
+      "error": null
+    },
+    {
+      "id": "employment-news",
+      "label": "Employment News",
+      "kind": "official",
+      "region": "India",
+      "body": "Employment News, Ministry of Information and Broadcasting",
+      "url": "https://employmentnews.gov.in/",
+      "checkEveryHours": 12,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:31:53.795Z",
+      "status": 0,
+      "finalUrl": "https://employmentnews.gov.in/",
+      "contentType": "",
+      "offers": "none",
+      "discoveredFeeds": [],
+      "feedStatus": null,
+      "snapshotItems": [],
+      "robots": {
+        "status": 0,
+        "url": "https://employmentnews.gov.in/robots.txt",
+        "relevant": [],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": null,
+        "url": "",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": false,
+      "usabilityReason": "source returned network error",
+      "error": "fetch failed"
+    },
+    {
+      "id": "sarkariresult",
+      "label": "SarkariResult",
+      "kind": "aggregator",
+      "region": "India",
+      "body": "SarkariResult",
+      "url": "https://www.sarkariresult.com/",
+      "checkEveryHours": 0,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:31:55.035Z",
+      "status": 200,
+      "finalUrl": "https://www.sarkariresult.com/",
+      "contentType": "text/html; charset=UTF-8",
+      "offers": "feed",
+      "discoveredFeeds": [
+        "https://www.sarkariresult.com/feed/",
+        "https://www.sarkariresult.com/comments/feed/",
+        "https://www.sarkariresult.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.sarkariresult.com%2F&#038;format=xml",
+        "https://www.sarkariresult.com/xmlrpc.php?rsd",
+        "https://www.sarkariresult.com/2026/rssb-cet-june26/",
+        "https://www.sarkariresult.com/2026/rajasthan-rssb-je-august26/",
+        "https://www.sarkariresult.com/2026/rssb-cet-graduate-level-july26/"
+      ],
+      "feedStatus": 200,
+      "snapshotItems": [
+        {
+          "title": "IBPS RRB 15th Gramin Bank Office Assistant Pre Admit Card 2026",
+          "link": "https://www.sarkariresult.com/2026/ibps-rrb-15th-august26/",
+          "date": "Sat, 28 Nov 2026 14:44:21 +0000"
+        },
+        {
+          "title": "UPCISB UP Cooperative Bank Various Post Mains Result 2026",
+          "link": "https://www.sarkariresult.com/2026/upcisb-various-post-mar26/",
+          "date": "Sat, 28 Nov 2026 14:12:00 +0000"
+        },
+        {
+          "title": "UP ECCE Educator Varanasi Online Form 2026 for 90 Post",
+          "link": "https://www.sarkariresult.com/2026/up-ecce-varanasi-dec26/",
+          "date": "Sat, 28 Nov 2026 13:45:44 +0000"
+        },
+        {
+          "title": "Kasturba Gandhi Balika School KGBV Maharajganj Various Post Recruitment 2026",
+          "link": "https://www.sarkariresult.com/2026/kgbv-maharajganj-nov-2026/",
+          "date": "Sat, 28 Nov 2026 13:42:07 +0000"
+        },
+        {
+          "title": "UPESSC UP Special TET E-Certificate 2026",
+          "link": "https://www.sarkariresult.com/2026/up-special-tet-exam/",
+          "date": "Sat, 28 Nov 2026 13:38:48 +0000"
+        },
+        {
+          "title": "UP Ayodhya ECCE Educator Online Form 2026",
+          "link": "https://www.sarkariresult.com/2026/up-ayodhya-ecce-educator-oct26/",
+          "date": "Sat, 28 Nov 2026 13:12:16 +0000"
+        },
+        {
+          "title": "BCECEB Senior Resident and Tutor Online Form 2026",
+          "link": "https://www.sarkariresult.com/2026/bceceb-sr-resident-tutor-oct26/",
+          "date": "Sat, 28 Nov 2026 12:54:52 +0000"
+        },
+        {
+          "title": "SSC CPO SI CAPF Re-Exam / Admit Card 2026 for 1871 Post",
+          "link": "https://www.sarkariresult.com/2026/ssc-cpo-si-capf-2026/",
+          "date": "Sat, 28 Nov 2026 12:17:02 +0000"
+        }
+      ],
+      "robots": {
+        "status": 200,
+        "url": "https://www.sarkariresult.com/robots.txt",
+        "relevant": [
+          "User-Agent: Googlebot",
+          "Allow: /",
+          "User-Agent: Googlebot-Mobile",
+          "Allow: /",
+          "User-Agent: Googlebot-Image",
+          "Allow: /",
+          "User-Agent: Mediapartners-Google",
+          "Allow: /",
+          "Disallow: /404.shtml"
+        ],
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": 200,
+        "url": "https://www.sarkariresult.com/terms-and-conditions/",
+        "matches": [],
+        "explicitProhibition": false
+      },
+      "usable": true,
+      "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+      "error": null
+    },
+    {
+      "id": "freejobalert",
+      "label": "Free Job Alert",
+      "kind": "aggregator",
+      "region": "India",
+      "body": "FreeJobAlert",
+      "url": "https://www.freejobalert.com/",
+      "checkEveryHours": 0,
+      "enabled": false,
+      "capturedAt": "2026-11-28T19:31:56.921Z",
+      "status": 200,
+      "finalUrl": "https://www.freejobalert.com/",
+      "contentType": "text/html; charset=UTF-8",
+      "offers": "feed",
+      "discoveredFeeds": [
+        "https://www.freejobalert.com/feed/",
+        "https://www.freejobalert.com/articles/rssb-cet-12th-admit-card-2026-3084818"
+      ],
+      "feedStatus": 200,
+      "snapshotItems": [
+        {
+          "title": "NIScPR Recruitment 2026 – Walkin for 5 Project Associate, Project Scientist and More Posts",
+          "link": "https://www.freejobalert.com/articles/niscpr-recruitment-2026-project-associate-project-scientist-3085693",
+          "date": "Sat, 28 Nov 2026 19:10:19 GMT"
+        },
+        {
+          "title": "MMMUT Recruitment 2026 – Apply Online for 7 Junior Research Fellow Posts",
+          "link": "https://www.freejobalert.com/articles/mmmut-recruitment-2026-junior-research-fellow-3085691",
+          "date": "Sat, 28 Nov 2026 18:40:12 GMT"
+        },
+        {
+          "title": "GMRC Recruitment 2026 – Apply Online for 19 Joint General Manager, Manager and More Posts",
+          "link": "https://www.freejobalert.com/articles/gmrc-recruitment-2026-joint-general-manager-manager-3085689",
+          "date": "Sat, 28 Nov 2026 16:50:12 GMT"
+        },
+        {
+          "title": "Nalanda University Placement Officer Recruitment 2026 – Apply Online",
+          "link": "https://www.freejobalert.com/articles/nalanda-university-placement-officer-recruitment-2026-3085687",
+          "date": "Sat, 28 Nov 2026 16:10:22 GMT"
+        },
+        {
+          "title": "Nalanda University Program Manager Recruitment 2026 – Apply Online",
+          "link": "https://www.freejobalert.com/articles/nalanda-university-program-manager-recruitment-2026-3085685",
+          "date": "Sat, 28 Nov 2026 16:10:14 GMT"
+        },
+        {
+          "title": "RHFL Technical Manager Recruitment 2026 – Apply Online",
+          "link": "https://www.freejobalert.com/articles/rhfl-technical-manager-recruitment-2026-3085683",
+          "date": "Sat, 28 Nov 2026 15:50:12 GMT"
+        },
+        {
+          "title": "DHGMCH Recruitment 2026 – Apply Offline for 12 House Staff / Junior Resident Posts",
+          "link": "https://www.freejobalert.com/articles/dhgmch-recruitment-2026-house-staff-junior-resident-3085681",
+          "date": "Sat, 28 Nov 2026 15:30:20 GMT"
+        },
+        {
+          "title": "GOVT ITI(W) Temporary Contract Instructor Recruitment 2026 – Apply Offline",
+          "link": "https://www.freejobalert.com/articles/govt-iti-w-temporary-contract-instructor-recruitment-2026-3085679",
+          "date": "Sat, 28 Nov 2026 15:30:12 GMT"
+        }
+      ],
+      "robots": {
+        "status": 200,
+        "url": "https://www.freejobalert.com/robots.txt",
+        "relevant": [
+          "User-agent: *",
+          "Allow: /",
+          "Disallow: /*?utm_",
+          "Disallow: /*?replytocom",
+          "Disallow: /*?amp",
+          "Disallow: /api/",
+          "Disallow: /home",
+          "Disallow: /home$",
+          "User-agent: GPTBot",
+          "Allow: /",
+          "User-agent: OAI-SearchBot",
+          "Allow: /",
+          "User-agent: ChatGPT-User",
+          "Allow: /",
+          "User-agent: ClaudeBot",
+          "Allow: /",
+          "User-agent: anthropic-ai",
+          "Allow: /",
+          "User-agent: Claude-Web",
+          "Allow: /",
+          "User-agent: PerplexityBot",
+          "Allow: /",
+          "User-agent: Google-Extended",
+          "Allow: /",
+          "User-agent: CCBot",
+          "Allow: /",
+          "User-agent: Bytespider",
+          "Allow: /",
+          "User-agent: FacebookBot",
+          "Allow: /",
+          "User-agent: Meta-ExternalAgent",
+          "Allow: /",
+          "User-agent: Applebot-Extended",
+          "Allow: /",
+          "User-agent: Amazonbot",
+          "Allow: /",
+          "User-agent: cohere-ai",
+          "Allow: /",
+          "User-agent: DuckAssistBot",
+          "Allow: /"
+        ],
+        "applicableRules": [
+          "Allow: /",
+          "Disallow: /*?utm_",
+          "Disallow: /*?replytocom",
+          "Disallow: /*?amp",
+          "Disallow: /api/",
+          "Disallow: /home",
+          "Disallow: /home$"
+        ],
+        "disallowAll": false
+      },
+      "terms": {
+        "status": 200,
+        "url": "https://www.freejobalert.com/privacy-policy/",
+        "matches": [
+          {
+            "line": 374,
+            "keywords": [
+              "commercial"
+            ]
+          }
+        ],
+        "explicitProhibition": false
+      },
+      "usable": true,
+      "usabilityReason": "reachable; robots.txt does not block the audited path; no explicit automated-access prohibition found",
+      "error": null
+    }
+  ]
+}
