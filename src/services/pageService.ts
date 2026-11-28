@@ -1,4 +1,5 @@
 import { db } from "@/lib/supabase/client";
+import { SaveConflictError } from "@/lib/editor/saveSafety";
 import type { Page } from "@/types/page";
 
 function mapRow(row: any): Page {
@@ -36,7 +37,7 @@ export async function createPage(input: Partial<Page>): Promise<Page> {
   return mapRow(data);
 }
 
-export async function updatePage(id: string, input: Partial<Page>, userId?: string): Promise<Page> {
+export async function updatePage(id: string, input: Partial<Page>, userId?: string, expectedUpdatedAt?: string): Promise<Page> {
   const updates: Record<string, unknown> = { updated_at: new Date().toISOString(), updated_by: userId ?? null };
   if (input.title !== undefined) updates.title = input.title;
   if (input.content !== undefined) updates.content = input.content;
@@ -44,8 +45,11 @@ export async function updatePage(id: string, input: Partial<Page>, userId?: stri
   if (input.metaDescription !== undefined) updates.meta_description = input.metaDescription;
   if (input.status !== undefined) updates.status = input.status;
   if (input.orderIndex !== undefined) updates.order_index = input.orderIndex;
-  const { data, error } = await db.from("pages").update(updates).eq("id", id).select().single();
+  let query = db.from("pages").update(updates).eq("id", id);
+  if (expectedUpdatedAt) query = query.eq("updated_at", expectedUpdatedAt);
+  const { data, error } = await query.select().maybeSingle();
   if (error) throw error;
+  if (!data) throw new SaveConflictError("This page");
   return mapRow(data);
 }
 
