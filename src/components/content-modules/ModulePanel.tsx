@@ -25,6 +25,7 @@ import type { ExamIdentity, ExamEdition } from "@/services/entranceExamService";
 import type { SelectionModel } from "@/types/selection";
 import { isModuleApplicable, hasApplicabilityRule, isHidingEnforced } from "@/config/moduleRegistry";
 import { getErrorMessage } from "@/lib/utils";
+import { formatSaveFailure } from "@/lib/editor/saveSafety";
 import { hasData, SECTION_BY_SLUG, type HasDataView } from "@/lib/sectionRegistry";
 import { EligibilityCard, ApplicationFeeCard, SelectionProcessCard, FaqsCard } from "./ColumnBackedCards";
 import { NoCurrentCycle } from "@/components/entrance-exams/NoCurrentCycle";
@@ -246,15 +247,24 @@ export function ModulePanel({ editionId, exam, edition, legacyFlags, entityType,
         edition?.year ?? new Date().getFullYear(),
         { identity: exam, edition: edition ?? null as any },
       );
-      await saveModuleContent(editionId, slug, result, user?.id ?? "system");
-      setContentModules((prev) => ({ ...prev, [slug]: { ...result, _meta: { updatedAt: new Date().toISOString(), updatedBy: user?.id ?? "" } } }));
+      const preview = JSON.stringify(result, null, 2);
+      const accepted = window.confirm(
+        `Review this AI draft. Accept and save it to the module?\n\n${preview.slice(0, 1600)}${preview.length > 1600 ? "\n…(truncated)" : ""}`,
+      );
+      if (!accepted) {
+        toast("AI draft discarded. Nothing was saved.");
+        return;
+      }
+      const current = contentModules[slug] as { _meta?: { updatedAt?: string } } | undefined;
+      const savedAt = await saveModuleContent(editionId, slug, result, user?.id ?? "system", current?._meta?.updatedAt ?? null);
+      setContentModules((prev) => ({ ...prev, [slug]: { ...result, _meta: { updatedAt: savedAt, updatedBy: user?.id ?? "" } } }));
       toast.success(`AI generated content for ${modules.find((m) => m.slug === slug)?.name ?? slug}`);
     } catch (err) {
-      toast.error("AI Fill failed: " + getErrorMessage(err));
+      toast.error(formatSaveFailure(err, "AI-MODULE-SAVE", "AI Fill failed").message);
     } finally {
       setAiLoadingSlug(null);
     }
-  }, [editionId, exam, edition, modules, user]);
+  }, [editionId, exam, edition, modules, user, contentModules]);
 
   const handleStatusChange = useCallback((slug: string, status: SaveStatus) => {
     setStatuses((prev) => ({ ...prev, [slug]: status }));

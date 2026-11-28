@@ -9,7 +9,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import {
   getEntranceExam, updateExamIdentity, updateEdition, startNewEdition,
   createEntranceExam, completeEdition, activateEdition, deleteEdition, promoteEdition,
-  createCurrentEdition,
+  createCurrentEdition, assertExamSnapshotFresh,
   type ExamEdition, type ExamIdentity, type EditionStatus, type CycleFrequency, type CycleSession,
 } from "@/services/entranceExamService";
 import { getCategories, type Category } from "@/services/categoryService";
@@ -67,6 +67,9 @@ import { computeReaderCompleteness, type ReaderFormView, type ReaderUpdateView }
 import { listExamUpdates } from "@/services/examUpdatesService";
 import { buildRail, type RailItem, type RailTabId, TAB_LABELS } from "@/pages/entrance-exams/editorSections";
 import { getModuleRegistry } from "@/services/moduleRegistryService";
+import { editorDraftKey } from "@/lib/editor/draftStorage";
+import { useLocalDraft } from "@/hooks/useLocalDraft";
+import { formatSaveFailure, formatSaveValidation } from "@/lib/editor/saveSafety";
 
 /** A zeroed fill report — used wherever the drawer/provenance is opened with no
  *  extraction yet in flight (keeps the shape in one place). */
@@ -136,6 +139,29 @@ type FormData = {
   seoDescription: string;
   tags: string;
   faqs: { question: string; answer: string }[];
+};
+
+type ExamDraft = {
+  form: FormData;
+  baseForm: FormData;
+  baseExamUpdatedAt: string | null;
+  baseEditionUpdatedAt: string | null;
+  news: any[] | null;
+  newsDraft: NewsDraftState | null;
+  activeTab: string;
+};
+
+type NewsDraftState = {
+  title: string;
+  content: string;
+  excerpt: string;
+  tags: string;
+  isFeatured: boolean;
+  featureImage: string;
+};
+
+const EMPTY_NEWS_DRAFT: NewsDraftState = {
+  title: "", content: "", excerpt: "", tags: "", isFeatured: false, featureImage: "",
 };
 
 /**
@@ -245,6 +271,7 @@ export function EntranceExamEditorPage() {
   const canPublishExam = permissions.includes("publish_exam");
   const [verifying, setVerifying] = useState(false);
   const [verifiedStamp, setVerifiedStamp] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   // ── Unsaved-changes guard state ────────────────────────────────────────────
   // Local-state tabs (Modules/News) hold edits outside react-hook-form,
   // so they report their own dirty flag up here. Aggregated with form dirtiness
@@ -303,6 +330,16 @@ export function EntranceExamEditorPage() {
   // write a stale whole-column snapshot over the other surfaces. null = the tab
   // hasn't mounted/reported yet, so Save leaves the news key untouched.
   const newsRef = React.useRef<any[] | null>(null);
+  const [newsSnapshot, setNewsSnapshot] = useState<any[] | null>(null);
+  const [newsDraftSnapshot, setNewsDraftSnapshot] = useState<NewsDraftState | null>(null);
+  const handleNewsChange = useCallback((news: any[] | null) => {
+    newsRef.current = news;
+    setNewsSnapshot(news);
+  }, []);
+  const handleNewsDraftChange = useCallback((newsDraft: NewsDraftState) => {
+    setNewsDraftSnapshot(newsDraft);
+  }, []);
+  const loadedFormRef = React.useRef<FormData | null>(null);
   // The pending action awaiting a Save/Discard/Cancel decision. `kind` distinguishes
   // an in-editor tab switch, an in-app route navigation and (R2.1) a switch to
   // another cycle's year — they resume differently, but all three go through here.
@@ -338,6 +375,8 @@ export function EntranceExamEditorPage() {
       seoTitle: "", seoDescription: "", tags: "", faqs: [],
     },
   });
+  if (isNew && !loadedFormRef.current) loadedFormRef.current = form.getValues();
+  const watchedForm = form.watch();
 
   const { fields: dateFields, append: appendDate, remove: removeDate, replace: replaceDates } = useFieldArray({ control: form.control, name: "importantDates" });
   const { fields: faqFields, append: appendFaq, remove: removeFaq, replace: replaceFaqs } = useFieldArray({ control: form.control, name: "faqs" });
@@ -440,8 +479,13 @@ export function EntranceExamEditorPage() {
         hasCutoff: data.currentEdition?.hasCutoff ?? false,
         hasCounselling: data.currentEdition?.hasCounselling ?? false,
       });
+      loadedFormRef.current = form.getValues();
+      setNewsSnapshot(null);
+      setNewsDraftSnapshot(null);
+      newsRef.current = null;
     } catch (err) {
-      toast.error("Failed to load exam: " + getErrorMessage(err));
+      const failure = formatSaveFailure(err, "EXAM-LOAD", "Failed to load exam");
+      toast.error(failure.message);
       const basePath = window.location.pathname.split("/")[1] || "entrance-exams";
       navigate(`/${basePath}`);
     } finally {
@@ -479,6 +523,11 @@ export function EntranceExamEditorPage() {
   }, [exam?.id]);
 
   const handleSave = async (data: FormData) => {
+    const failValidation = (message: string) => {
+      const failure = formatSaveValidation(message, "EXAM-SAVE");
+      setSaveError(failure);
+      toast.error(failure);
+    };
     // Reject a website value that can't normalise to a single valid URL, rather
     // than silently storing "" (which would destroy the editor's input without
     // warning). Empty is fine; only non-empty-in / empty-out is an error. The
@@ -487,7 +536,7 @@ export function EntranceExamEditorPage() {
     // exams.official_website enforce the SAME rule (no drift).
     const websiteCheck = validateField("url", data.officialWebsite);
     if (!websiteCheck.ok) {
-      toast.error(`Official Website: ${websiteCheck.error}`);
+      failValidation(`Official Website: ${websiteCheck.error}`);
       return;
     }
 
@@ -495,7 +544,7 @@ export function EntranceExamEditorPage() {
     // blank rather than letting the DB reject it with an opaque constraint error.
     // No default — the editor must consciously choose (the region lesson).
     if (!data.region) {
-      toast.error("Region is required — choose a state, union territory, or All India.");
+      failValidation("Region is required — choose a state, union territory, or All India.");
       setActiveTab("identity");
       return;
     }
@@ -503,7 +552,7 @@ export function EntranceExamEditorPage() {
     // Selection model is REQUIRED with no default (owner S1 item 4) — validated exactly
     // like region: block save, name the field, jump to the tab that holds it.
     if (!data.selectionModel) {
-      toast.error("Selection Model is required — choose how candidates are selected.");
+      failValidation("Selection Model is required — choose how candidates are selected.");
       setActiveTab("identity");
       return;
     }
@@ -512,7 +561,7 @@ export function EntranceExamEditorPage() {
     // but saved as `|| null`, stranding the record — a record with no category has no
     // public URL. Other pillars keep their current behaviour pending the item-4 report.
     if (isNew && pillarFromUrl === "entrance-exam" && !data.categoryId) {
-      toast.error("Category is required — a record with no category has no public URL.");
+      failValidation("Category is required — a record with no category has no public URL.");
       setActiveTab("identity");
       return;
     }
@@ -522,12 +571,13 @@ export function EntranceExamEditorPage() {
     // save (form state intact) with the first clear message.
     const dateErrors = validateDateRowsForWrite(data.importantDates);
     if (dateErrors.length > 0) {
-      toast.error(dateErrors[0]);
+      failValidation(dateErrors[0]);
       setActiveTab("edition");
       return;
     }
 
     setSaving(true);
+    setSaveError(null);
     try {
       if (isNew) {
         // R0.5 (2026-10-04): the old branch returned immediately after create,
@@ -561,7 +611,7 @@ export function EntranceExamEditorPage() {
           seoDescription: data.seoDescription || undefined,
           tags: data.tags ? data.tags.split(",").map((t) => t.trim()).filter(Boolean) : undefined,
           faqs: data.faqs?.length ? data.faqs : undefined,
-        });
+        }, result.exam.updatedAt);
 
         // Build the full content_modules for the first edition:
         //   - Start from the seeded config from createEntranceExam (has _config).
@@ -597,7 +647,7 @@ export function EntranceExamEditorPage() {
           ...(Object.keys(finalContentModules).length > 1 || pendingModulesRef.current || newsRef.current !== null || hasPendingModuleEdits()
             ? { contentModules: finalContentModules }
             : {}),
-        });
+        }, result.edition.updatedAt);
 
         // Clear the pending modules now that they've been persisted.
         pendingModulesRef.current = null;
@@ -632,11 +682,18 @@ export function EntranceExamEditorPage() {
         }
         // Navigate to the freshly saved record (all form state is now on disk).
         const basePath = window.location.pathname.split("/new")[0] || "/entrance-exams";
+        editorDraft.clearDraft();
         navigate(`${basePath}/${result.exam.id}`, { replace: true });
         return;
       }
 
       // Update existing exam — split between identity and edition
+      const targetEdition = draftEdition ?? currentEdition;
+      await assertExamSnapshotFresh({
+        examId: exam!.id,
+        examUpdatedAt: exam!.updatedAt,
+        ...(targetEdition ? { editionId: targetEdition.id, editionUpdatedAt: targetEdition.updatedAt } : {}),
+      });
       await updateExamIdentity(exam!.id, {
         name: data.name,
         shortName: data.shortName,
@@ -659,8 +716,7 @@ export function EntranceExamEditorPage() {
         // S2.6: persist the staged provenance ONLY when an Apply staged it, and
         // clear it after the save succeeds so a later save cannot re-write it.
         ...(pendingProvenanceRef.current ? { aiMetadata: pendingProvenanceRef.current } : {}),
-      });
-      pendingProvenanceRef.current = null; // identity write landed — one-shot provenance
+      }, exam!.updatedAt);
 
       // Item 3 — build ONE merged content_modules from the live News child state
       // (ref), overlaying the target edition's existing modules. Written in the
@@ -711,36 +767,41 @@ export function EntranceExamEditorPage() {
       //   currentEdition existed, then ALWAYS toasted success — silently dropping
       //   dates/eligibility/fee/modules/news when the exam had lost its cycle.
       if (draftEdition) {
-        await updateEdition(draftEdition.id, editionWrite(buildMergedContentModules()));
+        await updateEdition(draftEdition.id, editionWrite(buildMergedContentModules()), draftEdition.updatedAt);
         await activateEdition(draftEdition.id);
         setDraftEdition(null);
         toast.success("Saved. New edition activated. Previous edition archived.");
       } else if (currentEdition) {
-        await updateEdition(currentEdition.id, editionWrite(buildMergedContentModules()));
+        await updateEdition(currentEdition.id, editionWrite(buildMergedContentModules()), currentEdition.updatedAt);
         toast.success("Saved successfully.");
       } else {
         // No current edition — create the cycle now so nothing is dropped.
         const newEdition = await createCurrentEdition(exam!.id, data.editionYear);
-        await updateEdition(newEdition.id, editionWrite(buildMergedContentModules({})));
+        await updateEdition(newEdition.id, editionWrite(buildMergedContentModules({})), newEdition.updatedAt);
         pendingModulesRef.current = null;
         toast.success(`Created the ${data.editionYear} cycle and saved.`);
       }
       // Unified Save persisted News too — clear its local dirty flag.
       // (loadExam() below re-seeds the child tabs from the freshly saved edition.)
       pendingModuleEditsRef.current = null; // B2 drawer steps landed in content_modules
+      pendingProvenanceRef.current = null;
       setNewsDirty(false);
+      setNewsDraftSnapshot(null);
+      editorDraft.clearDraft();
       await loadExam();
     } catch (err: any) {
       // R1.9 / 2a: friendly duplicate error naming WHERE the existing record lives
       // (its pillar's list) and opening the CORRECT editor, not the current one — a
       // create under Entrance Exams can collide with a Govt Exams record.
       if (err?.code === 'DUPLICATE_SLUG' && err?.existingExam) {
+        const failure = formatSaveFailure(err, "EXAM-SAVE");
+        setSaveError(failure.message);
         const { id: existId, name: existName, status: existStatus, pillar: existPillar, matched } = err.existingExam;
         const statusLabel = existStatus === 'published' ? 'Published' : existStatus === 'archived' ? 'Archived' : 'Draft';
         const where = adminListForPillar(existPillar);
         const byField = matched === 'name' ? 'name' : matched === 'short_name' ? 'short name' : 'slug';
         toast.error(
-          `Already exists in ${where.label}: ${existName} (${statusLabel}).`,
+          `Already exists in ${where.label}: ${existName} (${statusLabel}). Error id: ${failure.id}`,
           {
             description: `Matched on ${byField}. Open it to update, or change the Name / Short Name / Slug and try again.`,
             action: { label: "Open existing", onClick: () => navigate(`${where.path}/${existId}`) },
@@ -748,11 +809,21 @@ export function EntranceExamEditorPage() {
           },
         );
       } else {
-        toast.error("Save failed: " + getErrorMessage(err));
+        const failure = formatSaveFailure(err, "EXAM-SAVE");
+        setSaveError(failure.message);
+        toast.error(failure.message, failure.conflict
+          ? { action: { label: "Reload latest", onClick: () => window.location.reload() } }
+          : undefined);
       }
     } finally {
       setSaving(false);
     }
+  };
+
+  const onSaveInvalid = () => {
+    const failure = formatSaveValidation("Check the required exam fields and try again.", "EXAM-SAVE");
+    setSaveError(failure);
+    toast.error(failure);
   };
 
   // ── Unsaved-changes guard ───────────────────────────────────────────────────
@@ -761,6 +832,40 @@ export function EntranceExamEditorPage() {
   // NOT dirty), plus the local-state tabs report their own compared-to-seed flags.
   const formDirty = form.formState.isDirty;
   const isDirty = formDirty || moduleDirty || newsDirty;
+
+  // Browser-only recovery covers the existing form and manual-save News state.
+  // Module cards keep their separate DB autosave contract; they are not silently
+  // replayed from a stale whole-edition snapshot after refresh.
+  const draftBaseEdition = draftEdition ?? currentEdition;
+  const editorDraft = useLocalDraft<ExamDraft>({
+    key: editorDraftKey("exam", isNew ? `${pillarFromUrl}-new` : id!),
+    enabled: !loading,
+    dirty: formDirty || newsDirty,
+    value: {
+      form: watchedForm,
+      baseForm: loadedFormRef.current ?? watchedForm,
+      baseExamUpdatedAt: exam?.updatedAt ?? null,
+      baseEditionUpdatedAt: draftBaseEdition?.updatedAt ?? null,
+      news: newsSnapshot,
+      newsDraft: newsDraftSnapshot,
+      activeTab,
+    },
+  });
+
+  const restoreExamDraft = () => {
+    const recovered = editorDraft.acceptRecovery();
+    if (!recovered) return;
+    const saved = recovered.data;
+    loadedFormRef.current = saved.baseForm;
+    form.reset(saved.baseForm);
+    form.reset(saved.form, { keepDefaultValues: true });
+    newsRef.current = saved.news;
+    setNewsSnapshot(saved.news);
+    setNewsDraftSnapshot(saved.newsDraft);
+    setActiveTab(saved.activeTab);
+    setSaveError(null);
+    toast.success("Unsaved exam changes restored. Review them before saving.");
+  };
 
   // S3.2 — why (if) the Verify action is blocked right now. Same rules the D6
   // triage list shows (lib/exams/verification is the single source).
@@ -917,7 +1022,7 @@ export function EntranceExamEditorPage() {
       // wouldn't be saved before leaving. handleSave reads the live newsRef, so it
       // captures the current value regardless of which tab is active.
       if (formDirty || newsDirty) {
-        await form.handleSubmit(handleSave)();
+        await form.handleSubmit(handleSave, onSaveInvalid)();
       }
       // Modules: a content edit autosaves on a 2s debounce. If one is still pending
       // we must let it land BEFORE we proceed — proceeding unmounts ModulePanel and
@@ -1285,7 +1390,7 @@ export function EntranceExamEditorPage() {
   const a5Draft = pickDraftWhenNoCurrent(editions, !!currentEdition, !!draftEdition);
 
   return (
-    <form onSubmit={form.handleSubmit(handleSave)} className="space-y-4">
+    <form onSubmit={form.handleSubmit(handleSave, onSaveInvalid)} className="space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
@@ -1585,6 +1690,22 @@ export function EntranceExamEditorPage() {
         </div>
       </div>
 
+      {editorDraft.recovered && (
+        <div role="status" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p className="font-medium">Unsaved exam changes from {new Date(editorDraft.recovered.savedAt).toLocaleString()} are stored in this browser.</p>
+          <div className="mt-2 flex gap-2">
+            <button type="button" onClick={restoreExamDraft} className="rounded bg-amber-900 px-3 py-1.5 text-white">Restore draft</button>
+            <button type="button" onClick={editorDraft.discardRecovery} className="rounded border border-amber-300 px-3 py-1.5">Discard draft</button>
+          </div>
+        </div>
+      )}
+
+      {saveError && (
+        <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          {saveError}
+        </div>
+      )}
+
       {/* R2.1 shell skeleton: section rail (registry order) beside the content.
           The rail only NAVIGATES, through the same unsaved-changes guard the tabs
           use, and the tab bar itself is unchanged — Save/Publish untouched (a
@@ -1708,7 +1829,7 @@ export function EntranceExamEditorPage() {
           }}
         />}
         {activeTab === "modules" && <ModulePanel editionId={currentEdition?.id ?? null} exam={exam} edition={currentEdition} onNavigateTab={setActiveTab} onDirtyChange={setModuleDirty} entityType={watchedEntityType} selectionModel={watchedSelectionModel} editionYear={watchedEditionYear} onCycleCreated={loadExam} existingDraftLabel={a5Draft?.editionLabel ?? null} onActivateDraft={a5Draft ? () => handleActivateDraft(a5Draft.id, a5Draft.editionLabel) : undefined} legacyFlags={{ hasNotification: form.getValues("hasNotification"), hasApplication: form.getValues("hasApplication"), hasAdmitCard: form.getValues("hasAdmitCard"), hasSyllabus: form.getValues("hasSyllabus"), hasAnswerKey: form.getValues("hasAnswerKey"), hasResult: form.getValues("hasResult"), hasCutoff: form.getValues("hasCutoff"), hasCounselling: form.getValues("hasCounselling") }} />}
-        {activeTab === "news" && <NewsTab editionId={currentEdition?.id ?? null} examId={exam?.id ?? null} editionYear={watchedEditionYear} pillar={pillarFromUrl} updateDraft={updateDraft} onCycleCreated={loadExam} contentModules={currentEdition?.contentModules ?? {}} onDirtyChange={setNewsDirty} onNewsChange={(n) => { newsRef.current = n; }} />}
+        {activeTab === "news" && <NewsTab editionId={currentEdition?.id ?? null} examId={exam?.id ?? null} editionYear={watchedEditionYear} pillar={pillarFromUrl} updateDraft={updateDraft} onCycleCreated={loadExam} contentModules={currentEdition?.contentModules ?? {}} initialNews={newsSnapshot} initialDraft={newsDraftSnapshot} onDirtyChange={setNewsDirty} onNewsChange={handleNewsChange} onDraftChange={handleNewsDraftChange} />}
         {activeTab === "seo" && <SEOTab form={form} faqFields={faqFields} appendFaq={appendFaq} removeFaq={removeFaq} />}
         {activeTab === "editions" && <HistoryTab editions={editions}
           onDelete={async (edId, label) => {
@@ -2286,15 +2407,16 @@ function readNewsSection(contentModules: Record<string, unknown>): any[] {
   return [];                                                   // nothing yet
 }
 
-function NewsTab({ editionId, examId, editionYear, pillar, updateDraft, onCycleCreated, contentModules, onNewsChange, onDirtyChange }: { editionId: string | null; examId?: string | null; editionYear?: number; pillar?: string; updateDraft?: NewExamUpdate | null; onCycleCreated?: () => void | Promise<void>; contentModules: Record<string, unknown>; onNewsChange?: (news: any[] | null) => void; onDirtyChange?: (dirty: boolean) => void }) {
-  const [news, setNews] = React.useState<any[]>(() => readNewsSection(contentModules));
+function NewsTab({ editionId, examId, editionYear, pillar, updateDraft, onCycleCreated, contentModules, initialNews, initialDraft, onNewsChange, onDraftChange, onDirtyChange }: { editionId: string | null; examId?: string | null; editionYear?: number; pillar?: string; updateDraft?: NewExamUpdate | null; onCycleCreated?: () => void | Promise<void>; contentModules: Record<string, unknown>; initialNews?: any[] | null; initialDraft?: NewsDraftState | null; onNewsChange?: (news: any[] | null) => void; onDraftChange?: (draft: NewsDraftState) => void; onDirtyChange?: (dirty: boolean) => void }) {
+  const [news, setNews] = React.useState<any[]>(() => initialNews ?? readNewsSection(contentModules));
   const [editingIdx, setEditingIdx] = React.useState<number | null>(null);
-  const [draft, setDraft] = React.useState({ title: "", content: "", excerpt: "", tags: "", isFeatured: false, featureImage: "" });
+  const [draft, setDraft] = React.useState<NewsDraftState>(() => initialDraft ?? EMPTY_NEWS_DRAFT);
 
   // Item 3: mirror the CURRENT news list up to the editor on every change, so the
   // primary Save reads live state (not a stale snapshot). Persistence is the
   // editor's single Save — this tab no longer has its own save button.
   React.useEffect(() => { onNewsChange?.(news); }, [news, onNewsChange]);
+  React.useEffect(() => { onDraftChange?.(draft); }, [draft, onDraftChange]);
   // Post-audit fix: reset the editor's newsRef to null on unmount. Refs outlive
   // remounts, so a ref left populated while THIS tab is unmounted could feed a
   // stale news snapshot into a later Save (e.g. after an AI action rewrote

@@ -29,7 +29,10 @@ function installChain(contentModules: Record<string, unknown>) {
   const updated: Record<string, unknown>[] = []
   mockFrom.mockImplementation(() => {
     const chain: Record<string, unknown> = {}
-    for (const m of ['select', 'eq']) chain[m] = vi.fn(() => chain)
+    for (const m of ['eq']) chain[m] = vi.fn(() => chain)
+    chain.select = vi.fn((columns?: string) => columns === 'content_modules'
+      ? chain
+      : Promise.resolve({ data: [{ id: 'ed-1' }], error: null }))
     chain.single = vi.fn().mockResolvedValue({ data: { content_modules: contentModules }, error: null })
     chain.update = vi.fn((payload: Record<string, unknown>) => {
       updated.push(payload)

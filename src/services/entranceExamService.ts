@@ -11,6 +11,7 @@
 import { db } from "@/lib/supabase/client";
 import { revalidateExams } from "@/lib/revalidate";
 import { normalizeUrlOrThrow } from "@/lib/utils";
+import { SaveConflictError } from "@/lib/editor/saveSafety";
 import { getModuleRegistry } from "@/services/moduleRegistryService";
 import { assertAffected } from "@/lib/auth/permissionGuard";
 import { isSameExamNameCore } from "@/lib/exams/sameExamName";
@@ -593,6 +594,35 @@ export async function createEntranceExam(input: NewExamInput): Promise<{
 
 // ── Update Exam Identity (permanent fields) ────────────────────────────────
 
+function sameTimestamp(a: string | null | undefined, b: string | null | undefined): boolean {
+  if (!a || !b) return a === b;
+  const aTime = Date.parse(a);
+  const bTime = Date.parse(b);
+  return Number.isNaN(aTime) || Number.isNaN(bTime) ? a === b : aTime === bTime;
+}
+
+/** Read both rows before a split identity/edition save so a known stale edit writes nothing. */
+export async function assertExamSnapshotFresh(input: {
+  examId: string;
+  examUpdatedAt: string;
+  editionId?: string;
+  editionUpdatedAt?: string;
+}): Promise<void> {
+  const { data: examRow, error: examErr } = await db
+    .from("exams").select("updated_at").eq("id", input.examId).maybeSingle();
+  if (examErr) throw examErr;
+  if (!examRow || !sameTimestamp(input.examUpdatedAt, (examRow as { updated_at?: string }).updated_at)) {
+    throw new SaveConflictError("This exam");
+  }
+  if (!input.editionId) return;
+  const { data: editionRow, error: editionErr } = await db
+    .from("exam_editions").select("updated_at").eq("id", input.editionId).maybeSingle();
+  if (editionErr) throw editionErr;
+  if (!editionRow || !sameTimestamp(input.editionUpdatedAt, (editionRow as { updated_at?: string }).updated_at)) {
+    throw new SaveConflictError("This exam cycle");
+  }
+}
+
 export async function updateExamIdentity(
   examId: string,
   input: Partial<{
@@ -617,9 +647,10 @@ export async function updateExamIdentity(
     /** S2.6: full replacement of the ai_metadata jsonb — the CALLER merges the
      *  existing object (exam.aiMetadata) with the new run's keys. */
     aiMetadata: Record<string, unknown>;
-  }>
+  }>,
+  expectedUpdatedAt?: string
 ): Promise<ExamIdentity> {
-  const updates: Record<string, unknown> = {};
+  const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
 
   if (input.name !== undefined) updates.name = input.name;
   if (input.shortName !== undefined) updates.short_name = input.shortName;
@@ -652,12 +683,14 @@ export async function updateExamIdentity(
   if (input.entityType !== undefined) updates.entity_type = input.entityType;
   if (input.aiMetadata !== undefined) updates.ai_metadata = input.aiMetadata;
 
-  const { data, error } = await db
+  let query = db
     .from("exams")
     .update(updates)
-    .eq("id", examId)
-    .select(DETAIL_SELECT);
+    .eq("id", examId);
+  if (expectedUpdatedAt) query = query.eq("updated_at", expectedUpdatedAt);
+  const { data, error } = await query.select(DETAIL_SELECT);
   if (error) throw error;
+  if (expectedUpdatedAt && (!data || data.length === 0)) throw new SaveConflictError("This exam");
   // Zero rows under RLS = permission refusal (e.g. no edit_any_exam and not the owner),
   // not success. Surface it clearly instead of a cryptic single-row error.
   assertAffected(data as unknown[] | null, "edit this exam");
@@ -695,9 +728,10 @@ export async function updateEdition(
     syllabusResourceId: string | null;
     contentModules: Record<string, unknown>;
     faqs: { question: string; answer: string }[];
-  }>
+  }>,
+  expectedUpdatedAt?: string
 ): Promise<ExamEdition> {
-  const updates: Record<string, unknown> = {};
+  const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
 
   if (input.status !== undefined) updates.status = input.status;
   if (input.notificationDate !== undefined) updates.notification_date = input.notificationDate;
@@ -748,12 +782,14 @@ export async function updateEdition(
   }
   if (input.faqs !== undefined) updates.faqs = input.faqs;
 
-  const { data, error } = await db
+  let query = db
     .from("exam_editions")
     .update(updates)
-    .eq("id", editionId)
-    .select("*");
+    .eq("id", editionId);
+  if (expectedUpdatedAt) query = query.eq("updated_at", expectedUpdatedAt);
+  const { data, error } = await query.select("*");
   if (error) throw error;
+  if (expectedUpdatedAt && (!data || data.length === 0)) throw new SaveConflictError("This exam cycle");
   // Zero rows under RLS = permission refusal, not success.
   assertAffected(data as unknown[] | null, "edit this exam's dates & details");
 

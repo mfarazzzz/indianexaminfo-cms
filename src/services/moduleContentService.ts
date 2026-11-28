@@ -8,6 +8,7 @@
 import { db } from "@/lib/supabase/client";
 import { revalidateExams } from "@/lib/revalidate";
 import type { ModuleConfig, ModuleContentData, ContentModulesData } from "@/types/modules";
+import { SaveConflictError } from "@/lib/editor/saveSafety";
 
 // ── Read ───────────────────────────────────────────────────────────────────
 
@@ -65,13 +66,15 @@ export async function saveModuleContent(
   editionId: string,
   moduleSlug: string,
   content: Record<string, unknown>,
-  userId: string
-): Promise<void> {
+  userId: string,
+  expectedModuleUpdatedAt?: string | null
+): Promise<string> {
+  const savedAt = new Date().toISOString();
   // Build the content with _meta
   const contentWithMeta: ModuleContentData = {
     ...content,
     _meta: {
-      updatedAt: new Date().toISOString(),
+      updatedAt: savedAt,
       updatedBy: userId,
     },
   };
@@ -87,6 +90,11 @@ export async function saveModuleContent(
   if (readErr) throw readErr;
 
   const existing = ((current as any)?.content_modules as Record<string, unknown>) ?? {};
+  const currentModule = existing[moduleSlug] as { _meta?: { updatedAt?: string } } | undefined;
+  const currentModuleUpdatedAt = currentModule?._meta?.updatedAt ?? null;
+  if (expectedModuleUpdatedAt !== undefined && currentModuleUpdatedAt !== expectedModuleUpdatedAt) {
+    throw new SaveConflictError("This module");
+  }
   const merged: Record<string, unknown> = { ...existing, [moduleSlug]: contentWithMeta };
 
   // Append the slug to moduleOrder when missing (order-preserving; never
@@ -96,12 +104,15 @@ export async function saveModuleContent(
     merged._config = { ...prevConfig, moduleOrder: [...prevConfig.moduleOrder, moduleSlug] };
   }
 
-  const { error: writeErr } = await db
+  const { data: written, error: writeErr } = await db
     .from("exam_editions")
     .update({ content_modules: merged })
-    .eq("id", editionId);
+    .eq("id", editionId)
+    .eq("content_modules", existing)
+    .select("id");
 
   if (writeErr) throw writeErr;
+  if (!written || written.length === 0) throw new SaveConflictError("This module");
 
   // Option B sync: keep exam_editions.eligibility in sync with content_modules.eligibility
   // This ensures the structured columns (used for Key Highlights) stay current
@@ -117,6 +128,7 @@ export async function saveModuleContent(
 
   // Non-blocking cache revalidation
   revalidateExams().catch(() => {});
+  return savedAt;
 }
 
 /**
@@ -138,12 +150,15 @@ export async function saveModuleConfig(
   const existing = ((current as any)?.content_modules as Record<string, unknown>) ?? {};
   const merged = { ...existing, _config: config };
 
-  const { error: writeErr } = await db
+  const { data: written, error: writeErr } = await db
     .from("exam_editions")
     .update({ content_modules: merged })
-    .eq("id", editionId);
+    .eq("id", editionId)
+    .eq("content_modules", existing)
+    .select("id");
 
   if (writeErr) throw writeErr;
+  if (!written || written.length === 0) throw new SaveConflictError("This edition's module configuration");
 
   // Non-blocking cache revalidation
   revalidateExams().catch(() => {});

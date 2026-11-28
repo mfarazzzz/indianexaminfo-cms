@@ -10,6 +10,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { saveModuleContent } from "@/services/moduleContentService";
 import { useAuth } from "@/hooks/useAuth";
 import type { SaveStatus } from "@/types/modules";
+import { toast } from "sonner";
+import { formatSaveFailure, isSaveConflict } from "@/lib/editor/saveSafety";
 
 interface UseModuleAutosaveReturn {
   /** Trigger an immediate save (skips debounce) */
@@ -28,6 +30,8 @@ interface UseModuleAutosaveReturn {
   pending: boolean;
   /** Timestamp of last successful save */
   lastSavedAt: string | null;
+  /** Adopt a newer server version after an explicit draft restore. */
+  updateBaseVersion: (updatedAt: string | null) => void;
 }
 
 const DEBOUNCE_MS = 2000;
@@ -36,7 +40,8 @@ const BACKOFF_BASE_MS = 1000;
 
 export function useModuleAutosave(
   editionId: string | null,
-  moduleSlug: string
+  moduleSlug: string,
+  baseModuleUpdatedAt: string | null = null
 ): UseModuleAutosaveReturn {
   const { user } = useAuth();
   const [status, setStatus] = useState<SaveStatus>("idle");
@@ -47,6 +52,13 @@ export function useModuleAutosave(
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestContentRef = useRef<Record<string, unknown> | null>(null);
+  const baseVersionRef = useRef<string | null>(baseModuleUpdatedAt);
+  useEffect(() => {
+    if (!pending) baseVersionRef.current = baseModuleUpdatedAt;
+  }, [baseModuleUpdatedAt, pending]);
+  const updateBaseVersion = useCallback((updatedAt: string | null) => {
+    baseVersionRef.current = updatedAt;
+  }, []);
 
   const doSave = useCallback(async (content: Record<string, unknown>) => {
     if (!editionId || !moduleSlug) return;
@@ -56,15 +68,18 @@ export function useModuleAutosave(
 
     while (attempt < MAX_RETRIES) {
       try {
-        await saveModuleContent(editionId, moduleSlug, content, user?.id ?? "system");
+        const savedAt = await saveModuleContent(editionId, moduleSlug, content, user?.id ?? "system", baseVersionRef.current);
+        baseVersionRef.current = savedAt;
         setStatus("saved");
         setLastSavedAt(new Date().toISOString());
         setPending(false); // change is persisted — no longer dirty
         return;
       } catch (err) {
         attempt++;
-        if (attempt >= MAX_RETRIES) {
-          console.error(`[useModuleAutosave] Failed after ${MAX_RETRIES} retries:`, err);
+        if (isSaveConflict(err) || attempt >= MAX_RETRIES) {
+          console.error(`[useModuleAutosave] Save failed for ${moduleSlug}:`, err);
+          const failure = formatSaveFailure(err, "MODULE-AUTOSAVE", `Could not save ${moduleSlug}`);
+          toast.error(failure.message);
           setStatus("error");
           // Leave `pending` TRUE on terminal failure: the edit is still unsaved,
           // so the guard should still protect it until a successful save.
@@ -75,7 +90,7 @@ export function useModuleAutosave(
         await new Promise((resolve) => setTimeout(resolve, delay));
       }
     }
-  }, [editionId, moduleSlug, user?.id]);
+  }, [editionId, moduleSlug, user?.id, baseModuleUpdatedAt]);
 
   const save = useCallback(async (content: Record<string, unknown>) => {
     // Cancel any pending debounced save
@@ -135,5 +150,5 @@ export function useModuleAutosave(
     return () => flushRef.current();
   }, []);
 
-  return { save, scheduleAutosave, status, pending, lastSavedAt };
+  return { save, scheduleAutosave, status, pending, lastSavedAt, updateBaseVersion };
 }
