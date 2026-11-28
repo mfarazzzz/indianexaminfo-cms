@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatDate , getErrorMessage } from "@/lib/utils";
 import type { Page } from "@/types/page";
+import { hindiCoverage } from "@/lib/content/hindiCoverage";
 
 export function PagesListPage() {
   const navigate = useNavigate();
@@ -57,6 +58,7 @@ export function PagesListPage() {
               <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-500">Slug</th>
               <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-500">System</th>
               <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-500">Status</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-500">Hindi</th>
               <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-500">Updated</th>
               <th className="px-4 py-3" />
             </tr>
@@ -65,7 +67,7 @@ export function PagesListPage() {
             {loading ? (
               Array.from({ length: 4 }).map((_, i) => (
                 <tr key={i}>
-                  {Array.from({ length: 6 }).map((_, j) => (
+                  {Array.from({ length: 7 }).map((_, j) => (
                     <td key={j} className="px-4 py-3"><div className="h-4 animate-pulse rounded bg-slate-100" /></td>
                   ))}
                 </tr>
@@ -82,6 +84,12 @@ export function PagesListPage() {
                   )}
                 </td>
                 <td className="px-4 py-3"><StatusBadge status={page.status} /></td>
+                <td className="px-4 py-3">
+                  {(() => {
+                    const hindi = hindiCoverage(page.slug, page.content);
+                    return <span className={`rounded px-2 py-0.5 text-xs ${hindi === "missing" ? "bg-amber-100 text-amber-900" : "bg-green-100 text-green-900"}`}>{hindi === "present" ? "Present" : hindi === "fallback" ? "Fallback" : "Missing"}</span>;
+                  })()}
+                </td>
                 <td className="px-4 py-3 text-xs text-slate-400">{formatDate(page.updatedAt)}</td>
                 <td className="px-4 py-3">
                   <div className="flex gap-1">

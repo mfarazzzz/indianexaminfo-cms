@@ -11,6 +11,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { useAuth } from "@/hooks/useAuth";
 import { SITE } from "@/config/site";
 import type { Page } from "@/types/page";
+import { hindiCoverage } from "@/lib/content/hindiCoverage";
 
 type FormData = {
   title: string;
@@ -35,6 +36,7 @@ export function PageEditPage() {
   const { register, handleSubmit, reset, watch } = useForm<FormData>({
     defaultValues: { status: "published" },
   });
+  const hindi = hindiCoverage(watch("slug") ?? "", content);
 
   useEffect(() => {
     if (!id || isNew) return;
@@ -111,7 +113,13 @@ export function PageEditPage() {
 
           <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
             <div className="border-b border-slate-100 px-5 py-3">
-              <h2 className="text-sm font-semibold text-slate-900">Content</h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-sm font-semibold text-slate-900">Content</h2>
+                <span className={`rounded px-2 py-0.5 text-xs ${hindi === "missing" ? "bg-amber-100 text-amber-900" : "bg-green-100 text-green-900"}`}>
+                  Hindi: {hindi === "present" ? "block present" : hindi === "fallback" ? "bilingual fallback" : "block missing"}
+                </span>
+              </div>
+              {hindi === "missing" && <p className="pt-2 text-xs text-amber-800">Add a Hindi block using lang=&quot;hi&quot; before publishing this page.</p>}
             </div>
             <RichEditor content={content} onChange={setContent} placeholder="Page content…" />
           </div>
