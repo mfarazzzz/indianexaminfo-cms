@@ -249,7 +249,7 @@ export function ModulePanel({ editionId, exam, edition, legacyFlags, entityType,
       );
       const preview = JSON.stringify(result, null, 2);
       const accepted = window.confirm(
-        `Review this AI draft. Accept and save it to the module?\n\n${preview.slice(0, 1600)}${preview.length > 1600 ? "\n…(truncated)" : ""}`,
+        `AI draft - not from the source. Facts without a verbatim source quote have been dropped. Review every remaining field. Accept and save this reviewed draft?\n\n${preview.slice(0, 1600)}${preview.length > 1600 ? "\n…(truncated)" : ""}`,
       );
       if (!accepted) {
         toast("AI draft discarded. Nothing was saved.");

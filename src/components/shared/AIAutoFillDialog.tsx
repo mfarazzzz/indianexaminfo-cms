@@ -5,6 +5,7 @@
 import React, { useState } from "react";
 import { Sparkles, Loader2, X, Clipboard } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AI_DRAFT_LABEL, type AIDraftMeta } from "@/lib/ai/sourcePolicy";
 
 interface AIAutoFillDialogProps {
   open: boolean;
@@ -26,6 +27,7 @@ export function AIAutoFillDialog({
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<Record<string, unknown> | null>(null);
 
   // Detect if current text looks like JSON for UI hints
   const textIsJson = (() => {
@@ -35,6 +37,20 @@ export function AIAutoFillDialog({
 
   if (!open) return null;
 
+  const handleClose = () => {
+    setPreview(null);
+    setError(null);
+    onClose();
+  };
+
+  const handleAccept = () => {
+    if (!preview) return;
+    onResult(preview);
+    setPreview(null);
+    setText("");
+    onClose();
+  };
+
   const handleExtract = async () => {
     if (!text.trim()) return;
 
@@ -43,6 +59,7 @@ export function AIAutoFillDialog({
     // pasted JSON is parsed in the browser and needs no AI at all.
     setLoading(true);
     setError(null);
+    setPreview(null);
     try {
       const result = await extractFn(text);
       const parsed = result as Record<string, unknown>;
@@ -50,9 +67,7 @@ export function AIAutoFillDialog({
         setError("No data could be extracted. If pasting JSON, make sure it starts with { and is valid. For raw text, provide more details.");
         return;
       }
-      onResult(parsed);
-      onClose();
-      setText("");
+      setPreview(parsed);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Extraction failed. Try again.";
       setError(msg);
@@ -74,7 +89,7 @@ export function AIAutoFillDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/50" onClick={handleClose} />
 
       {/* Dialog */}
       <div className="relative w-full max-w-2xl rounded-xl bg-white shadow-2xl">
@@ -86,10 +101,10 @@ export function AIAutoFillDialog({
             </div>
             <div>
               <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-              <p className="text-xs text-slate-500">Paste JSON or raw text — fills all fields automatically</p>
+              <p className="text-xs text-slate-500">Facts need source quotes; open text needs your explicit review</p>
             </div>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <button onClick={handleClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
             <X size={18} />
           </button>
         </div>
@@ -121,40 +136,50 @@ export function AIAutoFillDialog({
           {error && (
             <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>
           )}
+          {preview && (() => {
+            const meta = preview._aiDraft as AIDraftMeta | undefined;
+            return (
+              <div role="dialog" aria-label="AI draft review" className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
+                <p className="text-sm font-semibold text-amber-900">{AI_DRAFT_LABEL}</p>
+                <p className="text-xs text-amber-800">Nothing has been applied. Accept only after reviewing the draft and its source quotes.</p>
+                {!!meta?.droppedFacts.length && (
+                  <p className="text-xs text-red-700">Dropped unsourced facts: {meta.droppedFacts.join(", ")}</p>
+                )}
+                {!!meta && Object.keys(meta.sources).length > 0 && (
+                  <details className="text-xs text-slate-700">
+                    <summary className="cursor-pointer font-medium">Source quotes ({Object.keys(meta.sources).length})</summary>
+                    <pre className="mt-2 max-h-32 overflow-auto whitespace-pre-wrap">{JSON.stringify(meta.sources, null, 2)}</pre>
+                  </details>
+                )}
+                <pre className="max-h-60 overflow-auto whitespace-pre-wrap rounded bg-white p-3 text-xs text-slate-800">{JSON.stringify(preview, null, 2)}</pre>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Footer */}
         <div className="flex items-center justify-end gap-3 border-t border-slate-200 px-6 py-4">
-          <button
-            onClick={onClose}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
-            disabled={loading}
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleExtract}
-            disabled={loading || !text.trim()}
-            className={cn(
-              "flex items-center gap-2 rounded-lg px-5 py-2 text-sm font-medium text-white transition-all",
-              loading
-                ? "bg-purple-400 cursor-wait"
-                : "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 shadow-lg shadow-purple-500/25",
-              (!text.trim() && !loading) && "opacity-50 cursor-not-allowed"
-            )}
-          >
-            {loading ? (
-              <>
-                <Loader2 size={14} className="animate-spin" />
-                {textIsJson ? "Filling from JSON..." : "Extracting with AI..."}
-              </>
-            ) : (
-              <>
-                <Sparkles size={14} />
-                {textIsJson ? "Fill from JSON" : "Auto-Fill with AI"}
-              </>
-            )}
-          </button>
+          {preview ? (
+            <>
+              <button onClick={handleClose} className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">Discard draft</button>
+              <button onClick={handleAccept} className="rounded-lg bg-amber-700 px-4 py-2 text-sm font-medium text-white hover:bg-amber-800">Accept reviewed draft</button>
+            </>
+          ) : (
+            <>
+              <button onClick={handleClose} className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100" disabled={loading}>Cancel</button>
+              <button onClick={handleExtract} disabled={loading || !text.trim()} className={cn(
+                "flex items-center gap-2 rounded-lg px-5 py-2 text-sm font-medium text-white transition-all",
+                loading ? "bg-purple-400 cursor-wait" : "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 shadow-lg shadow-purple-500/25",
+                (!text.trim() && !loading) && "opacity-50 cursor-not-allowed"
+              )}>
+                {loading ? (
+                  <><Loader2 size={14} className="animate-spin" />{textIsJson ? "Filling from JSON..." : "Extracting with AI..."}</>
+                ) : (
+                  <><Sparkles size={14} />{textIsJson ? "Review JSON draft" : "Extract for review"}</>
+                )}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

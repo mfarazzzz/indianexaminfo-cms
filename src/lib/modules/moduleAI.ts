@@ -6,6 +6,9 @@
 import { generateText } from "@/lib/ai/aiFillClient";
 import { validateAndFixDate, INDIAN_DATE_PROMPT_SHORT } from "@/lib/utils/indianDateParser";
 import type { ExamIdentity, ExamEdition } from "@/services/entranceExamService";
+import { hasReviewableAiDraft, withAiDraftMeta } from "@/lib/ai/sourcePolicy";
+
+const SOURCE_QUOTE_RULES = "SOURCE RULE: every date, fee, count, age limit, link, eligibility number or other fact must carry a verbatim sourceQuote from RAW DATA. A fact without one is dropped. Without RAW DATA, return only general open-text draft content and no facts.";
 
 interface ModuleAIContext {
   identity: ExamIdentity;
@@ -26,7 +29,7 @@ export async function aiGenerateForModule(
   const prompt = getModulePrompt(moduleSlug, examName, year, context, rawContent);
   if (!prompt) throw new Error(`No AI prompt defined for module: ${moduleSlug}`);
 
-  const raw = await generateText(prompt, `module-${moduleSlug}`);
+  const raw = await generateText(`${SOURCE_QUOTE_RULES}\n\n${prompt}`, `module-${moduleSlug}`);
 
   let cleaned = raw.trim();
   if (cleaned.startsWith("```")) {
@@ -38,17 +41,21 @@ export async function aiGenerateForModule(
     cleaned = cleaned.slice(0, lastBrace + 1);
   }
 
+  let parsed: Record<string, unknown>;
   try {
-    const parsed = JSON.parse(cleaned);
-    // Post-process any date fields in the module response
-    return fixModuleDateFields(moduleSlug, parsed);
+    parsed = JSON.parse(cleaned) as Record<string, unknown>;
   } catch {
     // If not JSON, treat as HTML body
     if (cleaned.includes("<") && cleaned.includes(">")) {
-      return { body: cleaned };
+      return withAiDraftMeta({ body: cleaned }, rawContent ?? "");
     }
-    return { body: `<p>${cleaned}</p>` };
+    return withAiDraftMeta({ body: `<p>${cleaned}</p>` }, rawContent ?? "");
   }
+
+  // Post-process any date fields, then drop every fact without a verbatim quote.
+  const draft = withAiDraftMeta(fixModuleDateFields(moduleSlug, parsed), rawContent ?? "");
+  if (!hasReviewableAiDraft(draft)) throw new Error("No sourced facts or reviewable draft text remained. Nothing was filled.");
+  return draft;
 }
 
 /** Fix date fields in module-specific responses */

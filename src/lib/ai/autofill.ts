@@ -14,6 +14,17 @@ import { validateAndFixDate, INDIAN_DATE_PROMPT_RULES } from "@/lib/utils/indian
 import { generateText } from "@/lib/ai/aiFillClient";
 import { loadAllowedOptions, formatOptionsForPrompt } from "@/lib/ai/allowedOptions";
 import { enforceOptionsOnDraft } from "@/lib/ai/extractionContract";
+import { hasReviewableAiDraft, withAiDraftMeta } from "@/lib/ai/sourcePolicy";
+
+const SOURCE_QUOTE_RULES = `SOURCE RULE (fail closed): every factual value (dates, fees, vacancy counts, age limits, links, eligibility numbers and similar facts) MUST carry a verbatim sourceQuote from the supplied text. For a scalar/object field, place sourceQuote inside the object or in a sibling named <field>SourceQuote. Every date/link array item needs its own sourceQuote. Never infer a URL or a number. Anything without a valid quote will be dropped. Open text may be written only as a draft for human review.`;
+
+function finalizeDraft(data: Record<string, unknown>, sourceText: string): Record<string, unknown> {
+  const draft = withAiDraftMeta(data, sourceText);
+  if (!hasReviewableAiDraft(draft)) {
+    throw new Error("No sourced facts or reviewable draft text remained. Nothing was filled.");
+  }
+  return draft;
+}
 
 // ── Try to parse input as JSON directly (no API call needed) ─────────────────
 
@@ -146,11 +157,13 @@ export async function autoFillExam(rawText: string, opts?: { pillar?: string }):
   const direct = tryDirectParse(rawText);
   if (direct) {
     const { draft, flags } = enforceOptionsOnDraft(postProcessDates(direct), allowed);
-    return flags.length > 0 ? { ...draft, _optionFlags: flags } : draft;
+    return finalizeDraft(flags.length > 0 ? { ...draft, _optionFlags: flags } : draft, rawText);
   }
 
   // Otherwise call AI to extract from raw text with comprehensive prompt
-  const result = await callAI(`You are an expert at extracting structured data from Indian exam/recruitment notifications. Extract ALL possible information from the given text and return comprehensive JSON.
+  const result = await callAI(`${SOURCE_QUOTE_RULES}
+
+You are an expert at extracting structured data from Indian exam/recruitment notifications. Extract ALL possible information from the given text and return comprehensive JSON.
 
 ALLOWED OPTIONS (read from the CMS at call time — choose ONLY from these lists):
 ${formatOptionsForPrompt(allowed)}
@@ -162,7 +175,7 @@ CRITICAL RULES:
 5. Generate 6-8 high-quality FAQs — each answer MUST contain specific verifiable data (exact numbers, dates, fees, percentages). Do NOT write generic answers like "check official website".
 6. Set ALL boolean flags (hasNotification, hasApplication, etc.) to true if the exam logically has those resources
 7. Fill ALL type-specific fields based on the exam type (entrance exam fields for entrance exams, recruitment fields for jobs, etc.)
-8. officialWebsite MUST be a valid URL — infer from conducting body if not directly stated
+8. officialWebsite MUST be a valid URL printed in the source; never infer it from the conducting body
 9. Fill selectionProcess with all stages (e.g. ["Written Exam", "Interview", "Document Verification"])
 10. Fill tags with 8-10 relevant tags
 12. Fill searchKeywords with 8-12 keywords students would search for
@@ -256,7 +269,7 @@ ${rawText}`, "autofill-exam");
   // S2.1: the model's dropdown values are enforced against the same live lists
   // the prompt was built from — an out-of-list value is dropped and flagged.
   const { draft, flags } = enforceOptionsOnDraft(postProcessDates(result), allowed);
-  return flags.length > 0 ? { ...draft, _optionFlags: flags } : draft;
+  return finalizeDraft(flags.length > 0 ? { ...draft, _optionFlags: flags } : draft, rawText);
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -267,9 +280,11 @@ export interface ContentPostAutoFillResult { [key: string]: unknown }
 
 export async function autoFillContentPost(rawText: string): Promise<ContentPostAutoFillResult> {
   const direct = tryDirectParse(rawText);
-  if (direct) return postProcessDates(direct);
+  if (direct) return finalizeDraft(postProcessDates(direct), rawText);
 
-  const result = await callAI(`You are an expert at extracting content post data from Indian exam notifications. Return comprehensive JSON.
+  const result = await callAI(`${SOURCE_QUOTE_RULES}
+
+You are an expert at extracting content post data from Indian exam notifications. Return comprehensive JSON.
 
 RULES:
 1. dates=YYYY-MM-DD
@@ -305,7 +320,7 @@ SCHEMA:
 
 Text: ${rawText}`, "autofill-content-post");
 
-  return postProcessDates(result);
+  return finalizeDraft(postProcessDates(result), rawText);
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -316,9 +331,11 @@ export interface BlogAutoFillResult { [key: string]: unknown }
 
 export async function autoFillBlogPost(rawText: string): Promise<BlogAutoFillResult> {
   const direct = tryDirectParse(rawText);
-  if (direct) return direct;
+  if (direct) return finalizeDraft(direct, rawText);
 
-  return callAI(`Create a comprehensive blog post from this text for an Indian education portal. Return JSON only.
+  const result = await callAI(`${SOURCE_QUOTE_RULES}
+
+Create a comprehensive blog post from this text for an Indian education portal. Return JSON only.
 
 RULES:
 1. section MUST be one of: education-news|exam-prep|career-guidance|scholarship|study-abroad|edtech|student-life|opinion
@@ -344,4 +361,5 @@ SCHEMA:
 }
 
 Text: ${rawText}`, "autofill-blog-post");
+  return finalizeDraft(result, rawText);
 }

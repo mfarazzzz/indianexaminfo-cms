@@ -4,6 +4,7 @@ import { generateText } from "@/lib/ai/aiFillClient";
 import { DEFAULT_PROMPTS, type PromptVars, type PromptKey } from "@/lib/gemini/prompts";
 import { useSettings } from "@/hooks/useSettings";
 import { cn } from "@/lib/utils";
+import { AI_DRAFT_LABEL } from "@/lib/ai/sourcePolicy";
 
 interface AISuggestionProps {
   promptKey: PromptKey;
@@ -25,6 +26,7 @@ export function AISuggestion({
   const { getSetting } = useSettings();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
 
   const generate = async () => {
     const enabled = getSetting("ai_enabled", true);
@@ -37,11 +39,15 @@ export function AISuggestion({
     setLoading(true);
     setError(null);
     try {
+      if (promptKey === "summaryBox") {
+        setError("Fact summaries require source quotes. Use Update from notice instead.");
+        return;
+      }
       const promptFn = DEFAULT_PROMPTS[promptKey];
       const prompt = promptFn(vars);
       // No key, no provider: the ai-fill Edge Function holds both.
       const result = await generateText(prompt, `ai-suggestion:${promptKey}`);
-      onResult(result.trim());
+      setPreview(result.trim());
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -70,6 +76,16 @@ export function AISuggestion({
         {label || "✨ AI Suggest"}
       </button>
       {error && <p className="text-xs text-red-600">{error}</p>}
+      {preview && (
+        <div role="dialog" aria-label="AI draft review" className="mt-2 space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
+          <p className="text-xs font-semibold text-amber-900">{AI_DRAFT_LABEL}</p>
+          <pre className="max-h-48 overflow-auto whitespace-pre-wrap text-xs text-slate-800">{preview}</pre>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setPreview(null)} className="rounded border border-slate-300 px-2 py-1 text-xs text-slate-600">Discard</button>
+            <button type="button" onClick={() => { onResult(preview); setPreview(null); }} className="rounded bg-amber-700 px-2 py-1 text-xs font-medium text-white">Accept reviewed draft</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -21,6 +21,7 @@ import { SlugInput } from "@/components/shared/SlugInput";
 import { FaqAnswerWarning } from "@/components/shared/FaqAnswerWarning";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { BLOG_SECTIONS, POST_TYPES } from "@/config/site";
+import { AI_DRAFT_LABEL } from "@/lib/ai/sourcePolicy";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -221,6 +222,8 @@ export function UnifiedContentEditorPage() {
     setAiLoading(true);
     try {
       const result = await autoFillContentPost(title);
+      const accepted = window.confirm(`${AI_DRAFT_LABEL}. No source text was supplied, so factual fields were dropped. Review this draft before accepting it.\n\n${JSON.stringify(result, null, 2).slice(0, 1600)}`);
+      if (!accepted) return;
       if (result.excerpt) setValue("excerpt", result.excerpt as string, { shouldDirty: true });
       if (result.seoTitle) setValue("seoTitle", result.seoTitle as string, { shouldDirty: true });
       if (result.seoDescription) setValue("seoDescription", result.seoDescription as string, { shouldDirty: true });
