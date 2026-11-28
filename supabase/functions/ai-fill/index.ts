@@ -741,7 +741,7 @@ Deno.serve(async (req) => {
           }
           return parsed;
         },
-        validate: (parsed) => validateAnswer(parsed, options),
+        validate: (parsed) => validateAnswer(parsed, options, sourceText),
         log: (target, status, detail, latency) => logCall(admin, target.providerId, userId, hash, status, detail, latency, consumer),
         health: async (target, used, error) => {
           if (!target.providerId) return;

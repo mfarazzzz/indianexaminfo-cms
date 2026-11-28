@@ -16,8 +16,7 @@
  *   6. distribution  — content from the "प्रतिलिपि / copy to" block is
  *                      REJECTED wherever it appears (§15.3 pitfall 2);
  *   7. quote guard   — a source quote must be findable verbatim in the source
- *                      text; the "समस्त आवंटित अभ्यर्थी" mistranscription
- *                      (§15.3 pitfall 1) is FLAGGED, never smoothed over.
+ *                      text or the fact is DROPPED; semantic conflicts are flagged.
  *
  * The ai-fill Edge Function runs its own mirror of steps 1–4 before answering
  * (templates.ts); this module is the browser-side authority the golden test
@@ -382,6 +381,8 @@ function parseImportantLinks(
     try { url = normalizeUrl(rawUrl) || rawUrl; } catch { url = rawUrl; }
     const kindRaw = String(o.kind ?? "").trim().toLowerCase();
     const sourceQuote = typeof o.sourceQuote === "string" && o.sourceQuote.trim() ? o.sourceQuote.trim() : u;
+    const quoteAttested = quoteIn(sourceQuote, sourceText) || anchors.some((a) => a === norm(sourceQuote) || a.includes(norm(sourceQuote)) || norm(sourceQuote).includes(a));
+    if (!quoteAttested) continue;
     out.push({ label, url, kind: LINK_KINDS.has(kindRaw) ? kindRaw : "other", sourceQuote });
   }
   return out;
@@ -450,6 +451,10 @@ export function postProcessExtraction(
       if (clean !== value) warnings.push(`officialWebsite: stripped tracking/junk → ${clean}`);
       value = clean;
     }
+    if (!quoteIn(quote, sourceText)) {
+      warnings.push(`${name}: dropped because its source quote is not verbatim in the pasted notice`);
+      continue;
+    }
     if (OPTION_FIELDS[name]) {
       const r = resolveOption({ ...proposal, value }, OPTION_FIELDS[name]);
       fields[name] = {
@@ -469,12 +474,7 @@ export function postProcessExtraction(
       const fk = feeKindFlag(value);
       if (fk) { flagged = true; flagReason = fk; }
     }
-    // Quote must be findable in the source — verbatim, or flagged, never silent.
-    if (quote && !quoteIn(quote, sourceText)) {
-      flagged = true;
-      flagReason = flagReason ?? "source quote not found verbatim in the pasted notice";
-      warnings.push(`${name}: ${flagReason}`);
-    }
+    // Semantic guards can flag a sourced value; an unquoted value never reaches here.
     fields[name] = { value, confidence: conf, sourceQuote: quote, reason: proposal.reason, flagged, flagReason };
   }
 
@@ -500,6 +500,10 @@ export function postProcessExtraction(
     if (!label) continue;
     if (!quote) {
       rejected.push({ label, reason: "no source quote was supplied" });
+      continue;
+    }
+    if (!quoteIn(quote, sourceText)) {
+      rejected.push({ label, reason: "source quote is not verbatim in the pasted notice" });
       continue;
     }
     // 6. distribution rejection.
@@ -555,15 +559,6 @@ export function postProcessExtraction(
       source_quote: quote,
       confidence: typeof d?.confidence === "number" ? Math.min(1, Math.max(0, d.confidence)) : 0,
     });
-    // Follow-up (S2.10): a date row's quote must be verbatim in the notice, or
-    // the row is FLAGGED — buildReviewRows then refuses to default-accept it.
-    // Checked here (single, pre-merge quote) so the guarantee lives in ONE place.
-    if (quote && !quoteIn(quote, sourceText)) {
-      const made = rows[rows.length - 1];
-      made.flagged = true;
-      made.flagReason = "source quote not found verbatim in the pasted notice";
-      warnings.push(`date "${label}": ${made.flagReason}`);
-    }
   }
 
   // references (S2.6): document references, dates parsed the same way.

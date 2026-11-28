@@ -78,7 +78,15 @@ describe('editor path — verbatim quote + URL hygiene reach the review (S2.10)'
     expect(site.proposed).not.toContain('utm')
   })
 
-  it('a date row whose quote is not verbatim is flagged and not default-accepted', () => {
+  it('an allowed dropdown value is still dropped when its quote is invented', () => {
+    const result = postProcessExtraction(
+      { fields: { categorySlug: { value: 'engineering', confidence: 0.99, sourceQuote: 'INVENTED CATEGORY LINE' } }, dates: [] } as Record<string, unknown>,
+      allowed, 'This notice says nothing about categories.', 2026,
+    )
+    expect(result.fields.categorySlug).toBeUndefined()
+  })
+
+  it('a date row whose quote is not verbatim is dropped before review', () => {
     const result = postProcessExtraction(
       { fields: {}, dates: [{ label: 'Result', dateText: '01.12.2026', type: 'result', kind: 'result', confidence: 0.95, sourceQuote: 'INVENTED LINE NOT IN NOTICE' }] } as Record<string, unknown>,
       allowed,
@@ -86,9 +94,8 @@ describe('editor path — verbatim quote + URL hygiene reach the review (S2.10)'
       2026,
     )
     const rows = buildReviewRows(result, {}, [])
-    const date = rows.find((r) => r.kind === 'date')!
-    expect(date.flagReason).toContain('verbatim')
-    expect(date.defaultAccept).toBe(false)
+    expect(rows.find((r) => r.kind === 'date')).toBeUndefined()
+    expect(result.rejected[0].reason).toContain('verbatim')
   })
 })
 
@@ -111,14 +118,13 @@ describe('S2.14a — ellipsis-stitched quotes are verified segment by segment', 
     expect(result.fields.warnings.flagged).toBe(false)
   })
 
-  it('a stitched quote with ONE invented segment is STILL flagged', () => {
+  it('a stitched quote with ONE invented segment is DROPPED', () => {
     const src = 'Application must be completed before 06 November 2026. Fee payment deadline is also 06 November 2026.'
     const result = postProcessExtraction(
       { fields: { warnings: { value: 'x', confidence: 0.95, sourceQuote: 'Application must be completed before 06 November 2026 ... the scholarship amount is ten thousand rupees' } }, dates: [] } as Record<string, unknown>,
       allowed, src, 2026,
     )
-    expect(result.fields.warnings.flagged).toBe(true)
-    expect(result.fields.warnings.flagReason).toContain('verbatim')
+    expect(result.fields.warnings).toBeUndefined()
   })
 
   it('a non-ellipsis quote still fails unless it is a contiguous substring (unchanged)', () => {
@@ -126,6 +132,6 @@ describe('S2.14a — ellipsis-stitched quotes are verified segment by segment', 
       { fields: { warnings: { value: 'x', confidence: 0.95, sourceQuote: 'INVENTED LINE NOT IN NOTICE' } }, dates: [] } as Record<string, unknown>,
       allowed, 'a notice with no such line', 2026,
     )
-    expect(result.fields.warnings.flagged).toBe(true)
+    expect(result.fields.warnings).toBeUndefined()
   })
 })

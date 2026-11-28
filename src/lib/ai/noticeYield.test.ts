@@ -239,7 +239,7 @@ describe('v10: the deployed handler consults the real provider chain (structural
   })
 
   it('the handler delegates validation and fallback to the tested chain', () => {
-    expect(src).toContain('validate: (parsed) => validateAnswer(parsed, options)')
+    expect(src).toContain('validate: (parsed) => validateAnswer(parsed, options, sourceText)')
     expect(chain).toContain('if (isLowYield(opts.distinctDates, rows)) {')
     expect(chain).toContain('if (index < opts.providers.length - 1) continue;')
   })

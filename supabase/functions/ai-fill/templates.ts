@@ -10,6 +10,8 @@
 // model answer is validated against the same lists before anything is returned.
 //
 // The response schema gives EVERY field { value, confidence 0–1, sourceQuote }.
+// When source text is supplied, every factual field/date/link must have a verbatim
+// quote or it is dropped before the browser sees it.
 // A field whose value is not an allowed option, or whose confidence is below
 // the floor, is emptied and reported in `issues` — never silently applied.
 // Date rows use the S2.2 two-vocabulary contract: `type` is the VIEW's
@@ -184,6 +186,21 @@ export interface Issue {
 }
 
 const clamp01 = (v: unknown): number => (typeof v === "number" && isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
+const normalizeQuote = (v: string) => v.replace(/\s+/g, " ").trim();
+function quoteInSource(quote: string, source: string): boolean {
+  const q = normalizeQuote(quote);
+  const text = normalizeQuote(source);
+  if (!q) return false;
+  const segments = q.split(/\.{3,}|…+/).map(normalizeQuote).filter((part) => part.replace(/\s/g, "").length >= 12);
+  if (segments.length === 0) return text.includes(q);
+  let cursor = 0;
+  for (const segment of segments) {
+    const found = text.indexOf(segment, cursor);
+    if (found < 0) return false;
+    cursor = found + segment.length;
+  }
+  return true;
+}
 
 /**
  * Validate the model's raw answer BEFORE the browser sees it. Returns the
@@ -191,7 +208,7 @@ const clamp01 = (v: unknown): number => (typeof v === "number" && isFinite(v) ? 
  * silently kept. Throws only when the answer is not JSON at all (the handler
  * turns that into a plain-words error the editor can act on).
  */
-export function validateAnswer(parsed: unknown, opts: AllowedOptionsServer): { content: unknown; issues: Issue[] } {
+export function validateAnswer(parsed: unknown, opts: AllowedOptionsServer, sourceText?: string): { content: unknown; issues: Issue[] } {
   const issues: Issue[] = [];
   if (!parsed || typeof parsed !== "object") throw new Error("model answer was not a JSON object");
   const root = parsed as Record<string, unknown>;
@@ -209,6 +226,12 @@ export function validateAnswer(parsed: unknown, opts: AllowedOptionsServer): { c
     if (!f) continue;
     const v = typeof f.value === "string" ? f.value.trim() : "";
     f.confidence = clamp01(f.confidence);
+    f.sourceQuote = typeof f.sourceQuote === "string" ? f.sourceQuote : "";
+    if (sourceText && !quoteInSource(f.sourceQuote, sourceText)) {
+      f.value = "";
+      issues.push({ field: name, reason: "bad_shape", detail: "source quote is not verbatim in the notice — fact dropped" });
+      continue;
+    }
     if (!v) { f.value = ""; issues.push({ field: name, reason: "no_value", detail: "the notice did not state this" }); continue; }
     const match = list.find((o) => o.toLowerCase() === v.toLowerCase());
     if (!match || f.confidence < OPTION_CONFIDENCE_FLOOR) {
@@ -228,6 +251,10 @@ export function validateAnswer(parsed: unknown, opts: AllowedOptionsServer): { c
     }
     f.confidence = clamp01(f.confidence);
     f.sourceQuote = typeof f.sourceQuote === "string" ? f.sourceQuote : "";
+    if (sourceText && !quoteInSource(f.sourceQuote, sourceText)) {
+      f.value = "";
+      issues.push({ field: name, reason: "bad_shape", detail: "source quote is not verbatim in the notice — fact dropped" });
+    }
     fields[name] = f;
   }
 
@@ -249,8 +276,12 @@ export function validateAnswer(parsed: unknown, opts: AllowedOptionsServer): { c
       issues.push({ field: `dates[${i}]`, reason: "not_an_option", detail: `type "${d.type}" is outside the status vocabulary — kept as "other" (kind preserved its meaning)` });
     }
     if (!row.label || !row.dateText) issues.push({ field: `dates[${i}]`, reason: "bad_shape", detail: "row missing label or dateText — dropped" });
+    if (sourceText && !quoteInSource(row.sourceQuote, sourceText)) {
+      issues.push({ field: `dates[${i}]`, reason: "bad_shape", detail: "source quote is not verbatim in the notice — date dropped" });
+      return null;
+    }
     return row;
-  }).filter((r: any) => r.label && r.dateText);
+  }).filter((r: any): r is NonNullable<typeof r> => !!r && !!r.label && !!r.dateText);
 
   // S2.6: referenced earlier notices — document references, kept OUT of the
   // date timeline by design. Absent/invalid is fine (empty array).
@@ -260,7 +291,7 @@ export function validateAnswer(parsed: unknown, opts: AllowedOptionsServer): { c
     dateText: typeof r?.dateText === "string" ? r.dateText.trim() : "",
     confidence: clamp01(r?.confidence),
     sourceQuote: typeof r?.sourceQuote === "string" ? r.sourceQuote : "",
-  })).filter((r: any) => r.label && (r.dateText || r.sourceQuote));
+  })).filter((r: any) => r.label && (r.dateText || r.sourceQuote) && (!sourceText || quoteInSource(r.sourceQuote, sourceText)));
 
   // ── S2.14b — OPTIONAL new fields, tolerant. Included ONLY when present so a
   // pre-v8-shaped answer is byte-identical to before. This is SHAPE validation:
@@ -295,17 +326,19 @@ export function validateAnswer(parsed: unknown, opts: AllowedOptionsServer): { c
       if (total != null || posts.length) vacancy = { total, posts, ...(quote ? { sourceQuote: quote } : {}) };
     }
   }
+  if (sourceText && vacancy && !quoteInSource(vacancy.sourceQuote ?? "", sourceText)) vacancy = undefined;
 
   // important_links[]: {label, url, kind}. Empty label/url and bad schemes dropped.
-  const importantLinks: { label: string; url: string; kind: string }[] = [];
+  const importantLinks: { label: string; url: string; kind: string; sourceQuote?: string }[] = [];
   if (Array.isArray(root.important_links)) {
     for (const item of root.important_links as any[]) {
       if (!item || typeof item !== "object") continue;
       const label = String(item.label ?? item.name ?? "").trim();
       const url = String(item.url ?? "").trim();
       if (!label || !url || BAD_URL_SCHEME.test(url)) continue;
+      if (sourceText && !normalizeQuote(sourceText).includes(normalizeQuote(url))) continue;
       const kindRaw = String(item.kind ?? "").trim().toLowerCase();
-      importantLinks.push({ label, url, kind: LINK_KINDS.includes(kindRaw) ? kindRaw : "other" });
+      importantLinks.push({ label, url, kind: LINK_KINDS.includes(kindRaw) ? kindRaw : "other", ...(sourceText ? { sourceQuote: url } : {}) });
     }
   }
 
@@ -313,11 +346,12 @@ export function validateAnswer(parsed: unknown, opts: AllowedOptionsServer): { c
   const notes: { text: string; sourceQuote?: string }[] = [];
   if (Array.isArray(root.notes)) {
     for (const n of root.notes as any[]) {
-      if (typeof n === "string") { const text = n.trim(); if (text) notes.push({ text }); continue; }
+      if (typeof n === "string") { const text = n.trim(); if (text && !sourceText) notes.push({ text }); continue; }
       if (n && typeof n === "object") {
         const text = String(n.text ?? n.note ?? n.label ?? "").trim();
         if (!text) continue;
         const sourceQuote = typeof n.sourceQuote === "string" && n.sourceQuote.trim() ? n.sourceQuote.trim() : "";
+        if (sourceText && !quoteInSource(sourceQuote, sourceText)) continue;
         notes.push({ text, ...(sourceQuote ? { sourceQuote } : {}) });
       }
     }

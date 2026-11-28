@@ -137,12 +137,11 @@ describe('buildReviewRows — date rows via the pipeline (S2.10 one path)', () =
     expect(describeDateRow(date.row!)).toContain('end 18:00 IST')
   })
 
-  it('a date whose quote is NOT verbatim in the source is flagged and not default-accepted', () => {
+  it('a date whose quote is NOT verbatim in the source is dropped before review', () => {
     const result = pipe({}, [{ label: 'Allotment', dateText: '08.10.2026', type: 'counselling', kind: 'allotment', confidence: 0.95, sourceQuote: 'THIS QUOTE IS INVENTED' }], 'seat allotment on 08.10.2026')
     const rows = buildReviewRows(result, {} as ReviewCurrentValues, categories)
-    const date = rows.find((r) => r.kind === 'date')!
-    expect(date.flagReason).toContain('verbatim')
-    expect(date.defaultAccept).toBe(false)
+    expect(rows.find((r) => r.kind === 'date')).toBeUndefined()
+    expect(result.rejected[0].reason).toContain('verbatim')
   })
 
   it('an unparseable dateText yields NO row and is reported as rejected', () => {
@@ -155,7 +154,7 @@ describe('buildReviewRows — date rows via the pipeline (S2.10 one path)', () =
 
 describe('buildReviewRows — S2.2a status-safety gate through the pipeline', () => {
   const rankDates = [{ label: 'State Rank Release', dateText: '10.08.2026', type: 'merit_list', kind: 'rank_release', confidence: 0.9, sourceQuote: 'राज्य रैंक' }]
-  const src = 'राज्य रैंक 10.08.2026 को जारी'
+  const src = 'no test. राज्य रैंक 10.08.2026 को जारी'
 
   it('a merit-based PROPOSAL gates the rank row to type "other" even though the model said merit_list', () => {
     const result = pipe({ selectionModel: { value: 'merit-based', confidence: 0.9, sourceQuote: 'no test' } }, rankDates, src)

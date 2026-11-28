@@ -228,7 +228,7 @@ describe('S2.16 deployed handler: structural guards on index.ts + providerChain.
 
   it('the retry answer still goes through validateAnswer and the real low-yield gate', () => {
     const retryIdx = indexSrc.indexOf('parsed = JSON.parse(objText);')
-    const validated = indexSrc.indexOf('validate: (parsed) => validateAnswer(parsed, options)')
+    const validated = indexSrc.indexOf('validate: (parsed) => validateAnswer(parsed, options, sourceText)')
     expect(retryIdx).toBeGreaterThan(-1)
     expect(validated).toBeGreaterThan(retryIdx)
     expect(chainSrc).toContain('if (isLowYield(opts.distinctDates, rows)) {')
