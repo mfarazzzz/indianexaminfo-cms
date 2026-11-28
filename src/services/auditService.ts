@@ -11,15 +11,26 @@ function mapRow(row: any): AuditLog {
 }
 
 export async function getAuditLogs(opts?: {
-  userId?: string; entityType?: string; action?: string;
+  userId?: string; entityType?: string; entityId?: string; action?: string; search?: string;
   dateFrom?: string; dateTo?: string; limit?: number; offset?: number;
 }): Promise<{ data: AuditLog[]; count: number }> {
   let q = db.from("audit_log").select("*", { count: "exact" }).order("created_at", { ascending: false });
   if (opts?.userId) q = q.eq("user_id", opts.userId);
   if (opts?.entityType) q = q.eq("entity_type", opts.entityType);
+  if (opts?.entityId) q = q.eq("entity_id", opts.entityId);
   if (opts?.action) q = q.eq("action", opts.action);
   if (opts?.dateFrom) q = q.gte("created_at", opts.dateFrom);
   if (opts?.dateTo) q = q.lte("created_at", opts.dateTo);
+  const search = opts?.search?.trim().replace(/[,()]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
+  if (search) {
+    q = q.or([
+      `user_name.ilike.%${search}%`,
+      `entity_name.ilike.%${search}%`,
+      `entity_id.ilike.%${search}%`,
+      `entity_type.ilike.%${search}%`,
+      `action.ilike.%${search}%`,
+    ].join(","));
+  }
   if (opts?.limit) q = q.limit(opts.limit);
   if (opts?.offset) q = q.range(opts.offset, opts.offset + (opts.limit ?? 50) - 1);
   const { data, error, count } = await q;
