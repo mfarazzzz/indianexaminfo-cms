@@ -40,8 +40,8 @@ const allowed: AllowedOptions = {
 const pipe = (fields: Record<string, unknown>, dates: unknown[], source: string, sel: string | null = null): PipelineResult =>
   postProcessExtraction({ fields, dates } as Record<string, unknown>, allowed, source, 2026, sel)
 
-describe('buildReviewRows — default Accept rule (S2.4)', () => {
-  it('accepts by default only when current is empty AND confidence ≥ 0.7', () => {
+describe('buildReviewRows — explicit human acceptance (Batch 15)', () => {
+  it('never accepts automatically, even when current is empty and confidence is high', () => {
     const rows = buildReviewRows(
       resultWithFields({
         shortName: pf('UP DELED', 0.95, 'UP D.El.Ed'),
@@ -52,7 +52,7 @@ describe('buildReviewRows — default Accept rule (S2.4)', () => {
       categories,
     )
     const byId = Object.fromEntries(rows.map((r) => [r.id, r]))
-    expect(byId.shortName.defaultAccept).toBe(true)      // empty + confident
+    expect(byId.shortName.defaultAccept).toBe(false)     // explicit editor choice required
     expect(byId.conductingBody.defaultAccept).toBe(false) // NOT empty
     expect(byId.name.defaultAccept).toBe(false)           // confidence below floor
     expect(byId.shortName.sourceQuote).toBe('UP D.El.Ed')
@@ -132,7 +132,7 @@ describe('buildReviewRows — date rows via the pipeline (S2.10 one path)', () =
       date: '2026-10-05', end_date: '2026-10-07', end_time: '18:00', time_text: 'afternoon',
       type: 'counselling', kind: 'choice_filling', phase: 'Phase-3', verified: false, state: 'confirmed',
     })
-    expect(date.defaultAccept).toBe(true)
+    expect(date.defaultAccept).toBe(false)
     expect(describeDateRow(date.row!)).toContain('→ 2026-10-07')
     expect(describeDateRow(date.row!)).toContain('end 18:00 IST')
   })
@@ -180,7 +180,7 @@ describe('summarizeFill — the report on top of the drawer', () => {
       { field: 'categorySlug', reason: 'not_an_option', detail: 'y' },
     ])
     expect(report.proposed).toBe(2)
-    expect(report.defaultAccepted).toBe(1)
+    expect(report.defaultAccepted).toBe(0)
     expect(report.noFieldYet).toBe(1)
     expect(report.missingOptions.some((m) => m.includes('categorySlug'))).toBe(true)
     expect(report.lowConfidence).toContain('region')

@@ -364,7 +364,7 @@ describe('R2.2 the header gates only the Published option on the selection answe
 describe('2a duplicate toast names the list and routes to the correct editor', () => {
   const catchBlock = pageSrc.slice(
     pageSrc.indexOf("if (err?.code === 'DUPLICATE_SLUG'"),
-    pageSrc.indexOf("if (err?.code === 'DUPLICATE_SLUG'") + 900,
+    pageSrc.indexOf("    } finally", pageSrc.indexOf("if (err?.code === 'DUPLICATE_SLUG'")),
   )
   it('reads pillar + matched off the error and resolves the list via adminListForPillar', () => {
     expect(pageSrc).toContain('import { adminListForPillar } from "@/config/pillarAdminLists"')

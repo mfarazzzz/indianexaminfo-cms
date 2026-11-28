@@ -117,6 +117,6 @@ describe('ai-fill v9: the template output cap is 2500 and env-overridable', () =
   })
 
   it('the template call still passes the cap explicitly', () => {
-    expect(indexSrc).toContain('callOne(target, prompt, true, tcontroller.signal, TEMPLATE_MAX_OUTPUT_TOKENS)')
+    expect(indexSrc).toContain('callOne(target, prompt, true, signal, TEMPLATE_MAX_OUTPUT_TOKENS)')
   })
 })

@@ -80,11 +80,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   TEMPLATES, buildPrompt, loadOptions, validateAnswer,
-  countDistinctDates, isLowYield, lowYieldDetail, lowYieldLog,
+  countDistinctDates,
   isJsonValidateFailed, extractJsonObject, JSON_ONLY_REMINDER,
   classifyRetryFailure, retryFailureHeadline,
-  type TemplateName, type Issue,
+  type TemplateName,
 } from "./templates.ts";
+import { runProviderChain } from "./providerChain.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -133,11 +134,6 @@ const TEMPLATE_MAX_OUTPUT_TOKENS = (() => {
 })();
 /** One short backoff for a 429 (rate limit) before trying the next provider. */
 const PROVIDER_RETRY_BACKOFF_MS = 2000;
-
-/** Awaited sleep for the 429 backoff. Never longer than PROVIDER_RETRY_BACKOFF_MS. */
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, Math.max(0, Math.min(ms, PROVIDER_RETRY_BACKOFF_MS))));
-}
 
 /** Permissions that unlock AI Fill - checked via current_user_has_permission(). */
 const REQUIRED_PERMISSIONS = ["edit_any_post", "create_exam", "create_post"];
@@ -692,165 +688,80 @@ Deno.serve(async (req) => {
     const hash = await promptHash(prompt);
     const started = Date.now();
     const tcontroller = new AbortController();
-    let tLast = "AI could not read that notice.";
-    // v10: the thinnest-but-best answer found so far, kept so the chain can
-    // still answer with something when every provider under-delivers.
-    let bestLow: null | {
-      n: number; content: unknown; issues: Issue[];
-      provider: string; model: string; providerId: string | null;
-    } = null;
     const providers = await resolveProviders(admin);
-    // S2.13c: per-attempt budgets now live inside callOne (target.timeoutMs), so
-    // this outer timer is only an OVERALL guard = sum of every provider's budget
-    // + the one backoff each may take + slack. A single slow provider can no
-    // longer abort the whole chain; it times out on its own and the next is tried.
+    // Per-attempt budgets live inside callOne; this is only the overall guard.
     const overallBudgetMs = providers.reduce((s, p) => s + p.timeoutMs, 0) + PROVIDER_RETRY_BACKOFF_MS * providers.length + 5_000;
     const ttimer = setTimeout(() => tcontroller.abort(), overallBudgetMs);
     try {
-      for (let pi = 0; pi < providers.length; pi++) {
-        const target = providers[pi];
-        const attemptStart = Date.now();
-        try {
+      const chain = await runProviderChain({
+        providers,
+        distinctDates,
+        signal: tcontroller.signal,
+        backoffMs: PROVIDER_RETRY_BACKOFF_MS,
+        call: async (target, signal: AbortSignal) => {
           let content: string | null = null;
           let parsed: unknown;
           try {
-            content = await callOne(target, prompt, true, tcontroller.signal, TEMPLATE_MAX_OUTPUT_TOKENS);
+            content = await callOne(target, prompt, true, signal, TEMPLATE_MAX_OUTPUT_TOKENS);
           } catch (callErr) {
-            // ── S2.16 ── exactly one provider failure class gets a second try on
-            // the SAME provider: an OpenAI-compatible 400 whose body says the JSON
-            // mode could not be validated. 429 / 413 / 503 / 404, a timeout and
-            // every Gemini error rethrow and keep the existing fall-through.
+            // Exactly one JSON-mode 400 gets one same-provider retry; every other
+            // failure falls through to the next provider in runProviderChain.
             if (!isJsonValidateFailed((callErr as { status?: number })?.status, (callErr as { body?: string })?.body ?? "", target.kind)) throw callErr;
             const cMsg = callErr instanceof Error ? callErr.message : String(callErr);
             const cBody = (callErr as { body?: string })?.body ?? "";
             const cDetail = (cBody ? `${cMsg}: ${cBody}` : cMsg).slice(0, 500);
-            // The 400 is recorded (and shown to no one) exactly as the transport
-            // catch below would have recorded it, so the audit trail still shows
-            // what the provider actually did before the fallback was spent.
-            await logCall(admin, target.providerId, userId, hash, "error", cDetail, Date.now() - attemptStart, consumer);
-            if (target.providerId) {
-              await admin.from("ai_providers").update({ last_error: cDetail }).eq("id", target.providerId);
-            }
+            await logCall(admin, target.providerId, userId, hash, "error", cDetail, Date.now() - started, consumer);
+            if (target.providerId) await admin.from("ai_providers").update({ last_error: cDetail }).eq("id", target.providerId);
             try {
-              // Same temperature, same cap, same prompt hash (the reminder is an
-              // extra LAST line, after the notice-text markers), no response_format.
               const retryText = await callOne(
-                target, `${prompt}\n\n${JSON_ONLY_REMINDER}`, true, tcontroller.signal,
+                target, `${prompt}\n\n${JSON_ONLY_REMINDER}`, true, signal,
                 TEMPLATE_MAX_OUTPUT_TOKENS, { omitResponseFormat: true },
               );
               const objText = extractJsonObject(retryText);
               if (!objText) throw new Error("retry answer had no complete JSON object");
               parsed = JSON.parse(objText);
             } catch (retryErr) {
-              // v12: the marker row now carries WHY the retry failed (an HTTP error,
-              // an empty message, a truncated generation, unparseable JSON) so the
-              // audit trail is diagnosable on its own. One retry per provider per
-              // call, never a second: the chain then moves to the NEXT provider.
               const rStatus = (retryErr as { status?: number })?.status;
               const rMsg = retryErr instanceof Error ? retryErr.message : String(retryErr);
               const rKind = classifyRetryFailure(rStatus, rMsg);
               const rBody = (retryErr as { body?: string })?.body ?? "";
               const rDetail = `json_mode_400_retry: ${rKind}${(rBody || rMsg) ? ` ${rBody || rMsg}` : ""}`.slice(0, 500);
-              // v12: and the caller-facing line names THIS provider, not an earlier
-              // row in the chain. The retry never 502s on its own; it only makes the
-              // eventual "all providers failed" message truthful.
-              tLast = retryFailureHeadline(target.provider, rKind);
-              await logCall(admin, target.providerId, userId, hash, "error", rDetail, Date.now() - attemptStart, consumer);
-              continue;
+              throw Object.assign(new Error(retryFailureHeadline(target.provider, rKind)), { body: rDetail });
             }
-            content = null; // parsed came from the retry; skip the strict parse below
+            content = null;
           }
           if (content !== null) {
-            // Parse: a non-JSON answer is REPORTED, never returned as empty.
             try {
               let cleaned = content.trim();
               if (cleaned.startsWith("```")) cleaned = cleaned.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "");
               parsed = JSON.parse(cleaned);
             } catch {
-              clearTimeout(ttimer);
-              await logCall(admin, target.providerId, userId, hash, "error", "template answer was not JSON", Date.now() - started, consumer);
-              return json({ error: "AI could not read part of the notice: the model did not answer in the required JSON shape. Nothing was filled in — try again, or paste a cleaner extraction." }, 502, cors.headers);
+              throw new Error("template answer was not JSON");
             }
           }
-          const validated = validateAnswer(parsed, options);
-
-          // ── v10 LOW-YIELD GATE ── counts rows, never judges content. A
-          // structurally valid but materially thin answer is refused HERE, so the
-          // next provider gets a chance instead of one weak model's half-extraction
-          // becoming the reviewer's 200. The overall guard stays ARMED while we may
-          // still try another provider, so this cannot extend the request past its
-          // own budget. A low-yield answer NEVER becomes a 502.
-          const rowsReturned = ((validated.content as { dates?: unknown[] })?.dates ?? []).length;
-          if (isLowYield(distinctDates, rowsReturned)) {
-            if (!bestLow || rowsReturned > bestLow.n) {
-              bestLow = {
-                n: rowsReturned, content: validated.content, issues: validated.issues,
-                provider: target.provider, model: target.model, providerId: target.providerId,
-              };
-            }
-            await logCall(admin, target.providerId, userId, hash, "error", lowYieldLog(rowsReturned, distinctDates), Date.now() - attemptStart, consumer);
-            if (pi < providers.length - 1) continue;  // a provider is still untried
-            break;                                     // chain spent: answer with the best
-          }
-
-          clearTimeout(ttimer);
-          await logCall(admin, target.providerId, userId, hash, "success", null, Date.now() - started, consumer);
-          if (target.providerId) {
-            await admin.from("ai_providers")
-              .update({ last_used_at: new Date().toISOString(), last_error: null })
-              .eq("id", target.providerId);
-          }
-          return json({ content: validated.content, issues: validated.issues, provider: target.provider, model: target.model, template: templateName }, 200, cors.headers);
-        } catch (err) {
-          const aborted = tcontroller.signal.aborted;              // overall guard / client gone
-          // S2.13c: a per-attempt timeout aborts with a TimeoutError (from
-          // AbortSignal.timeout inside callOne) WITHOUT tripping the outer guard,
-          // so it must fall through to the NEXT provider, not break the chain.
-          const name = (err as { name?: string })?.name;
-          const perAttemptTimeout = !aborted && (name === "TimeoutError" || name === "AbortError");
-          const status = (err as { status?: number })?.status;
-          const body = (err as { body?: string })?.body ?? "";
-          tLast = aborted || perAttemptTimeout ? "timed out" : (err instanceof Error ? err.message : String(err));
-          // Browser text stays tLast ("<provider> returned <status>"); only the
-          // LOG gains the redacted body so an operator can see WHY it failed.
-          const logDetail = body ? `${tLast}: ${body}` : tLast;
-          if (aborted) clearTimeout(ttimer);
-          await logCall(admin, target.providerId, userId, hash, "error", logDetail.slice(0, 500), Date.now() - attemptStart, consumer);
-          if (target.providerId) {
-            await admin.from("ai_providers").update({ last_error: logDetail.slice(0, 500) }).eq("id", target.providerId);
-          }
-          if (aborted) break;   // only the overall guard / client disconnect stops the chain
-          // 413 (payload too large) and 404 (model routing) → fall through to the
-          // NEXT provider immediately. A per-provider timeout also falls through.
-          // 429 (rate limit) → one short backoff, then the next provider. In every
-          // case we keep going while a provider is untried — the 502 below is
-          // reached only after ALL of them failed.
-          // Gemini maps its errors onto the same codes: bad key → 400/403, rate
-          // limit → 429, oversized → 400, unknown model → 404; every one of these
-          // falls through to the next provider exactly as the Groq cases do.
-          if (status === 429 && !perAttemptTimeout) await sleep(PROVIDER_RETRY_BACKOFF_MS);
-        }
+          return parsed;
+        },
+        validate: (parsed) => validateAnswer(parsed, options),
+        log: (target, status, detail, latency) => logCall(admin, target.providerId, userId, hash, status, detail, latency, consumer),
+        health: async (target, used, error) => {
+          if (!target.providerId) return;
+          await admin.from("ai_providers").update(used
+            ? { last_used_at: new Date().toISOString(), last_error: null }
+            : { last_error: error }).eq("id", target.providerId);
+        },
+      });
+      if (chain.kind === "success") {
+        return json({ content: chain.answer.content, issues: chain.answer.issues, provider: chain.provider.provider, model: chain.provider.model, template: templateName }, 200, cors.headers);
       }
+      if (chain.kind === "low_yield") {
+        return json({ content: chain.answer.content, issues: chain.answer.issues, provider: chain.provider.provider, model: chain.provider.model, template: templateName }, 200, cors.headers);
+      }
+      return json({ error: chain.message === "timed out"
+        ? "AI took too long to read the notice and the request was stopped. Nothing was filled in — try again."
+        : `AI could not read the notice (${chain.message}). Nothing was filled in.` }, 502, cors.headers);
     } finally {
       clearTimeout(ttimer);
     }
-    // ── v10: every provider that answered at all answered THIN. Give the editor
-    // the BEST answer found plus one low_yield issue (HTTP 200) — the alternative
-    // is a 502 that hides the fact that a partial extraction exists. The audit
-    // trail carries the same marker as the refused attempts.
-    if (bestLow) {
-      await logCall(admin, bestLow.providerId, userId, hash, "success", lowYieldLog(bestLow.n, distinctDates), Date.now() - started, consumer);
-      if (bestLow.providerId) {
-        await admin.from("ai_providers")
-          .update({ last_used_at: new Date().toISOString(), last_error: null })
-          .eq("id", bestLow.providerId);
-      }
-      const issues: Issue[] = [...bestLow.issues, { field: "dates", reason: "low_yield", detail: lowYieldDetail(bestLow.n, distinctDates) }];
-      return json({ content: bestLow.content, issues, provider: bestLow.provider, model: bestLow.model, template: templateName }, 200, cors.headers);
-    }
-    return json({ error: tLast === "timed out"
-      ? "AI took too long to read the notice and the request was stopped. Nothing was filled in — try again."
-      : `AI could not read the notice (${tLast}). Nothing was filled in.` }, 502, cors.headers);
   }
 
   // ── Legacy raw-prompt path (per-tab buttons; gone with S2.8) ──────────────

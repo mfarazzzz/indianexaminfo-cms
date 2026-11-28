@@ -26,7 +26,7 @@ describe("buildUpdateDraftFromNotice", () => {
     rows: [
       { label: "Admit Card Available", date: "2026-10-17", type: "admit_card", kind: "admit_card", isUrgent: false } as never,
     ],
-    importantLinks: [{ label: "Download Admit Card", url: "https://upsssc.gov.in/admit", kind: "admit_card" }],
+    importantLinks: [{ label: "Download Admit Card", url: "https://upsssc.gov.in/admit", kind: "admit_card", sourceQuote: "https://upsssc.gov.in/admit" }],
   });
   const draft = buildUpdateDraftFromNotice(result, { examId: "ex1", examEditionId: "ed1", slug: "pet-admit", pillar: "government-exam" });
 

@@ -12,6 +12,7 @@ import { resolve } from 'node:path'
 
 const indexSrc = readFileSync(resolve(__dirname, '../../../supabase/functions/ai-fill/index.ts'), 'utf8')
 const callSrc = readFileSync(resolve(__dirname, './providerCall.ts'), 'utf8')
+const chainSrc = readFileSync(resolve(__dirname, '../../../supabase/functions/ai-fill/providerChain.ts'), 'utf8')
 
 const redactBlock = (src: string): string => {
   const m = src.match(/(?:export\s+)?function redactProviderError[\s\S]*?\n}/)
@@ -63,9 +64,9 @@ describe('ai-fill mirrors providerCall.ts', () => {
   })
 
   it('the error body reaches the LOG but the browser message stays the bare status line', () => {
-    expect(indexSrc).toContain('const logDetail = body ? `${tLast}: ${body}` : tLast')
-    // the 502 shown to the browser uses tLast (unchanged), not logDetail
-    expect(indexSrc).toContain('`AI could not read the notice (${tLast}). Nothing was filled in.`')
+    expect(chainSrc).toContain('const detail = body ? `${lastMessage}: ${body}` : lastMessage')
+    // the 502 shown to the browser uses the chain's bare message, not the logged body
+    expect(indexSrc).toContain('`AI could not read the notice (${chain.message}). Nothing was filled in.`')
   })
 
   it('openai is a known slug on both sides (types + secret/base maps in the function)', () => {

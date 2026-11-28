@@ -69,11 +69,11 @@ export interface PipelineDateRow {
 
 /** S2.14b — one post in a vacancy breakdown. `count` null when the source gave
  *  a post name with no number. */
-export interface PipelineVacancyPost { name: string; count: number | null }
+export interface PipelineVacancyPost { name: string; count: number | null; sourceQuote?: string }
 export interface PipelineVacancy { total: number | null; posts: PipelineVacancyPost[]; quote?: string }
 /** An Important Link whose URL was ATTESTED (present in the pasted text or an
  *  HTML anchor) — never an invented URL. */
-export interface PipelineLink { label: string; url: string; kind: string }
+export interface PipelineLink { label: string; url: string; kind: string; sourceQuote: string }
 /** A relative / to-be-notified exam-stage line. Kept as a NOTE, never a dated row. */
 export interface PipelineNote { text: string; sourceQuote?: string }
 
@@ -327,11 +327,12 @@ function toIntOrNull(v: unknown): number | null {
 }
 
 /** vacancy: { total, posts[] } OR a bare number/string. Never invents a number. */
-function parseVacancy(raw: unknown): PipelineVacancy | undefined {
+function parseVacancy(raw: unknown, sourceText: string): PipelineVacancy | undefined {
   if (raw == null) return undefined;
   if (typeof raw === "number" || typeof raw === "string") {
     const total = toIntOrNull(raw);
-    return total == null ? undefined : { total, posts: [] };
+    const quote = String(raw).trim();
+    return total == null || !quote || !quoteIn(quote, sourceText) ? undefined : { total, posts: [], quote };
   }
   if (typeof raw !== "object") return undefined;
   const o = raw as Record<string, unknown>;
@@ -348,6 +349,8 @@ function parseVacancy(raw: unknown): PipelineVacancy | undefined {
     .filter((p) => p.name !== "");
   const quote = typeof o.sourceQuote === "string" && o.sourceQuote.trim() ? o.sourceQuote.trim() : undefined;
   if (total == null && posts.length === 0) return undefined;
+  if (!quote || !quoteIn(quote, sourceText)) return undefined;
+  for (const post of posts) post.sourceQuote = quote;
   return { total, posts, quote };
 }
 
@@ -378,7 +381,8 @@ function parseImportantLinks(
     let url = rawUrl;
     try { url = normalizeUrl(rawUrl) || rawUrl; } catch { url = rawUrl; }
     const kindRaw = String(o.kind ?? "").trim().toLowerCase();
-    out.push({ label, url, kind: LINK_KINDS.has(kindRaw) ? kindRaw : "other" });
+    const sourceQuote = typeof o.sourceQuote === "string" && o.sourceQuote.trim() ? o.sourceQuote.trim() : u;
+    out.push({ label, url, kind: LINK_KINDS.has(kindRaw) ? kindRaw : "other", sourceQuote });
   }
   return out;
 }
@@ -435,7 +439,12 @@ export function postProcessExtraction(
   for (const [name, proposal] of Object.entries(rawFields)) {
     if (!proposal || typeof proposal !== "object") continue;
     let value = String(proposal.value ?? "").trim();
-    const quote = String(proposal.sourceQuote ?? "");
+    const quote = String(proposal.sourceQuote ?? "").trim();
+    if (!value) continue;
+    if (!quote) {
+      warnings.push(`${name}: dropped because no source quote was supplied`);
+      continue;
+    }
     if (name === "officialWebsite" && value) {
       const clean = normalizeUrl(value);
       if (clean !== value) warnings.push(`officialWebsite: stripped tracking/junk → ${clean}`);
@@ -487,8 +496,12 @@ export function postProcessExtraction(
   for (const d of rawDates) {
     const label = String(d?.label ?? "").trim();
     const dateText = String(d?.dateText ?? "").trim();
-    const quote = String(d?.sourceQuote ?? "");
+    const quote = String(d?.sourceQuote ?? "").trim();
     if (!label) continue;
+    if (!quote) {
+      rejected.push({ label, reason: "no source quote was supplied" });
+      continue;
+    }
     // 6. distribution rejection.
     if (DISTRIBUTION_HINT.test(label) || DISTRIBUTION_HINT.test(quote)) {
       rejected.push({ label, reason: "distribution-list content (addressing metadata, not exam data)" });
@@ -558,9 +571,10 @@ export function postProcessExtraction(
   const rawRefs = Array.isArray(parsed.references) ? (parsed.references as Record<string, unknown>[]) : [];
   for (const r of rawRefs) {
     const label = String(r?.label ?? "").trim();
-    if (!label) continue;
+    const quote = String(r?.sourceQuote ?? "").trim();
+    if (!label || !quote || !quoteIn(quote, sourceText)) continue;
     const date = parseDateWindow(String(r?.dateText ?? ""), year).date;
-    references.push({ label, date, sourceQuote: String(r?.sourceQuote ?? "") });
+    references.push({ label, date, sourceQuote: quote });
   }
 
   // S2.9: pair split windows (start+end / start+same-kind deadline in the same
@@ -569,7 +583,7 @@ export function postProcessExtraction(
 
   // S2.14b — OPTIONAL new fields (tolerant; absent → undefined/[]). Included only
   // when present so a pre-v8 result object is byte-identical to before.
-  const vacancy = parseVacancy(parsed.vacancy);
+  const vacancy = parseVacancy(parsed.vacancy, sourceText);
   const importantLinks = parseImportantLinks(parsed.important_links, sourceText, sourceLinks);
   const notes = parseNotes(parsed.notes);
 

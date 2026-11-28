@@ -81,11 +81,6 @@ export interface ReviewCurrentValues {
  *  carried so the drawer can show the current category's LABEL, not its UUID. */
 export interface CategoryLookup { slug: string; id: string; name?: string }
 
-const isBlank = (v: unknown): boolean =>
-  v === undefined || v === null ||
-  (typeof v === "string" && v.trim() === "") ||
-  (typeof v === "object" && Object.keys(v as object).length === 0);
-
 const fmt = (v: unknown): string => {
   if (v === undefined || v === null) return "";
   if (typeof v === "object") return JSON.stringify(v);
@@ -171,8 +166,8 @@ export function buildReviewRows(
       proposed: value,
       sourceQuote: pf.sourceQuote,
       confidence: conf,
-      // A flagged or no-change field is NEVER default-accepted.
-      defaultAccept: !noFieldYet && !flagged && !noChange && isBlank(currentStr) && conf >= OPTION_CONFIDENCE_FLOOR && !!apply,
+      // Batch 15: nothing is accepted automatically. The editor must choose it.
+      defaultAccept: false,
       noFieldYet,
       noChange,
       flagReason: flagged ? pf.flagReason : noChangeReason,
@@ -235,9 +230,8 @@ export function buildReviewRows(
       proposed: describeDateRow(row),
       sourceQuote: row.source_quote,
       confidence: conf,
-      // A date whose quote is not verbatim in the source is flagged — offered
-      // only on a deliberate click, never by default.
-      defaultAccept: conf >= OPTION_CONFIDENCE_FLOOR && !row.flagged,
+      // Batch 15: every date needs an explicit editor acceptance.
+      defaultAccept: false,
       noFieldYet: false,
       flagReason: row.flagged ? row.flagReason : undefined,
       row,
@@ -257,7 +251,7 @@ export function buildReviewRows(
       proposed: String(result.vacancy.total),
       sourceQuote: result.vacancy.quote ?? "",
       confidence: 1,
-      defaultAccept: isBlank(cur),
+      defaultAccept: false,
       noFieldYet: false,
       formPath: "vacancy",
       formValue: String(result.vacancy.total),
@@ -270,7 +264,7 @@ export function buildReviewRows(
       kind: "field",
       current: "",
       proposed: post.count == null ? "—" : `${post.count} posts`,
-      sourceQuote: "",
+      sourceQuote: post.sourceQuote ?? "",
       confidence: 1,
       defaultAccept: false,
       noFieldYet: true,
@@ -283,7 +277,7 @@ export function buildReviewRows(
       kind: "field",
       current: "",
       proposed: `${link.url}  (${link.kind})`,
-      sourceQuote: "",
+      sourceQuote: link.sourceQuote,
       confidence: 1,
       defaultAccept: false,
       noFieldYet: true,
@@ -302,7 +296,7 @@ export function buildReviewRows(
       proposed: ref.date ? `recorded as a reference (dated ${ref.date}), NOT a timeline row` : "recorded as a reference, NOT a timeline row",
       sourceQuote: ref.sourceQuote,
       confidence: 1, // provenance: safe by default, records nothing risky
-      defaultAccept: true,
+      defaultAccept: false,
       noFieldYet: false,
       documentReference: { label: ref.label, date: ref.date, sourceQuote: ref.sourceQuote },
     });
@@ -319,7 +313,7 @@ export function buildReviewRows(
       proposed: `recorded as provenance (notice.date ${result.provenance.noticeIssueDate}), NOT a timeline row`,
       sourceQuote: result.provenance.noticeIssueQuote ?? "",
       confidence: 1,
-      defaultAccept: true,
+      defaultAccept: false,
       noFieldYet: false,
       documentReference: { label: "Notice issue date", date: result.provenance.noticeIssueDate, sourceQuote: result.provenance.noticeIssueQuote ?? "" },
     });

@@ -229,53 +229,36 @@ describe('v10: the audit marker and the editor issue text', () => {
   })
 })
 
-describe('v10: the deployed handler actually consults the gate (structural guard)', () => {
+describe('v10: the deployed handler consults the real provider chain (structural guard)', () => {
   const src = lf(resolve(__dirname, '../../../supabase/functions/ai-fill/index.ts'))
+  const chain = lf(resolve(__dirname, '../../../supabase/functions/ai-fill/providerChain.ts'))
 
-  it('the yardstick is computed from the source text before any provider is called', () => {
-    const mIdx = src.indexOf('countDistinctDates(sourceText)')
-    const firstCall = src.indexOf('callOne(target, prompt, true, tcontroller.signal, TEMPLATE_MAX_OUTPUT_TOKENS)')
-    expect(mIdx).toBeGreaterThan(-1)
-    expect(mIdx).toBeLessThan(firstCall)
+  it('the yardstick is computed from source text before the chain starts', () => {
+    expect(src.indexOf('countDistinctDates(sourceText)')).toBeGreaterThan(-1)
+    expect(src.indexOf('countDistinctDates(sourceText)')).toBeLessThan(src.indexOf('await runProviderChain({'))
   })
 
-  it('the verdict is taken from validateAnswer output, and a thin answer falls through instead of returning', () => {
-    expect(src).toMatch(/const rowsReturned = \(\(validated\.content as \{ dates\?: unknown\[\] \}\)\?\.dates \?\? \[\]\)\.length;/)
-    expect(src).toContain('if (isLowYield(distinctDates, rowsReturned)) {')
-    const gate = src.indexOf('if (isLowYield(distinctDates, rowsReturned)) {')
-    const successReturn = src.indexOf('return json({ content: validated.content, issues: validated.issues, provider: target.provider')
-    expect(gate).toBeLessThan(successReturn)
-    expect(src.slice(gate, successReturn)).toContain('if (pi < providers.length - 1) continue;')
-    expect(src.slice(gate, successReturn)).toContain('break;')
+  it('the handler delegates validation and fallback to the tested chain', () => {
+    expect(src).toContain('validate: (parsed) => validateAnswer(parsed, options)')
+    expect(chain).toContain('if (isLowYield(opts.distinctDates, rows)) {')
+    expect(chain).toContain('if (index < opts.providers.length - 1) continue;')
   })
 
-  it('every refused attempt is logged as low_yield with status error', () => {
-    expect(src).toMatch(/logCall\(admin, target\.providerId, userId, hash, "error", lowYieldLog\(rowsReturned, distinctDates\)/)
+  it('every refused thin attempt is logged and the best thin answer is returned before the error', () => {
+    expect(chain).toMatch(/opts\.log\(provider, "error", lowYieldLog\(rows, opts\.distinctDates\)/)
+    const best = chain.indexOf('if (bestLow) {')
+    const error = chain.indexOf('return { kind: "error", message: lastMessage };')
+    expect(best).toBeGreaterThan(-1)
+    expect(best).toBeLessThan(error)
+    expect(chain.slice(best, error)).toContain('kind: "low_yield"')
+    expect(chain.slice(best, error)).toContain('reason: "low_yield"')
   })
 
-  it('the thin-but-best answer is returned as 200 with a low_yield issue, BEFORE the 502 path', () => {
-    const bestBlock = src.indexOf('if (bestLow) {')
-    const notJson502 = src.indexOf('"template answer was not JSON"')
-    const chain502 = src.indexOf('return json({ error: tLast === "timed out"')
-    expect(bestBlock).toBeGreaterThan(-1)
-    expect(bestBlock).toBeLessThan(chain502)
-    expect(src.slice(bestBlock, chain502)).toContain('}, 200, cors.headers)')
-    expect(src.slice(bestBlock, chain502)).toContain('reason: "low_yield"')
-    expect(src.slice(bestBlock, chain502)).toContain('lowYieldLog(bestLow.n, distinctDates)')
-    // No 502 exists between the gate and the bestLow block: low yield alone
-    // cannot produce one. (The only 502s are the not-JSON case and the
-    // all-providers-failed case.)
-    const gateIdx = src.indexOf('if (isLowYield(distinctDates, rowsReturned)) {')
-    expect(src.slice(gateIdx, bestBlock)).not.toContain('}, 502, cors.headers)')
-    expect(notJson502).toBeGreaterThan(-1)
-  })
-
-  it('the refused attempt does NOT disarm the overall timeout guard, and the accepted answer still updates provider health', () => {
-    const gate = src.indexOf('if (isLowYield(distinctDates, rowsReturned)) {')
-    const successClear = src.indexOf('clearTimeout(ttimer);', gate)
-    expect(successClear).toBeGreaterThan(gate) // the guard is cleared on the way OUT, not before the retry
-    expect(src.slice(gate, successClear)).toContain('continue;')
-    expect(src.slice(successClear, successClear + 700)).toContain('last_used_at')
+  it('the overall timeout is cleared only after the chain finishes', () => {
+    const start = src.indexOf('await runProviderChain({')
+    const end = src.indexOf('clearTimeout(ttimer);', start)
+    expect(end).toBeGreaterThan(start)
+    expect(src.slice(start, end)).toContain('if (chain.kind === "success")')
   })
 
   it('the legacy raw-prompt path is not gated (S2.8 removes it; behaviour must not move)', () => {

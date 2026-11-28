@@ -22,10 +22,13 @@ import {
   classifyRetryFailure, retryFailureHeadline,
 } from '../../../supabase/functions/ai-fill/templates.ts'
 
+const chainSrc = readFileSync(
+  resolve(__dirname, '../../../supabase/functions/ai-fill/providerChain.ts'), 'utf8',
+).replace(/\r\n/g, '\n')
+
 const indexSrc = readFileSync(
   resolve(__dirname, '../../../supabase/functions/ai-fill/index.ts'), 'utf8',
 ).replace(/\r\n/g, '\n')
-
 /** The body Groq actually sent, redacted the way the function redacts it. */
 const GROQ_BODY = '{"error":{"message":"Failed to validate JSON. Please adjust your prompt. See \'failed_generation\' for more details.","type":"invalid_request_error","code":"json_validate_failed","failed_generation":""}}'
 
@@ -178,7 +181,7 @@ describe('v12 retryFailureHeadline: the 502 names the provider that actually fai
   })
 })
 
-describe('S2.16 deployed handler: structural guards on index.ts', () => {
+describe('S2.16 deployed handler: structural guards on index.ts + providerChain.ts', () => {
   it('the fallback is gated on the detector, not on the status number', () => {
     expect(indexSrc).toContain('if (!isJsonValidateFailed((callErr as { status?: number })?.status, (callErr as { body?: string })?.body ?? "", target.kind)) throw callErr;')
   })
@@ -186,79 +189,54 @@ describe('S2.16 deployed handler: structural guards on index.ts', () => {
   it('the retry is the ONLY call made without response_format, and keeps jsonMode sampling', () => {
     expect((indexSrc.match(/omitResponseFormat: true/g) || []).length).toBe(1)
     expect(indexSrc).toContain('...(jsonMode && !opts?.omitResponseFormat ? { response_format: { type: "json_object" } } : {})')
-    // temperature is still driven by jsonMode, so the retry samples at 0.05
     expect(indexSrc).toContain('temperature: jsonMode ? 0.05 : 0.7,')
-    // and the cap is the same constant, not a new budget
     expect(indexSrc).toContain('TEMPLATE_MAX_OUTPUT_TOKENS, { omitResponseFormat: true },')
   })
 
   it('the prompt gets the reminder as an extra LAST line, and only on the retry', () => {
-    expect(indexSrc).toContain('`${prompt}\\n\\n${JSON_ONLY_REMINDER}`')
-    const primary = indexSrc.indexOf('content = await callOne(target, prompt, true, tcontroller.signal, TEMPLATE_MAX_OUTPUT_TOKENS);')
+    expect(indexSrc).toMatch(/\$\{prompt\}\\n\\n\$\{JSON_ONLY_REMINDER\}/)
+    const primary = indexSrc.indexOf('content = await callOne(target, prompt, true, signal, TEMPLATE_MAX_OUTPUT_TOKENS);')
     const retry = indexSrc.indexOf('const retryText = await callOne(')
     expect(primary).toBeGreaterThan(-1)
-    expect(retry).toBeGreaterThan(primary) // the retry is inside the catch, after the primary call
+    expect(retry).toBeGreaterThan(primary)
   })
 
-  it('NEVER more than one retry per provider per call — the loop body has one retry and its failure path leaves the provider', () => {
+  it('NEVER more than one retry per provider; a failed retry throws into the real fallback chain', () => {
     expect((indexSrc.match(/const retryText = await callOne\(/g) || []).length).toBe(1)
     const retryIdx = indexSrc.indexOf('const retryText = await callOne(')
-    // the whole retry branch, up to the strict-parse guard that follows it — no
-    // fixed-width window, which silently truncates as comments grow
-    const afterRetry = indexSrc.slice(retryIdx, indexSrc.indexOf('if (content !== null) {'))
-    // its catch logs the marker WITH its cause and `continue`s — so the same
-    // provider cannot be retried twice
-    expect(afterRetry).toContain('const rKind = classifyRetryFailure(rStatus, rMsg);')
-    expect(afterRetry).toContain('`json_mode_400_retry: ${rKind}')
-    expect(afterRetry).toContain('await logCall(admin, target.providerId, userId, hash, "error", rDetail, Date.now() - attemptStart, consumer);')
-    expect(afterRetry).toContain('continue;')
-    // and there is no second callOne between that catch and the strict-parse guard
-    const callOnesInBlock = (indexSrc.slice(retryIdx, indexSrc.indexOf('if (content !== null) {')) .match(/await callOne\(/g) || [])
-    expect(callOnesInBlock.length).toBe(1)
-  })
-
-  it('v12: a failed retry sets tLast, so the eventual 502 names THIS provider', () => {
-    const retryIdx = indexSrc.indexOf('const retryText = await callOne(')
     const block = indexSrc.slice(retryIdx, indexSrc.indexOf('if (content !== null) {'))
-    expect(block).toContain('tLast = retryFailureHeadline(target.provider, rKind);')
-    // the retry branch sets it, not the ordinary transport catch below
-    expect(indexSrc.indexOf('tLast = retryFailureHeadline')).toBeLessThan(
-      indexSrc.indexOf('const aborted = tcontroller.signal.aborted;'),
-    )
-  })
-
-  it('a failed retry costs the caller nothing but time: it falls through, it is never a 502 of its own', () => {
-    const retryIdx = indexSrc.indexOf('const retryText = await callOne(')
-    const block = indexSrc.slice(retryIdx, indexSrc.indexOf('if (content !== null) {'))
-    // asserted on the RESPONSE form, not the bare digits: the comments in that
-    // block legitimately write "502" to explain the rule.
-    expect(block).not.toContain('502, cors.headers')
+    expect(block).toContain('const rKind = classifyRetryFailure(rStatus, rMsg);')
+    expect(block).toContain('`json_mode_400_retry: ${rKind}')
+    expect(block).toContain('throw Object.assign(new Error(retryFailureHeadline(target.provider, rKind)), { body: rDetail });')
     expect(block).not.toContain('return json({ error')
+    expect(chainSrc).toContain('for (let index = 0; index < opts.providers.length; index++)')
   })
 
-  it('the 400 itself is still audited, with the same redacted detail the transport catch would have written', () => {
+  it('a failed retry names the provider that actually failed', () => {
+    const retryIdx = indexSrc.indexOf('const retryText = await callOne(')
+    const block = indexSrc.slice(retryIdx, indexSrc.indexOf('if (content !== null) {'))
+    expect(block).toContain('retryFailureHeadline(target.provider, rKind)')
+  })
+
+  it('the 400 itself is still audited with redacted, capped detail', () => {
     const retryIdx = indexSrc.indexOf('const retryText = await callOne(')
     const before = indexSrc.slice(indexSrc.indexOf('} catch (callErr) {'), retryIdx)
     expect(before).toContain('const cDetail = (cBody ? `${cMsg}: ${cBody}` : cMsg).slice(0, 500);')
-    expect(before).toContain('await logCall(admin, target.providerId, userId, hash, "error", cDetail, Date.now() - attemptStart, consumer);')
+    expect(before).toContain('await logCall(admin, target.providerId, userId, hash, "error", cDetail, Date.now() - started, consumer);')
     expect(before).toContain('last_error: cDetail')
-    // both the 400 row and the retry row are capped at 500 chars like every other
-    // provider error row, and neither can carry a key (readErrorBody redacts)
-    expect((indexSrc.match(/\.slice\(0, 500\)/g) || []).length).toBeGreaterThanOrEqual(3)
   })
 
-  it('the retry answer still goes through validateAnswer and the v10 gate', () => {
-    const validated = indexSrc.indexOf('const validated = validateAnswer(parsed, options);')
+  it('the retry answer still goes through validateAnswer and the real low-yield gate', () => {
     const retryIdx = indexSrc.indexOf('parsed = JSON.parse(objText);')
+    const validated = indexSrc.indexOf('validate: (parsed) => validateAnswer(parsed, options)')
     expect(retryIdx).toBeGreaterThan(-1)
-    expect(retryIdx).toBeLessThan(validated)
-    expect(validated).toBeLessThan(indexSrc.indexOf('if (isLowYield(distinctDates, rowsReturned)) {'))
+    expect(validated).toBeGreaterThan(retryIdx)
+    expect(chainSrc).toContain('if (isLowYield(opts.distinctDates, rows)) {')
   })
 
-  it('the strict parse (and its "not JSON" 502) still guards the NORMAL path unchanged', () => {
-    expect(indexSrc).toContain('if (content !== null) {')
-    expect(indexSrc).toContain('"template answer was not JSON"')
-    expect(indexSrc).toContain('AI could not read part of the notice: the model did not answer in the required JSON shape.')
+  it('a non-JSON normal answer is a provider failure, not a partial success', () => {
+    expect(indexSrc).toContain('throw new Error("template answer was not JSON");')
+    expect(indexSrc).not.toContain('AI could not read part of the notice: the model did not answer in the required JSON shape.')
   })
 
   it('the legacy {prompt} branch and the Gemini adapter are untouched by any of this', () => {
