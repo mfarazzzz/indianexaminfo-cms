@@ -368,7 +368,7 @@ export function validateAnswer(parsed: unknown, opts: AllowedOptionsServer, sour
   };
 }
 
-// ── v10 — the low-yield transport gate ───────────────────────────────────────
+// ── v10 — the low-yield transport gate ────────────────────────────────────
 // Design: docs/design/ai-fill-low-yield-fallback.md. A provider can answer with
 // VALID JSON that passes validateAnswer's SHAPE check and still be materially
 // thin (the 14 Oct UP D.El.Ed runs returned 200 with 2, 4 and 3 of the expected
@@ -460,7 +460,7 @@ export function lowYieldDetail(rowsReturned: number, distinctDates: number): str
   return `only ${rowsReturned} of ~${distinctDates} dated events in the notice came back - some events were dropped; check the timeline before saving`;
 }
 
-// ── S2.16 — the JSON-mode 400 fallback ───────────────────────────────────────
+// ── S2.16 — the JSON-mode 400 fallback ─────────────────────────────────
 // groq/openai/gpt-oss-120b sometimes answers a `response_format: json_object`
 // request with HTTP 400 code `json_validate_failed` and an EMPTY
 // `failed_generation` (ai_request_logs 2026-10-15 13:27:34). The model produced
