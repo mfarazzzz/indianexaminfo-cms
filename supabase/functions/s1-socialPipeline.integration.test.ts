@@ -390,6 +390,20 @@ describe("Batch 14 — fail-closed publish safety", () => {
     expect(telegramCalls()).toHaveLength(0);
   });
 
+  it("dry-runs a published public bulletin without sending", async () => {
+    state.db.content_posts = [{ id: "bulletin-1", slug: "bulletin-result-2026", section: "bulletin", status: "published" }];
+    state.db.social_posts = [{
+      id: "post-1", status: "approved", channel: "telegram", source_type: "bulletin", source_id: "bulletin-1",
+      source_label: "Result declared", caption: "<b>Result declared</b>", landing_url: `${SITE}/bulletins`,
+      idempotency_key: "telegram|bulletin|bulletin-1|published",
+    }];
+    seedConfig({ kill_switch: false, dry_run: true });
+    const row = approveOnlyPost();
+    expect((await runQueue()).body.results).toEqual([{ id: "post-1", status: "dry_run" }]);
+    expect(row.status).toBe("approved");
+    expect(telegramCalls()).toHaveLength(0);
+  });
+
   it("returns the row to approved when the dry-run log cannot be written", async () => {
     const row = await ready();
     seedConfig({ kill_switch: false, dry_run: true });

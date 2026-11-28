@@ -132,12 +132,15 @@ export function testContentRefusal(input: {
   examSlugById?: Record<string, string>;
   /** Owner batch 8, H3 — the vacancy slug for a claimed `sarkari_naukri` row. */
   vacancySlugById?: Record<string, string>;
+  /** Owner batch 15 — a public bulletin row. */
+  bulletinSlugById?: Record<string, string>;
   sourceId?: string | null;
 }): string | null {
   if (isTestSlug(input.slug)) return "reference test exam";
   if (input.sourceId) {
     if (isTestSlug(input.examSlugById?.[input.sourceId])) return "reference test exam";
     if (isTestSlug(input.vacancySlugById?.[input.sourceId])) return "reference test exam";
+    if (isTestSlug(input.bulletinSlugById?.[input.sourceId])) return "reference test exam";
   }
   if (landingUrlIsTest(input.landingUrl)) return "landing url points at reference test content";
   return null;
@@ -181,6 +184,28 @@ export function buildCaption(i: CaptionInput): string {
  * needs NO migration: it is a new source_type, not a new column.
  */
 export const VACANCY_SOURCE_TYPE = "sarkari_naukri";
+export const BULLETIN_SOURCE_TYPE = "bulletin";
+
+export interface BulletinCaptionInput {
+  title: string;
+  kind: "alert" | "result" | "admit-card" | "correction";
+  dateISO: string;
+  link: string;
+}
+
+/** A bulletin caption uses only the editor's structured fields, never notice prose. */
+export function buildBulletinCaption(i: BulletinCaptionInput): string {
+  const labels: Record<BulletinCaptionInput["kind"], string> = {
+    alert: "Alert", result: "Result", "admit-card": "Admit card", correction: "Correction",
+  };
+  const lines = [
+    `<b>${escapeTelegramHtml(i.title.trim())}</b>`,
+    `${labels[i.kind]} · ${escapeTelegramHtml(formatDateIN(i.dateISO))}`,
+  ];
+  if (i.link) lines.push(escapeTelegramHtml(i.link));
+  const out = lines.join("\n");
+  return out.length > TELEGRAM_CAPTION_MAX ? out.slice(0, TELEGRAM_CAPTION_MAX - 1) + "…" : out;
+}
 
 /** The fields a vacancy caption is built from — all of them COLUMNS, never notice text. */
 export interface VacancyCaptionInput {

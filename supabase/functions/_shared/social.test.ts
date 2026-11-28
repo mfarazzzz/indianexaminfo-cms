@@ -11,7 +11,7 @@ import {
   redactError, telegramPayload, evaluateQueueGate, officialHost,
   goResolverUrl, isSameSiteUrl, pickLandingUrl,
   queueHeadroom, isTestSlug, landingUrlIsTest, testContentRefusal,
-  buildVacancyCaption, groupDigits, VACANCY_SOURCE_TYPE,
+  buildVacancyCaption, groupDigits, VACANCY_SOURCE_TYPE, buildBulletinCaption, BULLETIN_SOURCE_TYPE,
   TELEGRAM_CAPTION_MAX,
   corsFor, preflightFor, jsonWith,
 } from "./social";
@@ -36,6 +36,22 @@ describe("buildCaption — structured fields only", () => {
   it("clips to the hard max length", () => {
     const c = buildCaption({ examName: "N".repeat(2000), derivedStatusLabel: "", pageUrl: "u" });
     expect(c.length).toBeLessThanOrEqual(TELEGRAM_CAPTION_MAX);
+  });
+});
+
+describe("buildBulletinCaption — structured bulletin fields only", () => {
+  it("uses title, kind, date and one link, with Telegram escaping", () => {
+    const caption = buildBulletinCaption({ title: "A & B <result>", kind: "result", dateISO: "2026-11-27", link: "https://official.example/result" });
+    expect(caption).toContain("A &amp; B &lt;result&gt;");
+    expect(caption).toContain("Result · 27 Nov 2026");
+    expect(caption).toContain("https://official.example/result");
+    expect(caption).not.toContain("<result>");
+  });
+  it("clips to the same hard caption limit", () => {
+    expect(buildBulletinCaption({ title: "N".repeat(2000), kind: "alert", dateISO: "2026-11-27", link: "" }).length).toBeLessThanOrEqual(TELEGRAM_CAPTION_MAX);
+  });
+  it("has a distinct source type for worker routing", () => {
+    expect(BULLETIN_SOURCE_TYPE).toBe("bulletin");
   });
 });
 

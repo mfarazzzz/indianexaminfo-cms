@@ -16,7 +16,7 @@
  * the query reported (see docs/design/bulletin-layer1-and-cms-home.md §c).
  */
 
-// ── Raw shapes ───────────────────────────────────────────────────────────────
+// ── Raw shapes ────────────────────────────────────────────────────────────────
 
 export type BulletinBucket = 'arrived' | 'upcoming' | 'backlog' | 'future';
 
@@ -107,11 +107,11 @@ export const EMPTY_BUNDLE: BulletinBundle = {
   asOf: '',
 };
 
-// ── Chips (§f visual rules — the ONE status hierarchy) ───────────────────────
+// ── Chips (§f visual rules — the ONE status hierarchy) ─────────────────────────
 
 export type ChipKind = 'live' | 'empty' | 'snoozed' | 'done-by-hand' | 'attention';
 
-// ── Date helpers (ISO strings compare correctly as text) ────────────────────
+// ── Date helpers (ISO strings compare correctly as text) ───────────────────────
 
 export function todayIso(now: Date = new Date()): string {
   return now.toISOString().slice(0, 10);
@@ -151,7 +151,7 @@ export function formatAsOf(date: string): string {
   return `${WEEKDAYS[d.getUTCDay()]} ${String(d.getUTCDate()).padStart(2, '0')} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
-// ── Editor-state rules ───────────────────────────────────────────────────────
+// ── Editor-state rules ────────────────────────────────────────────────────────
 
 export function editorStateFor(
   signalKey: string,
@@ -202,7 +202,7 @@ export function chipForSignal(
   return signal.has_content ? 'live' : 'empty';
 }
 
-// ── Traffic ──────────────────────────────────────────────────────────────────
+// ── Traffic ───────────────────────────────────────────────────────────────────
 
 /** `/sarkari-naukri/foo-2026` from `https://host/sarkari-naukri/foo-2026/`. */
 export function trafficPath(url: string): string {
@@ -259,7 +259,7 @@ export function latestPeriodRows(rows: readonly TrafficRow[]): TrafficRow[] {
   return rows.filter((r) => r.period_end === newest);
 }
 
-// ── Verification queue ───────────────────────────────────────────────────────
+// ── Verification queue ────────────────────────────────────────────────────────
 
 /**
  * What blocks Verify for a vacancy — the SAME two preconditions the applied
@@ -285,7 +285,7 @@ export function chipForVacancy(vacancy: VerifyCandidate): ChipKind {
   return isVerifiable(vacancy) ? 'empty' : 'attention';
 }
 
-// ── Assembly ─────────────────────────────────────────────────────────────────
+// ── Assembly ──────────────────────────────────────────────────────────────────
 
 export type SortMode = 'date' | 'traffic';
 

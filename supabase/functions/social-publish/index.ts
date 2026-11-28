@@ -21,7 +21,7 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
-  queueHeadroom, redactError, telegramPayload, testContentRefusal, VACANCY_SOURCE_TYPE,
+  queueHeadroom, redactError, telegramPayload, testContentRefusal, VACANCY_SOURCE_TYPE, BULLETIN_SOURCE_TYPE,
   corsFor, jsonWith, preflightFor,
 } from "../_shared/social.ts";
 
@@ -164,16 +164,31 @@ Deno.serve(async (req) => {
     }
   }
 
+  const bulletinIds = rows.filter((r) => r.source_type === BULLETIN_SOURCE_TYPE).map((r) => r.source_id);
+  const bulletinSlugById: Record<string, string> = {};
+  if (bulletinIds.length > 0) {
+    const { data: slugRows, error: sourceErr } = await supabase.from("content_posts")
+      .select("id, slug").in("id", bulletinIds).eq("section", "bulletin").eq("status", "published");
+    if (sourceErr) {
+      const restored = await restoreClaimed(supabase, rows, "approved");
+      return json({ ok: false, error: "Source check unavailable — nothing sent", sent: 0, restored }, restored ? 503 : 500);
+    }
+    for (const s of (slugRows ?? []) as Array<{ id: string; slug: string }>) {
+      if (s?.id && typeof s.slug === "string") bulletinSlugById[s.id] = s.slug;
+    }
+  }
+
   const results: Array<{ id: string; status: string }> = [];
   for (const row of rows) {
     const sourceKnown = row.source_type === "exam" ? examSlugById[row.source_id]
-      : row.source_type === VACANCY_SOURCE_TYPE ? vacancySlugById[row.source_id] : null;
+      : row.source_type === VACANCY_SOURCE_TYPE ? vacancySlugById[row.source_id]
+      : row.source_type === BULLETIN_SOURCE_TYPE ? bulletinSlugById[row.source_id] : null;
     if (!sourceKnown) {
       const restored = await restoreClaimed(supabase, [row], "failed", "source record is unavailable; verify before re-approving");
       results.push({ id: row.id, status: restored ? "source_unavailable" : "source_restore_failed" });
       continue;
     }
-    const refusal = testContentRefusal({ landingUrl: row.landing_url, examSlugById, vacancySlugById, sourceId: row.source_id });
+    const refusal = testContentRefusal({ landingUrl: row.landing_url, examSlugById, vacancySlugById, bulletinSlugById, sourceId: row.source_id });
     if (refusal) {
       const restored = await restoreClaimed(supabase, [row], "failed", `reference test content is never posted (${refusal})`);
       if (restored) {

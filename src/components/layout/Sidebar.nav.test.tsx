@@ -85,7 +85,7 @@ describe("the Sarkari Naukri group (U2 step 1)", () => {
   });
 
   it("moved them OUT of Content, which keeps only the non-exam items", () => {
-    expect(labels("Content")).toEqual(["Dashboard", "Content", "Blog Authors", "Messages", "Social queue"]);
+    expect(labels("Content")).toEqual(["Dashboard", "Content", "Public bulletins", "Blog Authors", "Messages", "Social queue"]);
     for (const moved of ["Entrance Exams", "Govt Exams", "Govt Vacancy Exams", "Board Exams", "University Exams", "Needs Verification", "Vacancy listings"]) {
       expect(labels("Content"), `${moved} must no longer be in Content`).not.toContain(moved);
     }

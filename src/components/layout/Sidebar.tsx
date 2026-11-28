@@ -67,7 +67,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Overview",
     permissions: [P.EDIT_OWN_POST, P.EDIT_ANY_POST],
     items: [
-      { label: "Bulletin", to: "/bulletin", icon: <Inbox size={ICON_SIZE} />, permissions: [P.EDIT_OWN_POST, P.EDIT_ANY_POST] },
+      { label: "Work queue", to: "/bulletin", icon: <Inbox size={ICON_SIZE} />, permissions: [P.EDIT_OWN_POST, P.EDIT_ANY_POST] },
     ],
   },
   {
@@ -75,6 +75,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Dashboard", to: "/dashboard", icon: <LayoutDashboard size={ICON_SIZE} /> },
       { label: "Content", to: "/content", icon: <FileCode size={ICON_SIZE} />, permissions: [P.CREATE_POST, P.EDIT_ANY_POST] },
+      { label: "Public bulletins", to: "/bulletins", icon: <Inbox size={ICON_SIZE} />, permissions: [P.CREATE_POST, P.EDIT_OWN_POST, P.EDIT_ANY_POST] },
       { label: "Blog Authors", to: "/blog/authors", icon: <Users size={ICON_SIZE} />, permissions: [P.CREATE_POST] },
       { label: "Messages", to: "/messages", icon: <Mail size={ICON_SIZE} />, permissions: [P.HANDLE_MESSAGES] },
       // S7.1b — the social queue entry appears only when the feature flag is on (the route is
