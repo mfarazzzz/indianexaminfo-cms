@@ -15,15 +15,47 @@ import { Plus, Trash2, Loader2, Info, GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import {
   listSubjects, createSubject, updateSubject, deleteSubject, reorderSubjects,
-  getWeightageType, setWeightageType,
+  getSyllabusExamMeta, setWeightageType,
   WEIGHTAGE_TYPES, WEIGHTAGE_TYPE_LABELS,
   type SyllabusSubject, type WeightageType,
 } from "@/services/syllabusService";
 import { getErrorMessage } from "@/lib/utils";
+import { editorDraftKey } from "@/lib/editor/draftStorage";
+import { useLocalDraft } from "@/hooks/useLocalDraft";
+import { formatSaveFailure } from "@/lib/editor/saveSafety";
+import { EditorDraftRecovery } from "@/components/shared/EditorDraftRecovery";
+
+interface SubjectDraft {
+  subject: string;
+  topics: string;
+  weightageValue: string;
+}
+
+interface SyllabusDraft {
+  newSubject: string;
+  newTopics: string;
+  newWeightage: string;
+  rowDrafts: Record<string, SubjectDraft>;
+  rowBaseUpdatedAt: Record<string, string>;
+  weightageType: WeightageType | null;
+  baseWeightageType: WeightageType | null;
+  baseExamUpdatedAt: string | null;
+}
+
+const rowDraft = (s: SyllabusSubject): SubjectDraft => ({
+  subject: s.subject,
+  topics: s.topics ?? "",
+  weightageValue: s.weightageValue == null ? "" : String(s.weightageValue),
+});
 
 export function SyllabusTab({ examId }: { examId: string | null }) {
   const [subjects, setSubjects] = useState<SyllabusSubject[]>([]);
   const [weightageType, setWType] = useState<WeightageType | null>(null);
+  const [baseWeightageType, setBaseWeightageType] = useState<WeightageType | null>(null);
+  const [baseExamUpdatedAt, setBaseExamUpdatedAt] = useState<string | null>(null);
+  const [rowDrafts, setRowDrafts] = useState<Record<string, SubjectDraft>>({});
+  const [rowBaseUpdatedAt, setRowBaseUpdatedAt] = useState<Record<string, string>>({});
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [newSubject, setNewSubject] = useState("");
@@ -35,46 +67,103 @@ export function SyllabusTab({ examId }: { examId: string | null }) {
     if (!examId) return;
     setLoading(true);
     try {
-      const [subs, wt] = await Promise.all([listSubjects(examId), getWeightageType(examId)]);
-      setSubjects(subs); setWType(wt);
+      const [subs, meta] = await Promise.all([listSubjects(examId), getSyllabusExamMeta(examId)]);
+      setSubjects(subs);
+      setRowDrafts(Object.fromEntries(subs.map((s) => [s.id, rowDraft(s)])));
+      setRowBaseUpdatedAt(Object.fromEntries(subs.map((s) => [s.id, s.updatedAt])));
+      setWType(meta.weightageType);
+      setBaseWeightageType(meta.weightageType);
+      setBaseExamUpdatedAt(meta.updatedAt);
+      setSaveError(null);
+    } catch (err) {
+      setSaveError(formatSaveFailure(err, "SYLLABUS-LOAD", "Failed to load syllabus").message);
     } finally { setLoading(false); }
   };
   useEffect(() => { void load(); }, [examId]);
 
+  const rowsDirty = subjects.some((s) => JSON.stringify(rowDrafts[s.id] ?? rowDraft(s)) !== JSON.stringify(rowDraft(s)));
+  const newDirty = !!newSubject.trim() || !!newTopics.trim() || !!newWeightage.trim();
+  const dirty = rowsDirty || newDirty || weightageType !== baseWeightageType;
+  const localDraft = useLocalDraft<SyllabusDraft>({
+    key: editorDraftKey("syllabus", examId ?? "new"),
+    enabled: !!examId,
+    dirty,
+    value: { newSubject, newTopics, newWeightage, rowDrafts, rowBaseUpdatedAt, weightageType, baseWeightageType, baseExamUpdatedAt },
+  });
+  const restoreDraft = () => {
+    const recovered = localDraft.acceptRecovery();
+    if (!recovered) return;
+    setNewSubject(recovered.data.newSubject);
+    setNewTopics(recovered.data.newTopics);
+    setNewWeightage(recovered.data.newWeightage);
+    setRowDrafts(recovered.data.rowDrafts);
+    setRowBaseUpdatedAt(recovered.data.rowBaseUpdatedAt);
+    setWType(recovered.data.weightageType);
+    setBaseWeightageType(recovered.data.baseWeightageType);
+    setBaseExamUpdatedAt(recovered.data.baseExamUpdatedAt);
+  };
+  const recoveredIsStale = !!localDraft.recovered && (
+    localDraft.recovered.data.baseExamUpdatedAt !== baseExamUpdatedAt ||
+    subjects.some((s) => localDraft.recovered?.data.rowBaseUpdatedAt[s.id] !== s.updatedAt)
+  );
+
   const changeUnit = async (t: WeightageType | null) => {
     if (!examId) return;
-    try { await setWeightageType(examId, t); setWType(t); toast.success(t ? `Weightage unit set to ${WEIGHTAGE_TYPE_LABELS[t]}.` : "Weightage unit cleared."); }
-    catch (err) { toast.error("Failed: " + getErrorMessage(err)); }
+    if (rowsDirty) { toast.error("Save or discard subject edits before changing the weightage unit."); return; }
+    setSaveError(null);
+    try {
+      const updatedAt = await setWeightageType(examId, t, baseExamUpdatedAt ?? undefined);
+      setWType(t); setBaseWeightageType(t); setBaseExamUpdatedAt(updatedAt);
+      toast.success(t ? `Weightage unit set to ${WEIGHTAGE_TYPE_LABELS[t]}.` : "Weightage unit cleared.");
+    } catch (err) {
+      const failure = formatSaveFailure(err, "SYLLABUS-UNIT");
+      setSaveError(failure.message); toast.error(failure.message);
+    }
   };
 
   const addSubject = async () => {
     if (!examId || !newSubject.trim()) { toast.error("Subject name is required."); return; }
+    if (rowsDirty) { toast.error("Save or discard subject edits before adding another subject."); return; }
     const wv = newWeightage.trim() === "" ? null : Number(newWeightage);
     if (wv != null && (Number.isNaN(wv) || wv < 0)) { toast.error("Weightage must be a non-negative number."); return; }
     if (wv != null && !weightageType) { toast.error("Set the weightage unit above before entering a value."); return; }
     setSaving(true);
+    setSaveError(null);
     try {
       await createSubject(examId, { subject: newSubject.trim(), topics: normalizeTopics(newTopics), weightageValue: wv, displayOrder: subjects.length });
       setNewSubject(""); setNewTopics(""); setNewWeightage("");
+      localDraft.clearDraft();
       await load();
-    } catch (err) { toast.error("Add failed: " + getErrorMessage(err)); }
+    } catch (err) {
+      const failure = formatSaveFailure(err, "SYLLABUS-ADD");
+      setSaveError(failure.message); toast.error(failure.message);
+    }
     finally { setSaving(false); }
   };
 
   const patch = async (id: string, field: keyof SyllabusSubject, value: string) => {
+    setSaveError(null);
     try {
+      let saved: SyllabusSubject;
       if (field === "weightageValue") {
         const wv = value.trim() === "" ? null : Number(value);
         if (wv != null && (Number.isNaN(wv) || wv < 0)) { toast.error("Weightage must be a non-negative number."); return; }
         if (wv != null && !weightageType) { toast.error("Set the weightage unit first."); return; }
-        await updateSubject(id, { weightageValue: wv });
-      } else if (field === "subject") { await updateSubject(id, { subject: value }); }
-      else if (field === "topics") { await updateSubject(id, { topics: normalizeTopics(value) }); }
-      await load();
-    } catch (err) { toast.error("Update failed: " + getErrorMessage(err)); }
+        saved = await updateSubject(id, { weightageValue: wv }, rowBaseUpdatedAt[id]);
+      } else if (field === "subject") { saved = await updateSubject(id, { subject: value }, rowBaseUpdatedAt[id]); }
+      else if (field === "topics") { saved = await updateSubject(id, { topics: normalizeTopics(value) }, rowBaseUpdatedAt[id]); }
+      else { return; }
+      setSubjects((prev) => prev.map((s) => s.id === id ? saved : s));
+      setRowDrafts((prev) => ({ ...prev, [id]: rowDraft(saved) }));
+      setRowBaseUpdatedAt((prev) => ({ ...prev, [id]: saved.updatedAt }));
+    } catch (err) {
+      const failure = formatSaveFailure(err, "SYLLABUS-SAVE");
+      setSaveError(failure.message); toast.error(failure.message);
+    }
   };
 
   const remove = async (s: SyllabusSubject) => {
+    if (rowsDirty || newDirty) { toast.error("Save or discard open edits before deleting a subject."); return; }
     if (!confirm(`Delete "${s.subject}"?`)) return;
     try { await deleteSubject(s.id); await load(); } catch (err) { toast.error("Delete failed: " + getErrorMessage(err)); }
   };
@@ -87,8 +176,15 @@ export function SyllabusTab({ examId }: { examId: string | null }) {
     next.splice(targetIndex, 0, moved);
     setSubjects(next);
     setDragIndex(null);
-    try { await reorderSubjects(next.map((s) => s.id)); }
-    catch (err) { toast.error("Reorder failed: " + getErrorMessage(err)); await load(); }
+    try {
+      const rows = await reorderSubjects(next.map((s) => s.id), rowBaseUpdatedAt);
+      setSubjects(rows);
+      setRowBaseUpdatedAt((prev) => ({ ...prev, ...Object.fromEntries(rows.map((s) => [s.id, s.updatedAt])) }));
+    }
+    catch (err) {
+      const failure = formatSaveFailure(err, "SYLLABUS-ORDER");
+      setSaveError(failure.message); toast.error(failure.message);
+    }
   };
 
   if (!examId) return <div className="text-sm text-slate-500 py-8 text-center">Save the exam first, then add syllabus subjects here.</div>;
@@ -107,6 +203,10 @@ export function SyllabusTab({ examId }: { examId: string | null }) {
   return (
     <div className="space-y-5">
       {helpBanner}
+      {saveError && <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">{saveError}</p>}
+      {localDraft.recovered && (
+        <EditorDraftRecovery draft={localDraft.recovered} stale={recoveredIsStale} onRestore={restoreDraft} onDiscard={localDraft.discardRecovery} />
+      )}
 
       {/* Per-exam weightage unit — chosen once, applies to every subject. */}
       <div className="flex items-center gap-3 text-sm">
@@ -173,11 +273,16 @@ export function SyllabusTab({ examId }: { examId: string | null }) {
                 >
                   <GripVertical size={14} />
                 </button>
-                <input className="flex-1 rounded border border-slate-200 px-2 py-1.5 text-sm" defaultValue={s.subject} onBlur={(e) => e.target.value !== s.subject && patch(s.id, "subject", e.target.value)} />
+                <input className="flex-1 rounded border border-slate-200 px-2 py-1.5 text-sm" value={rowDrafts[s.id]?.subject ?? s.subject}
+                  onChange={(e) => setRowDrafts((prev) => ({ ...prev, [s.id]: { ...(prev[s.id] ?? rowDraft(s)), subject: e.target.value } }))}
+                  onBlur={(e) => e.target.value !== s.subject && patch(s.id, "subject", e.target.value)} />
               </div>
               <textarea className="col-span-5 rounded border border-slate-200 px-2 py-1.5 text-sm min-h-[38px]" rows={Math.max(1, (s.topics ?? "").split("\n").length)}
-                defaultValue={s.topics ?? ""} placeholder="—" onBlur={(e) => e.target.value !== (s.topics ?? "") && patch(s.id, "topics", e.target.value)} />
-              <input className="col-span-2 rounded border border-slate-200 px-2 py-1.5 text-sm disabled:bg-slate-100" type="number" min="0" defaultValue={s.weightageValue ?? ""} disabled={!weightageType}
+                value={rowDrafts[s.id]?.topics ?? s.topics ?? ""} placeholder="—"
+                onChange={(e) => setRowDrafts((prev) => ({ ...prev, [s.id]: { ...(prev[s.id] ?? rowDraft(s)), topics: e.target.value } }))}
+                onBlur={(e) => e.target.value !== (s.topics ?? "") && patch(s.id, "topics", e.target.value)} />
+              <input className="col-span-2 rounded border border-slate-200 px-2 py-1.5 text-sm disabled:bg-slate-100" type="number" min="0" value={rowDrafts[s.id]?.weightageValue ?? (s.weightageValue ?? "")} disabled={!weightageType}
+                onChange={(e) => setRowDrafts((prev) => ({ ...prev, [s.id]: { ...(prev[s.id] ?? rowDraft(s)), weightageValue: e.target.value } }))}
                 onBlur={(e) => e.target.value !== String(s.weightageValue ?? "") && patch(s.id, "weightageValue", e.target.value)} />
               <button type="button" onClick={() => remove(s)} className="col-span-1 text-red-400 hover:text-red-600 flex justify-center pt-2"><Trash2 size={14} /></button>
             </div>

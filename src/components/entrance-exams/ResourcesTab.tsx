@@ -17,6 +17,10 @@ import {
   type ExamResource, type ResourceKind, type ResourceInput,
 } from "@/services/examResourcesService";
 import { getErrorMessage } from "@/lib/utils";
+import { editorDraftKey } from "@/lib/editor/draftStorage";
+import { useLocalDraft } from "@/hooks/useLocalDraft";
+import { formatSaveFailure } from "@/lib/editor/saveSafety";
+import { EditorDraftRecovery } from "@/components/shared/EditorDraftRecovery";
 
 interface ResourcesTabProps {
   examId: string | null; // null while the exam is unsaved (isNew)
@@ -28,18 +32,29 @@ const EMPTY_FORM: ResourceInput = {
   isPublished: true, displayOrder: 0,
 };
 
+interface ResourceDraft {
+  form: ResourceInput;
+  editingId: string | null;
+  baseUpdatedAt: string | null;
+}
+
 export function ResourcesTab({ examId }: ResourcesTabProps) {
   const [resources, setResources] = useState<ExamResource[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<ResourceInput>(EMPTY_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [baseUpdatedAt, setBaseUpdatedAt] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const load = async () => {
     if (!examId) return;
     setLoading(true);
     try {
       setResources(await listResources(examId));
+      setSaveError(null);
+    } catch (err) {
+      setSaveError(formatSaveFailure(err, "RESOURCE-LOAD", "Failed to load resources").message);
     } finally {
       setLoading(false);
     }
@@ -47,32 +62,40 @@ export function ResourcesTab({ examId }: ResourcesTabProps) {
 
   useEffect(() => { void load(); }, [examId]);
 
-  const resetForm = () => { setForm(EMPTY_FORM); setEditingId(null); };
+  const resetForm = () => { setForm(EMPTY_FORM); setEditingId(null); setBaseUpdatedAt(null); };
 
   const handleSave = async () => {
     if (!examId) return;
     if (!form.title.trim()) { toast.error("Title is required."); return; }
     if (!form.url.trim()) { toast.error("URL is required."); return; }
     setSaving(true);
+    setSaveError(null);
     try {
       if (editingId) {
-        await updateResource(editingId, form);
+        const current = resources.find((r) => r.id === editingId);
+        await updateResource(editingId, form, baseUpdatedAt ?? current?.updatedAt);
         toast.success("Resource updated.");
       } else {
         await createResource(examId, form);
         toast.success("Resource added.");
       }
+      localDraft.clearDraft();
       resetForm();
       await load();
     } catch (err) {
-      toast.error("Save failed: " + getErrorMessage(err));
+      const failure = formatSaveFailure(err, "RESOURCE-SAVE");
+      setSaveError(failure.message);
+      toast.error(failure.message);
     } finally {
       setSaving(false);
     }
   };
 
   const handleEdit = (r: ExamResource) => {
+    if (dirty && !window.confirm("Discard the unsaved resource draft and edit this resource?")) return;
+    localDraft.clearDraft();
     setEditingId(r.id);
+    setBaseUpdatedAt(r.updatedAt);
     setForm({
       kind: r.kind, year: r.year, title: r.title, url: r.url,
       language: r.language ?? "", stageLabel: r.stageLabel ?? "", paperType: r.paperType ?? "",
@@ -94,11 +117,32 @@ export function ResourcesTab({ examId }: ResourcesTabProps) {
 
   const togglePublished = async (r: ExamResource) => {
     try {
-      await updateResource(r.id, { isPublished: !r.isPublished });
+      await updateResource(r.id, { isPublished: !r.isPublished }, r.updatedAt);
       await load();
     } catch (err) {
-      toast.error("Update failed: " + getErrorMessage(err));
+      const failure = formatSaveFailure(err, "RESOURCE-STATUS");
+      setSaveError(failure.message);
+      toast.error(failure.message);
     }
+  };
+
+  const dirty = JSON.stringify(form) !== JSON.stringify(EMPTY_FORM);
+  const localDraft = useLocalDraft<ResourceDraft>({
+    key: editorDraftKey("resource", examId ?? "none"),
+    enabled: !!examId,
+    dirty,
+    value: { form, editingId, baseUpdatedAt },
+  });
+  const restoreDraft = () => {
+    const recovered = localDraft.acceptRecovery();
+    if (!recovered) return;
+    setForm(recovered.data.form);
+    setEditingId(recovered.data.editingId);
+    setBaseUpdatedAt(recovered.data.baseUpdatedAt);
+  };
+  const cancelEdit = () => {
+    localDraft.clearDraft();
+    resetForm();
   };
 
   if (!examId) {
@@ -138,6 +182,15 @@ export function ResourcesTab({ examId }: ResourcesTabProps) {
       </div>
 
       {/* Add / edit form */}
+      {saveError && <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">{saveError}</p>}
+      {localDraft.recovered && (
+        <EditorDraftRecovery
+          draft={localDraft.recovered}
+          stale={!!localDraft.recovered.data.editingId && localDraft.recovered.data.baseUpdatedAt !== resources.find((r) => r.id === localDraft.recovered?.data.editingId)?.updatedAt}
+          onRestore={restoreDraft}
+          onDiscard={localDraft.discardRecovery}
+        />
+      )}
       <div className="rounded-md border border-slate-200 p-4 space-y-3">
         <div className="font-medium text-slate-700">{editingId ? "Edit resource" : "Add a resource"}</div>
         <div className="grid grid-cols-2 gap-3">
@@ -218,7 +271,7 @@ export function ResourcesTab({ examId }: ResourcesTabProps) {
             {editingId ? "Update" : "Add"} resource
           </button>
           {editingId && (
-            <button type="button" onClick={resetForm}
+            <button type="button" onClick={cancelEdit}
               className="rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50">
               Cancel
             </button>

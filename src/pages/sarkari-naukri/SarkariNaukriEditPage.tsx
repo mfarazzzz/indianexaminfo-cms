@@ -12,6 +12,10 @@ import { getRegions, type Region } from "@/services/regionService";
 import { OpenReportsBanner } from "@/components/messages/OpenReportsBanner";
 import { CaptionPreview } from "@/components/shared/CaptionPreview";
 import type { VacancyCaptionForm } from "@/lib/social/captionPreview";
+import { editorDraftKey } from "@/lib/editor/draftStorage";
+import { useLocalDraft } from "@/hooks/useLocalDraft";
+import { formatSaveFailure } from "@/lib/editor/saveSafety";
+import { EditorDraftRecovery } from "@/components/shared/EditorDraftRecovery";
 
 // Verification is enforced server-side by the DB trigger (migration
 // 20260927140000_sarkari_verification_trigger.sql). That migration is APPLIED to
@@ -19,6 +23,16 @@ import type { VacancyCaptionForm } from "@/lib/social/captionPreview";
 // proven 8/8 as the authenticated role), so the Verify action is enabled. A
 // trigger refusal is surfaced to the editor in plain words (see humanizeVerifyError).
 const VERIFICATION_ENABLED = true;
+
+const EMPTY_ITEM: Partial<SarkariNaukriInput> = {
+  recruitmentType: "direct", title: "", slug: "", organization: "", state: "",
+  category: "", status: "upcoming", workflowStatus: "draft",
+};
+
+interface VacancyDraft {
+  item: Partial<SarkariNaukriInput>;
+  baseUpdatedAt: string | null;
+}
 
 export function SarkariNaukriEditPage() {
   const { id } = useParams<{ id: string }>();
@@ -29,16 +43,10 @@ export function SarkariNaukriEditPage() {
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
   const [regions, setRegions] = useState<Region[]>([]);
-  const [item, setItem] = useState<Partial<SarkariNaukriInput>>({
-    recruitmentType: "direct",
-    title: "",
-    slug: "",
-    organization: "",
-    state: "",
-    category: "",
-    status: "upcoming",
-    workflowStatus: "draft",
-  });
+  const [item, setItem] = useState<Partial<SarkariNaukriInput>>(EMPTY_ITEM);
+  const [baseItem, setBaseItem] = useState<Partial<SarkariNaukriInput>>(EMPTY_ITEM);
+  const [baseUpdatedAt, setBaseUpdatedAt] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const [verifying, setVerifying] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
@@ -56,10 +64,12 @@ export function SarkariNaukriEditPage() {
         .then((data) => {
           if (!data) { toast.error("Entry not found"); navigate("/vacancies"); return; }
           setItem(data as any);
+          setBaseItem(data as any);
+          setBaseUpdatedAt(data.updatedAt);
           setVerifiedAt(data.verifiedAt ?? null);
           setSavedForCopy(true);
         })
-        .catch(() => toast.error("Failed to load"))
+        .catch((err) => setSaveError(formatSaveFailure(err, "VACANCY-LOAD", "Failed to load").message))
         .finally(() => setLoading(false));
     }
   }, [id, isNew, navigate]);
@@ -116,20 +126,29 @@ export function SarkariNaukriEditPage() {
     }
 
     setSaving(true);
+    setSaveError(null);
     try {
       if (isNew) {
         const created = await createSarkariNaukri({
           ...item as SarkariNaukriInput,
           createdBy: user?.id ?? null,
         });
+        localDraft.clearDraft();
         toast.success("Created successfully");
         navigate(`/vacancies/${created.id}`);
       } else {
-        await updateSarkariNaukri(id!, item);
+        const saved = await updateSarkariNaukri(id!, item, baseUpdatedAt ?? undefined);
+        setItem(saved as any);
+        setBaseItem(saved as any);
+        setBaseUpdatedAt(saved.updatedAt);
+        setSavedForCopy(true);
+        localDraft.clearDraft();
         toast.success("Saved");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Save failed");
+      const failure = formatSaveFailure(err, "VACANCY-SAVE");
+      setSaveError(failure.message);
+      toast.error(failure.message);
     } finally {
       setSaving(false);
     }
@@ -158,6 +177,7 @@ export function SarkariNaukriEditPage() {
     }
     setSaving(true);
     setVerifyError(null);
+    setSaveError(null);
     try {
       let rowId = id;
       if (isNew) {
@@ -166,19 +186,30 @@ export function SarkariNaukriEditPage() {
           createdBy: user?.id ?? null,
         });
         rowId = created.id;
+        localDraft.clearDraft();
         navigate(`/vacancies/${created.id}`, { replace: true });
       } else {
-        await updateSarkariNaukri(id!, item);
+        const saved = await updateSarkariNaukri(id!, item, baseUpdatedAt ?? undefined);
+        setItem(saved as any);
+        setBaseItem(saved as any);
+        setBaseUpdatedAt(saved.updatedAt);
+        setSavedForCopy(true);
+        localDraft.clearDraft();
       }
       // The existing verify path — same call the standalone Verify button makes.
       const updated = await verifySarkariNaukri(rowId!);
       setVerifiedAt(updated.verifiedAt);
+      setItem((prev) => ({ ...prev, verifiedAt: updated.verifiedAt }));
+      setBaseItem((prev) => ({ ...prev, verifiedAt: updated.verifiedAt }));
+      setBaseUpdatedAt(updated.updatedAt);
       toast.success("Saved and verified against the official notification.");
     } catch (err) {
       // The save may have succeeded and the VERIFY may have been refused — say which,
       // in plain words, and do not pretend the row is verified.
-      const msg = err instanceof Error ? err.message : "Save + verify failed.";
+      const failure = formatSaveFailure(err, "VACANCY-SAVE-VERIFY");
+      const msg = failure.message;
       setVerifyError(msg);
+      setSaveError(msg);
       toast.error(msg);
     } finally {
       setSaving(false);
@@ -194,6 +225,21 @@ export function SarkariNaukriEditPage() {
     } catch (err) {
       toast.error("Delete failed");
     }
+  };
+
+  const dirty = JSON.stringify(item) !== JSON.stringify(baseItem);
+  const localDraft = useLocalDraft<VacancyDraft>({
+    key: editorDraftKey("vacancy", id ?? "new"),
+    enabled: !loading,
+    dirty,
+    value: { item, baseUpdatedAt },
+  });
+  const restoreDraft = () => {
+    const recovered = localDraft.acceptRecovery();
+    if (!recovered) return;
+    setItem(recovered.data.item);
+    setBaseUpdatedAt(recovered.data.baseUpdatedAt);
+    setSavedForCopy(false);
   };
 
   if (loading) return <div className="flex h-64 items-center justify-center"><Loader2 className="animate-spin text-blue-600" size={24} /></div>;
@@ -278,6 +324,16 @@ export function SarkariNaukriEditPage() {
           </button>
         </div>
       </div>
+
+      {saveError && <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">{saveError}</p>}
+      {localDraft.recovered && (
+        <EditorDraftRecovery
+          draft={localDraft.recovered}
+          stale={localDraft.recovered.data.baseUpdatedAt !== baseUpdatedAt}
+          onRestore={restoreDraft}
+          onDiscard={localDraft.discardRecovery}
+        />
+      )}
 
       <OpenReportsBanner entityId={isNew ? null : id} />
 
@@ -455,7 +511,7 @@ export function SarkariNaukriEditPage() {
             <button type="button" disabled={verifying}
               onClick={async () => {
                 setVerifying(true); setVerifyError(null);
-                try { const updated = await verifySarkariNaukri(id!); setVerifiedAt(updated.verifiedAt); toast.success("Verified"); }
+                try { const updated = await verifySarkariNaukri(id!); setVerifiedAt(updated.verifiedAt); setBaseUpdatedAt(updated.updatedAt); setItem((prev) => ({ ...prev, verifiedAt: updated.verifiedAt })); setBaseItem((prev) => ({ ...prev, verifiedAt: updated.verifiedAt })); toast.success("Verified"); }
                 catch (err) {
                   // verifySarkariNaukri throws an Error whose message is already plain
                   // words (humanizeVerifyError maps the trigger's refusals).

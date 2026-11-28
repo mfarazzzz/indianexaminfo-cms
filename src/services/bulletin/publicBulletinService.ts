@@ -1,6 +1,7 @@
 import { db } from "@/lib/supabase/client";
 import { SITE } from "@/config/site";
 import { assertAffected } from "@/lib/auth/permissionGuard";
+import { SaveConflictError } from "@/lib/editor/saveSafety";
 import { buildBulletinCaption } from "../../../supabase/functions/_shared/social.ts";
 import {
   PUBLIC_BULLETIN_SECTION,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/bulletin/publicBulletinModel";
 
 function fail(action: string, error: unknown): never {
+  if (error instanceof SaveConflictError) throw error;
   const message = error instanceof Error ? error.message : String(error);
   throw new Error(`${action}. Error id: BULLETIN-${action.toUpperCase().replace(/[^A-Z0-9]+/g, "-")}. ${message}`);
 }
@@ -57,7 +59,7 @@ export async function getPublicBulletin(id: string): Promise<PublicBulletinRecor
   } catch (error) { fail("read bulletin", error); }
 }
 
-export async function savePublicBulletin(id: string | null, input: PublicBulletinInput): Promise<PublicBulletinRecord> {
+export async function savePublicBulletin(id: string | null, input: PublicBulletinInput, expectedUpdatedAt?: string): Promise<PublicBulletinRecord> {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const errors = validatePublicBulletin(input, today);
   if (errors.length) fail("validate bulletin", new Error(errors.join(" ")));
@@ -83,8 +85,11 @@ export async function savePublicBulletin(id: string | null, input: PublicBulleti
   if (input.status === "published") payload.published_at = new Date().toISOString();
   try {
     if (id) {
-      const { data, error } = await db.from("content_posts").update(payload).eq("id", id).eq("section", PUBLIC_BULLETIN_SECTION).select();
+      let query = db.from("content_posts").update(payload).eq("id", id).eq("section", PUBLIC_BULLETIN_SECTION);
+      if (expectedUpdatedAt) query = query.eq("updated_at", expectedUpdatedAt);
+      const { data, error } = await query.select();
       if (error) throw error;
+      if (expectedUpdatedAt && (!data || data.length === 0)) throw new SaveConflictError("This bulletin");
       assertAffected(data as unknown[], "edit this bulletin");
       return mapPublicBulletinRow((data as PublicBulletinRow[])[0]);
     }
@@ -96,15 +101,18 @@ export async function savePublicBulletin(id: string | null, input: PublicBulleti
   } catch (error) { fail("write bulletin", error); }
 }
 
-export async function setPublicBulletinStatus(id: string, status: "review" | "published" | "unpublished"): Promise<PublicBulletinRecord> {
+export async function setPublicBulletinStatus(id: string, status: "review" | "published" | "unpublished", expectedUpdatedAt?: string): Promise<PublicBulletinRecord> {
   try {
-    const { data, error } = await db.from("content_posts").update({
+    let query = db.from("content_posts").update({
       status,
       ...(status === "published" ? { published_at: new Date().toISOString() } : {}),
       updated_at: new Date().toISOString(),
       updated_by: await actorId(),
-    }).eq("id", id).eq("section", PUBLIC_BULLETIN_SECTION).select();
+    }).eq("id", id).eq("section", PUBLIC_BULLETIN_SECTION);
+    if (expectedUpdatedAt) query = query.eq("updated_at", expectedUpdatedAt);
+    const { data, error } = await query.select();
     if (error) throw error;
+    if (expectedUpdatedAt && (!data || data.length === 0)) throw new SaveConflictError("This bulletin");
     assertAffected(data as unknown[], "change this bulletin status");
     return mapPublicBulletinRow((data as PublicBulletinRow[])[0]);
   } catch (error) { fail("change bulletin status", error); }

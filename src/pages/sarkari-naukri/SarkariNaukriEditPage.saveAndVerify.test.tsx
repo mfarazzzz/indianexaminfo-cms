@@ -130,7 +130,7 @@ describe("Save + Verify", () => {
     fireEvent.click(await screen.findByTestId("vacancy-save-and-verify"));
 
     await waitFor(() => {
-      expect(screen.getByText(/cannot be verified yet/)).toBeTruthy();
+      expect(screen.getByRole("alert")).toHaveTextContent(/cannot be verified yet/);
     });
     // It did NOT pretend the row is verified.
     expect(screen.getByText("Unverified")).toBeTruthy();

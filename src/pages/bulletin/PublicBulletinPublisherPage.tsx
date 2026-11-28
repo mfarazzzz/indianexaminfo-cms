@@ -17,12 +17,22 @@ import {
   type PublicBulletinRecord,
   type PublicBulletinStatus,
 } from "@/lib/bulletin/publicBulletinModel";
+import { editorDraftKey } from "@/lib/editor/draftStorage";
+import { useLocalDraft } from "@/hooks/useLocalDraft";
+import { formatSaveFailure } from "@/lib/editor/saveSafety";
+import { EditorDraftRecovery } from "@/components/shared/EditorDraftRecovery";
 
 const blank = (): PublicBulletinInput => ({
   title: "", excerpt: "", kind: "alert",
   date: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }),
   link: { type: "official", value: "" }, status: "draft",
 });
+
+interface BulletinDraft {
+  selected: string | null;
+  form: PublicBulletinInput;
+  baseUpdatedAt: string | null;
+}
 
 export function PublicBulletinPublisherPage() {
   const { permissions } = useAuth();
@@ -32,21 +42,43 @@ export function PublicBulletinPublisherPage() {
   const [rows, setRows] = useState<PublicBulletinRecord[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [form, setForm] = useState<PublicBulletinInput>(blank);
+  const [baseForm, setBaseForm] = useState<PublicBulletinInput>(blank);
+  const [baseUpdatedAt, setBaseUpdatedAt] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = async () => {
     try { setRows(await listPublicBulletins()); setError(null); }
-    catch (e) { setError((e as Error).message); }
+    catch (e) { setError(formatSaveFailure(e, "BULLETIN-LOAD", "Failed to load bulletins").message); }
   };
   useEffect(() => { void load(); }, []);
 
+  const dirty = JSON.stringify(form) !== JSON.stringify(baseForm);
+  const localDraft = useLocalDraft<BulletinDraft>({
+    key: editorDraftKey("bulletin", "draft"),
+    enabled: true,
+    dirty,
+    value: { selected, form, baseUpdatedAt },
+  });
+  const restoreDraft = () => {
+    const recovered = localDraft.acceptRecovery();
+    if (!recovered) return;
+    setSelected(recovered.data.selected);
+    setForm(recovered.data.form);
+    setBaseUpdatedAt(recovered.data.baseUpdatedAt);
+  };
+
   const choose = (row: PublicBulletinRecord | null) => {
+    if (dirty && !window.confirm("Discard the unsaved bulletin draft and choose another item?")) return;
+    localDraft.clearDraft();
     setSelected(row?.id ?? null);
-    setForm(row ? {
+    const next = row ? {
       title: row.title, excerpt: row.excerpt, kind: row.kind, date: row.date,
       link: { ...row.link }, status: row.status,
-    } : blank());
+    } : blank();
+    setForm(next);
+    setBaseForm(next);
+    setBaseUpdatedAt(row?.updatedAt ?? null);
     setError(null);
   };
 
@@ -55,12 +87,19 @@ export function PublicBulletinPublisherPage() {
     if (status === "published" && !window.confirm("Publish this bulletin to the public Latest updates page and home block?")) return;
     setBusy(true); setError(null);
     try {
-      const saved = await savePublicBulletin(selected, { ...form, status });
+      const saved = await savePublicBulletin(selected, { ...form, status }, baseUpdatedAt ?? undefined);
       setSelected(saved.id);
-      setForm({ title: saved.title, excerpt: saved.excerpt, kind: saved.kind, date: saved.date, link: { ...saved.link }, status: saved.status });
+      const next = { title: saved.title, excerpt: saved.excerpt, kind: saved.kind, date: saved.date, link: { ...saved.link }, status: saved.status };
+      setForm(next);
+      setBaseForm(next);
+      setBaseUpdatedAt(saved.updatedAt);
+      localDraft.clearDraft();
       await load();
       toast.success(status === "published" ? "Bulletin published." : "Bulletin saved.");
-    } catch (e) { setError((e as Error).message); toast.error((e as Error).message); }
+    } catch (e) {
+      const failure = formatSaveFailure(e, "BULLETIN-SAVE");
+      setError(failure.message); toast.error(failure.message);
+    }
     finally { setBusy(false); }
   };
 
@@ -69,18 +108,27 @@ export function PublicBulletinPublisherPage() {
     if (status === "published" && !window.confirm("Publish this bulletin now?")) return;
     setBusy(true); setError(null);
     try {
-      const saved = await setPublicBulletinStatus(selected, status);
+      const saved = await setPublicBulletinStatus(selected, status, baseUpdatedAt ?? undefined);
       setForm((f) => ({ ...f, status: saved.status }));
+      setBaseForm((f) => ({ ...f, status: saved.status }));
+      setBaseUpdatedAt(saved.updatedAt);
+      localDraft.clearDraft();
       await load(); toast.success("Bulletin status changed.");
-    } catch (e) { setError((e as Error).message); toast.error((e as Error).message); }
+    } catch (e) {
+      const failure = formatSaveFailure(e, "BULLETIN-STATUS");
+      setError(failure.message); toast.error(failure.message);
+    }
     finally { setBusy(false); }
   };
 
   const telegramDraft = async () => {
-    if (!selected || !canSocial || busy) return;
+    if (!selected || !canSocial || busy || dirty) return;
     setBusy(true); setError(null);
     try { await createPublicBulletinTelegramDraft(selected); toast.success("Telegram draft created. Nothing was sent."); }
-    catch (e) { setError((e as Error).message); toast.error((e as Error).message); }
+    catch (e) {
+      const failure = formatSaveFailure(e, "BULLETIN-SOCIAL-DRAFT");
+      setError(failure.message); toast.error(failure.message);
+    }
     finally { setBusy(false); }
   };
 
@@ -94,6 +142,14 @@ export function PublicBulletinPublisherPage() {
         <p className="text-sm text-slate-600">Short dated alerts, results, admit cards and corrections. Publishing is deliberate; no social post is sent automatically.</p>
       </div>
       {error && <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      {localDraft.recovered && (
+        <EditorDraftRecovery
+          draft={localDraft.recovered}
+          stale={!!localDraft.recovered.data.selected && localDraft.recovered.data.baseUpdatedAt !== rows.find((r) => r.id === localDraft.recovered?.data.selected)?.updatedAt}
+          onRestore={restoreDraft}
+          onDiscard={localDraft.discardRecovery}
+        />
+      )}
       <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
         <aside className="rounded-lg border border-slate-200 bg-white p-3">
           <button className="mb-3 w-full rounded bg-blue-600 px-3 py-2 text-sm font-medium text-white disabled:opacity-50" disabled={!canEdit || busy} onClick={() => choose(null)}>New bulletin</button>
@@ -141,9 +197,9 @@ export function PublicBulletinPublisherPage() {
           <div className="mt-4 flex flex-wrap gap-2">
             <button className="rounded bg-slate-700 px-3 py-2 text-sm text-white disabled:opacity-50" disabled={!canEdit || busy} onClick={() => void save("draft")}>Save draft</button>
             <button className="rounded bg-amber-600 px-3 py-2 text-sm text-white disabled:opacity-50" disabled={!canEdit || busy} onClick={() => void save("review")}>Send to review</button>
-            {selected && canPublish && form.status !== "published" && <button className="rounded bg-green-700 px-3 py-2 text-sm text-white disabled:opacity-50" disabled={busy} onClick={() => void changeStatus("published")}>Publish</button>}
-            {selected && canPublish && form.status === "published" && <button className="rounded bg-slate-600 px-3 py-2 text-sm text-white disabled:opacity-50" disabled={busy} onClick={() => void changeStatus("unpublished")}>Unpublish</button>}
-            {selected && canSocial && form.status === "published" && <button className="rounded bg-blue-700 px-3 py-2 text-sm text-white disabled:opacity-50" disabled={busy} onClick={() => void telegramDraft()}>Create Telegram draft</button>}
+            {selected && canPublish && form.status !== "published" && <button className="rounded bg-green-700 px-3 py-2 text-sm text-white disabled:opacity-50" disabled={!canPublish || busy || dirty} onClick={() => void changeStatus("published")}>Publish</button>}
+            {selected && canPublish && form.status === "published" && <button className="rounded bg-slate-600 px-3 py-2 text-sm text-white disabled:opacity-50" disabled={!canPublish || busy || dirty} onClick={() => void changeStatus("unpublished")}>Unpublish</button>}
+            {selected && canSocial && form.status === "published" && <button className="rounded bg-blue-700 px-3 py-2 text-sm text-white disabled:opacity-50" disabled={!canSocial || busy || dirty} onClick={() => void telegramDraft()}>Create Telegram draft</button>}
           </div>
 
           {manual.length > 0 && (

@@ -9,6 +9,7 @@ import { P } from '@/config/permissions'
 import { revalidateAfterSarkariNaukriSave } from '@/lib/revalidation/revalidationService'
 import { vacancyTitleVerdict, distinctiveTitleTokens } from '@/lib/vacancy/vacancyDuplicate'
 import { createCandidate } from '@/services/social/socialQueueService'
+import { SaveConflictError } from '@/lib/editor/saveSafety'
 import {
   VACANCY_SOURCE_TYPE, VACANCY_CANDIDATE_EVENT, mayQueueVacancyCandidate,
 } from '@/lib/social/vacancyCandidate'
@@ -374,7 +375,7 @@ export async function createSarkariNaukri(input: SarkariNaukriInput): Promise<Sa
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-export async function updateSarkariNaukri(id: string, input: Partial<SarkariNaukriInput>): Promise<SarkariNaukri> {
+export async function updateSarkariNaukri(id: string, input: Partial<SarkariNaukriInput>, expectedUpdatedAt?: string): Promise<SarkariNaukri> {
   const updates: Record<string, unknown> = { updated_at: new Date().toISOString() }
 
   // Slug/state changes move the row between cache tags. Read the OLD identity
@@ -432,13 +433,15 @@ export async function updateSarkariNaukri(id: string, input: Partial<SarkariNauk
     }
   }
 
-  const { data, error } = await db
+  let query = db
     .from('sarkari_naukri')
     .update(updates)
     .eq('id', id)
-    .select('*')
+  if (expectedUpdatedAt) query = query.eq('updated_at', expectedUpdatedAt)
+  const { data, error } = await query.select('*')
 
   if (error) throw error
+  if (expectedUpdatedAt && (!data || data.length === 0)) throw new SaveConflictError('This recruitment')
   // Zero rows under RLS = permission refusal (e.g. no edit_any_post and not the owner).
   assertAffected(data as unknown[] | null, 'edit this recruitment')
   const row = mapRow((data as Record<string, unknown>[])[0])

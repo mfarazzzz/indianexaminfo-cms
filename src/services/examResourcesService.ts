@@ -11,6 +11,8 @@
 import { db } from "@/lib/supabase/client";
 import { normalizeUrlOrThrow } from "@/lib/utils";
 import { revalidateExams } from "@/lib/revalidate";
+import { SaveConflictError } from "@/lib/editor/saveSafety";
+import { assertAffected } from "@/lib/auth/permissionGuard";
 
 export type ResourceKind =
   | "previous-paper"
@@ -152,7 +154,7 @@ export async function createResource(examId: string, input: ResourceInput): Prom
   return mapRow(data as Record<string, unknown>);
 }
 
-export async function updateResource(id: string, input: Partial<ResourceInput>): Promise<ExamResource> {
+export async function updateResource(id: string, input: Partial<ResourceInput>, expectedUpdatedAt?: string): Promise<ExamResource> {
   const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (input.kind !== undefined) updates.kind = input.kind;
   if (input.year !== undefined) updates.year = input.year;
@@ -168,15 +170,17 @@ export async function updateResource(id: string, input: Partial<ResourceInput>):
   if (input.isPublished !== undefined) updates.is_published = input.isPublished;
   if (input.displayOrder !== undefined) updates.display_order = input.displayOrder;
 
-  const { data, error } = await db
+  let query = db
     .from("exam_resources")
     .update(updates)
-    .eq("id", id)
-    .select("*")
-    .single();
+    .eq("id", id);
+  if (expectedUpdatedAt) query = query.eq("updated_at", expectedUpdatedAt);
+  const { data, error } = await query.select("*");
   if (error) throw error;
+  if (expectedUpdatedAt && (!data || data.length === 0)) throw new SaveConflictError("This resource");
+  assertAffected(data as unknown[] | null, "update this resource");
   revalidateExams().catch(() => {});
-  return mapRow(data as Record<string, unknown>);
+  return mapRow((data as Record<string, unknown>[])[0]);
 }
 
 /**

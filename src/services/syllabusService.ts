@@ -10,7 +10,9 @@
  * blocks a weightage_value with no exam unit, (3) this service (layer 3) for friendly errors.
  */
 import { db } from "@/lib/supabase/client";
-import { revalidateExams } from "@/lib/revalidate";
+import { revalidateExams } from '@/lib/revalidate';
+import { SaveConflictError } from '@/lib/editor/saveSafety';
+import { assertAffected } from '@/lib/auth/permissionGuard';
 
 export type WeightageType = "marks" | "questions" | "percent";
 export const WEIGHTAGE_TYPES: WeightageType[] = ["marks", "questions", "percent"];
@@ -25,6 +27,7 @@ export interface SyllabusSubject {
   topics: string | null;
   weightageValue: number | null;
   displayOrder: number;
+  updatedAt: string;
 }
 
 function mapRow(r: Record<string, unknown>): SyllabusSubject {
@@ -35,6 +38,7 @@ function mapRow(r: Record<string, unknown>): SyllabusSubject {
     topics: (r.topics as string) ?? null,
     weightageValue: (r.weightage_value as number) ?? null,
     displayOrder: (r.display_order as number) ?? 0,
+    updatedAt: r.updated_at as string,
   };
 }
 
@@ -45,11 +49,23 @@ export async function getWeightageType(examId: string): Promise<WeightageType | 
   return (data?.syllabus_weightage_type as WeightageType) ?? null;
 }
 
-/** Set the exam's weightage unit. Must be set before any subject can carry a value (DB trigger). */
-export async function setWeightageType(examId: string, type: WeightageType | null): Promise<void> {
-  const { error } = await db.from("exams").update({ syllabus_weightage_type: type }).eq("id", examId);
+/** Weightage unit plus the exam timestamp needed for a stale-write check. */
+export async function getSyllabusExamMeta(examId: string): Promise<{ weightageType: WeightageType | null; updatedAt: string }> {
+  const { data, error } = await db.from("exams").select("syllabus_weightage_type, updated_at").eq("id", examId).single();
   if (error) throw error;
+  return { weightageType: (data?.syllabus_weightage_type as WeightageType) ?? null, updatedAt: data?.updated_at as string };
+}
+
+/** Set the exam's weightage unit. Must be set before any subject can carry a value (DB trigger). */
+export async function setWeightageType(examId: string, type: WeightageType | null, expectedUpdatedAt?: string): Promise<string> {
+  let query = db.from("exams").update({ syllabus_weightage_type: type, updated_at: new Date().toISOString() }).eq("id", examId);
+  if (expectedUpdatedAt) query = query.eq("updated_at", expectedUpdatedAt);
+  const { data, error } = await query.select('updated_at')
+  if (error) throw error
+  if (expectedUpdatedAt && (!data || data.length === 0)) throw new SaveConflictError("This exam's syllabus settings")
+  assertAffected(data as unknown[] | null, "update this exam's syllabus settings")
   revalidateExams().catch(() => {});
+  return (data as { updated_at: string }[])[0].updated_at
 }
 
 export async function listSubjects(examId: string): Promise<SyllabusSubject[]> {
@@ -91,21 +107,23 @@ export async function createSubject(examId: string, input: SubjectInput): Promis
   return mapRow(data as Record<string, unknown>);
 }
 
-export async function updateSubject(id: string, input: Partial<SubjectInput>): Promise<SyllabusSubject> {
-  const updates: Record<string, unknown> = {};
+export async function updateSubject(id: string, input: Partial<SubjectInput>, expectedUpdatedAt?: string): Promise<SyllabusSubject> {
+  const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (input.subject !== undefined) updates.subject = input.subject;
   if (input.topics !== undefined) updates.topics = input.topics;
   if (input.weightageValue !== undefined) updates.weightage_value = input.weightageValue;
   if (input.displayOrder !== undefined) updates.display_order = input.displayOrder;
-  const { data, error } = await db
-    .from("exam_syllabus_subjects")
+  let query = db
+    .from('exam_syllabus_subjects')
     .update(updates)
-    .eq("id", id)
-    .select("*")
-    .single();
-  if (error) throw error;
+    .eq('id', id)
+  if (expectedUpdatedAt) query = query.eq('updated_at', expectedUpdatedAt)
+  const { data, error } = await query.select('*')
+  if (error) throw error
+  if (expectedUpdatedAt && (!data || data.length === 0)) throw new SaveConflictError('This syllabus subject')
+  assertAffected(data as unknown[] | null, 'update this syllabus subject')
   revalidateExams().catch(() => {});
-  return mapRow(data as Record<string, unknown>);
+  return mapRow((data as Record<string, unknown>[])[0]);
 }
 
 export async function deleteSubject(id: string): Promise<void> {
@@ -120,11 +138,17 @@ export async function deleteSubject(id: string): Promise<void> {
  * the single source of truth for syllabus sequence (Paper I subjects before Paper II, or
  * the order the paper runs) — not decorative.
  */
-export async function reorderSubjects(orderedIds: string[]): Promise<void> {
-  await Promise.all(
-    orderedIds.map((id, index) =>
-      db.from("exam_syllabus_subjects").update({ display_order: index }).eq("id", id)
-    )
-  );
+export async function reorderSubjects(orderedIds: string[], expectedUpdatedAtById?: Record<string, string>): Promise<SyllabusSubject[]> {
+  const rows = await Promise.all(orderedIds.map(async (id, index) => {
+    let query = db.from('exam_syllabus_subjects').update({ display_order: index, updated_at: new Date().toISOString() }).eq('id', id)
+    const expected = expectedUpdatedAtById?.[id]
+    if (expected) query = query.eq('updated_at', expected)
+    const { data, error } = await query.select('*')
+    if (error) throw error
+    if (expected && (!data || data.length === 0)) throw new SaveConflictError('This syllabus order')
+    assertAffected(data as unknown[] | null, 'reorder this syllabus')
+    return mapRow((data as Record<string, unknown>[])[0])
+  }))
   revalidateExams().catch(() => {});
+  return rows;
 }
