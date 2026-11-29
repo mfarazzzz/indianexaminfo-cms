@@ -13,6 +13,19 @@ Workflow:
   already applied and runs nothing twice.
 - Report the file path alongside the applied change.
 
+## Function proposals: mandatory EXECUTE revokes
+- Every proposal that creates or replaces a `public` function must include
+  `REVOKE EXECUTE ON FUNCTION <schema>.<name>(<argument types>) FROM PUBLIC, anon;`
+  in the proposal itself, after the function is created and before apply.
+- `REVOKE ... FROM PUBLIC` alone is insufficient: Supabase default privileges can
+  add an explicit `anon` grant to newly created public functions.
+- The post-apply read-back must query `pg_proc.proacl` and/or
+  `has_function_privilege('anon', oid, 'EXECUTE')` for every new function and
+  require `anon_execute=false`. Confirm `authenticated` and `service_role` grants
+  match the intended permission model.
+- Run the security advisors before and after and report any new
+  `anon_security_definer_function_executable` finding.
+
 Do NOT delete a local migration file just because it is already applied — the repo is
 the disaster-recovery record. A file present locally but absent from remote history is
 either (a) not yet pushed, or (b) a stale/divergent lineage — investigate, don't assume.
