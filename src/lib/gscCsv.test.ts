@@ -10,7 +10,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseCsvRecords, parseGscPagesCsv, GscCsvError } from './gscCsv';
+import { parseCsvRecords, parseGscPagesCsv, parseGscSpreadsheetRows, GscCsvError, GSC_MAX_ROWS } from './gscCsv';
 
 const REAL_CSV = path.resolve(process.cwd(), 'docs/seo/gsc-pages-2026-09-27.csv');
 
@@ -93,5 +93,30 @@ describe('parseGscPagesCsv — synthetic edge cases', () => {
   it('throws on an empty file or a foreign header', () => {
     expect(() => parseGscPagesCsv('')).toThrow(GscCsvError);
     expect(() => parseGscPagesCsv('query,clicks,impressions\nq,1,2\n')).toThrow(GscCsvError);
+  });
+
+  it('enforces the 5,000-row guard before parsing rows', () => {
+    const rows = Array.from({ length: GSC_MAX_ROWS + 1 }, (_, index) => `https://x/${index},1,2`).join('\n');
+    expect(() => parseGscPagesCsv(`url,clicks,impressions\n${rows}\n`)).toThrow(/maximum is 5000/);
+  });
+
+  it('rejects negative metrics and unsafe URLs', () => {
+    const parsed = parseGscPagesCsv('url,clicks,impressions\nhttps://x/1,-1,2\njavascript:alert(1),1,2\nhttps://user:pass@x/2,1,2\n');
+    expect(parsed.rows).toEqual([]);
+    expect(parsed.skipped).toBe(3);
+  });
+
+  it('parses header-mapped XLSX rows from the shared uploader', () => {
+    const parsed = parseGscSpreadsheetRows([
+      { url: 'https://x/1', clicks: 10, impressions: 100, ctr: 0.1, position: 3 },
+      { url: 'https://x/2', clicks: '1,234', impressions: '2,345' },
+    ]);
+    expect(parsed).toEqual({
+      rows: [
+        { url: 'https://x/1', clicks: 10, impressions: 100 },
+        { url: 'https://x/2', clicks: 1234, impressions: 2345 },
+      ],
+      skipped: 0,
+    });
   });
 });

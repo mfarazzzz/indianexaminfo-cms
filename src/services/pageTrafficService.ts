@@ -15,6 +15,7 @@ import { db } from '@/lib/supabase/client';
 import { assertPermission } from '@/lib/auth/permissionGuard';
 import { P } from '@/config/permissions';
 import type { GscPageRow } from '@/lib/gscCsv';
+import { GSC_MAX_ROWS } from '@/lib/gscCsv';
 
 const CHUNK_SIZE = 250;
 
@@ -34,17 +35,34 @@ export async function importPageTraffic(
   rows: GscPageRow[],
   periodStart: string,
   periodEnd: string,
+  confirmation: { confirmed: boolean },
 ): Promise<ImportResult> {
   assertPermission(P.MANAGE_SETTINGS, 'import Search Console traffic');
 
+  if (!confirmation?.confirmed) {
+    throw new Error('Preview the import and confirm it before any traffic rows are written.');
+  }
+  if (rows.length > GSC_MAX_ROWS) {
+    throw new Error(`Search Console export exceeds the ${GSC_MAX_ROWS}-row limit.`);
+  }
   if (!DATE_RE.test(periodStart) || !DATE_RE.test(periodEnd)) {
     throw new Error('Period must be two ISO dates (YYYY-MM-DD).');
+  }
+  const validDate = (value: string) => {
+    const parsed = new Date(`${value}T00:00:00.000Z`);
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+  };
+  if (!validDate(periodStart) || !validDate(periodEnd)) {
+    throw new Error('Period contains an invalid calendar date.');
   }
   if (periodStart > periodEnd) {
     throw new Error('Period start must be on or before period end.');
   }
   if (rows.length === 0) {
     throw new Error('Nothing to import — the CSV had no valid data rows.');
+  }
+  if (rows.some((row) => !Number.isInteger(row.clicks) || row.clicks < 0 || !Number.isInteger(row.impressions) || row.impressions < 0)) {
+    throw new Error('Traffic rows must contain non-negative integer clicks and impressions.');
   }
 
   let upserted = 0;

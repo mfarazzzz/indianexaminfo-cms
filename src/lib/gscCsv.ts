@@ -31,6 +31,9 @@ export interface ParsedGscCsv {
 
 export class GscCsvError extends Error {}
 
+export const GSC_MAX_BYTES = 5 * 1024 * 1024;
+export const GSC_MAX_ROWS = 5000;
+
 /** Split one CSV text into rows of cells (RFC 4180: quotes, , and CRLF). */
 export function parseCsvRecords(text: string): string[][] {
   const records: string[][] = [];
@@ -68,13 +71,24 @@ export function parseCsvRecords(text: string): string[][] {
 }
 
 /** "1,234" / " 186 " -> 186; anything non-numeric -> null. */
-function toInt(cell: string | undefined): number | null {
-  if (cell === undefined) return null;
-  const cleaned = cell.trim().replace(/,/g, '');
-  if (cleaned === '' || !/^-?\d+$/.test(cleaned)) return null;
+function toInt(cell: unknown): number | null {
+  if (cell === undefined || cell === null) return null;
+  const cleaned = String(cell).trim().replace(/,/g, '');
+  if (cleaned === '' || !/^\d+$/.test(cleaned)) return null;
   return parseInt(cleaned, 10);
 }
 
+function safePageUrl(value: unknown): string | null {
+  const url = String(value ?? '').trim();
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
 /**
  * Parse a GSC Performance→Pages export. Throws GscCsvError when the header is
  * missing/foreign; silently ignores extra columns; counts malformed data lines
@@ -97,12 +111,39 @@ export function parseGscPagesCsv(text: string): ParsedGscCsv {
     );
   }
 
+  if (records.length - 1 > GSC_MAX_ROWS) {
+    throw new GscCsvError(`Search Console export has ${records.length - 1} data rows; the maximum is ${GSC_MAX_ROWS}.`);
+  }
+
   const rows: GscPageRow[] = [];
   let skipped = 0;
   for (const rec of records.slice(1)) {
-    const url = (rec[idxUrl] ?? '').trim();
+    const url = safePageUrl(rec[idxUrl]);
     const clicks = toInt(rec[idxClicks]);
     const impressions = toInt(rec[idxImpr]);
+    if (!url || clicks === null || impressions === null) { skipped += 1; continue; }
+    rows.push({ url, clicks, impressions });
+  }
+  return { rows, skipped };
+}
+
+/** Parse header-mapped rows from the shared, size/row-guarded XLSX/CSV uploader. */
+export function parseGscSpreadsheetRows(input: Record<string, unknown>[]): ParsedGscCsv {
+  if (input.length > GSC_MAX_ROWS) {
+    throw new GscCsvError(`Search Console export has ${input.length} data rows; the maximum is ${GSC_MAX_ROWS}.`);
+  }
+  const rows: GscPageRow[] = [];
+  let skipped = 0;
+  for (const record of input) {
+    const entries = Object.entries(record);
+    const cell = (name: string) => entries.find(([key]) => key.trim().toLowerCase() === name)?.[1];
+    if (cell("url") === undefined || cell("clicks") === undefined || cell("impressions") === undefined) {
+      skipped += 1;
+      continue;
+    }
+    const url = safePageUrl(cell("url"));
+    const clicks = toInt(cell("clicks"));
+    const impressions = toInt(cell("impressions"));
     if (!url || clicks === null || impressions === null) { skipped += 1; continue; }
     rows.push({ url, clicks, impressions });
   }
