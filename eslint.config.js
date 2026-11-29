@@ -23,6 +23,7 @@ export default tseslint.config(
       'coverage/',
       'node_modules/',
       'qa/',
+      'vendor/', // third-party bundled code
       'supabase/functions/', // Deno edge functions — not browser TypeScript
     ],
   },
