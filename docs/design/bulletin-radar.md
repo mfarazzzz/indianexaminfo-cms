@@ -213,3 +213,31 @@ P2’s dry run will report actual observed counts from a few real sources withou
 - Super-admin/editor RLS using existing permission functions.
 - Default OFF sources, collection OFF, dry-run ON.
 - No cron, schedule, extension creation, Edge deployment, social/AI/PET changes or live data writes.
+
+## 10. P2 offline build and verification
+
+The offline implementation lives in `src/lib/bulletin/radar/`: source-interval selection, polite sequential collection, per-source failure isolation, URL/secret cleanup, feed/page fact extraction, deadline extraction, deduplication, existing-page matching, usefulness ranking, top-20 page selection, fact-hash change detection and a live kill-switch callback. The CMS route `/bulletin/radar` reads saved P1 snapshots plus clearly labelled fake page/traffic fixtures. Dismiss and review change only local React state; draft buttons open the existing Quick Add or `/exams/new` AI Fill editor with safe query prefill and no status/verification state.
+
+`scripts/bulletin-radar-dry-run.mjs` has no database or write interface. Final verification output:
+
+```text
+Test Files  164 passed (164)
+Tests       1974 passed | 3 skipped (1977)
+CMS typecheck passed
+CMS production build passed (3039 modules; built in 40.20s)
+Frontend typecheck passed
+
+mode=fixtures
+sources=20; rawCandidates=40; noiseRejected=29; distinctItems=39; officialItems=15; matchedItems=0
+
+mode=live-dry-run
+dryRunNoWrites=true; duplicateSourceOccurrences=0
+requestCount=3; itemCount=25; errorCount=0; budgetExhausted=false
+nta: HTTP 200, itemCount=2
+indian-express-education: HTTP 200, itemCount=50
+cgbse: HTTP 200, itemCount=23
+```
+
+Observed limitation: the first live baseline can contain older official notice links whose page supplies no publication date. The 25-item cap and “show more” keep this bounded, but the radar does not silently dismiss or age them out. A first-run baseline policy remains an owner decision before scheduling.
+
+P3 is intentionally stopped: the proposal is unapplied, no collector Edge Function or schedule exists, every source remains OFF, collection remains OFF, dry-run remains ON, and nothing was pushed.
