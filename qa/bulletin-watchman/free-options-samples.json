@@ -1,0 +1,170 @@
+{
+  "evaluation_date": "2026-11-29",
+  "gemini_sample": {
+    "status": "BLOCKED",
+    "reason": "Gemini 3+ Search grounding is not available on the Free Tier, and the Grounding terms prohibit automated collection of Links for indexing or crawling.",
+    "key_requested_or_handled": false,
+    "planned_queries": [
+      { "query": "new government vacancy notifications in Uttar Pradesh in the last 3 days", "status": "not_run" },
+      { "query": "SSC recruitment notification last 3 days", "status": "not_run" },
+      { "query": "railway recruitment notification last 3 days", "status": "not_run" },
+      { "query": "bank vacancy notification last 3 days", "status": "not_run" },
+      { "query": "police recruitment notification last 3 days", "status": "not_run" },
+      { "query": "admit card released this week NTA", "status": "not_run" },
+      { "query": "admit card released this week UPSSSC", "status": "not_run" },
+      { "query": "answer key released this week CBSE", "status": "not_run" },
+      { "query": "board or university result declared this week", "status": "not_run" },
+      { "query": "entrance exam notification released this week", "status": "not_run" }
+    ]
+  },
+  "official_sources": [
+    {
+      "source": "UPSC recruitment RSS",
+      "url": "https://www.upsc.gov.in/rss-feed",
+      "already_in_source_list": true,
+      "feed_url_already_in_source_list": false,
+      "http_status": 200,
+      "raw_items": 3,
+      "items": [
+        {
+          "title": "Union Public Service Commission",
+          "link": "https://www.upsc.gov.in/uploads/2026/11/AdvtNo-14-2026-Engl-271126.pdf",
+          "guid": "Advertisement No. 14 - 2026",
+          "published_at": "2026-11-27T16:50:00Z",
+          "link_http_status": 200,
+          "score": { "real": true, "recent": true, "relevant": true, "official": true, "duplicate": false, "dead": false, "wrong": false }
+        },
+        {
+          "title": null,
+          "link": null,
+          "guid": null,
+          "published_at": "1970-01-01T00:00:00Z",
+          "description": "Advertisement No. 14 - 2026",
+          "score": { "real": false, "recent": false, "relevant": false, "official": false, "duplicate": true, "dead": false, "wrong": true }
+        },
+        {
+          "title": "Union Public Service Commission",
+          "link": "https://www.upsc.gov.in/uploads/2026/11/AdvtNo-13-2026-Engl-131126_0.pdf",
+          "guid": "Advertisement No. 13 - 2026",
+          "published_at": "2026-11-13T00:00:00Z",
+          "link_http_status": 200,
+          "score": { "real": true, "recent": true, "relevant": true, "official": true, "duplicate": false, "dead": false, "wrong": false }
+        }
+      ],
+      "summary": { "real": 2, "recent": 2, "relevant": 2, "official": 2, "duplicate_or_malformed": 1, "dead": 0, "wrong": 1 },
+      "terms_position": "Official RSS publication supports subscription. UPSC robots.txt returned a Page Not Found page, so no additional robots rule was verified."
+    },
+    {
+      "source": "Ministry of Information and Broadcasting RSS",
+      "url": "https://www.mib.gov.in/rss.xml",
+      "already_in_source_list": false,
+      "http_status": 200,
+      "items": [
+        { "title": "मन की बात सितंबर 2026", "link": "http://www.mib.gov.in/hi/i-baukasa/mana-kai-baata-saitanbara-2026", "published_at": "2026-11-06T08:54:16Z", "score": { "real": true, "recent": true, "relevant": false, "official": true, "duplicate": false, "dead": false, "wrong": true } },
+        { "title": "Mann Ki Baat August 2026", "link": "http://www.mib.gov.in/en/e-books/mann-ki-baat-august-2026", "published_at": "2026-10-05T12:00:00Z", "score": { "real": true, "recent": true, "relevant": false, "official": true, "duplicate": false, "dead": false, "wrong": true } }
+      ],
+      "summary": { "real": 2, "recent": 2, "relevant": 0, "official": 2, "duplicate_or_malformed": 0, "dead": 0, "wrong_for_watchman": 2 },
+      "terms_position": "Official RSS publication supports subscription; robots.txt allows public content and disallows admin/search paths. Rejected for topic noise."
+    },
+    {
+      "source": "National Institute of Biologicals vacancy notice page",
+      "url": "https://nib.gov.in/advertisement.aspx",
+      "already_in_source_list": false,
+      "http_status": 200,
+      "items": [
+        { "title": "Scientist Grade-II", "link": "https://nib.gov.in/advertisement.aspx", "last_date": "2026-04-08", "score": { "real": true, "recent": false, "relevant": true, "official": true, "duplicate": false, "dead": false, "wrong": false } },
+        { "title": "Junior Scientist", "link": "https://nib.gov.in/advertisement.aspx", "last_date": "2026-04-08", "score": { "real": true, "recent": false, "relevant": true, "official": true, "duplicate": false, "dead": false, "wrong": false } }
+      ],
+      "observed_vacancy_rows": 7,
+      "recent_rows": 0,
+      "terms_position": "Official notice page, not RSS. robots.txt returned 404. HTML polling was not approved; stale sample rejected for current discovery."
+    },
+    {
+      "source": "Income Tax recruitment notices RSS",
+      "url": "https://wm.incometaxindia.gov.in/recruitment-notices-rss-feed/-/asset_publisher/bxhj/rss",
+      "already_in_source_list": false,
+      "http_status": 403,
+      "sample": null,
+      "terms_position": "Official tax-feeds page documents the RSS URL, but this runtime received 403 and no sample was saved."
+    }
+  ],
+  "rejected_feed_candidates": [
+    { "url": "https://www.ugc.gov.in/rss.xml", "result": "HTML maintenance/access-denied page, not a usable feed" },
+    { "url": "https://www.aicte-india.org/rss.xml", "result": "connection refused" },
+    { "url": "https://indiannavy.nic.in/rss.xml", "result": "TLS/connection timeout" },
+    { "url": "https://www.joinindianarmy.nic.in/rss.xml", "result": "page says the requested page does not exist" },
+    { "url": "https://www.ncs.gov.in/rss/RSS.aspx", "result": "HTML single-page app, not RSS" },
+    { "url": "https://www.education.gov.in/rss.xml", "result": "No Content found" },
+    { "url": "https://www.rbi.org.in/rss/RSS.aspx", "result": "official page says file is unavailable or misspelled" }
+  ],
+  "search_and_news_apis": [
+    {
+      "name": "GDELT DOC 2.0",
+      "official_page": "https://gdeltproject.org/data.html",
+      "quota": "Official page says the database and Analysis Service are free and open and describes live JSON APIs. No per-user numeric quota was published on the reviewed page.",
+      "terms_position": "No separate automated-use prohibition was found on the official pages reviewed. Reliability remains unproven.",
+      "sample_status": "BLOCKED",
+      "real_output": "The remote server returned an error: (429) Too Many Requests.",
+      "sample": null
+    },
+    {
+      "name": "Google Custom Search JSON API",
+      "official_page": "https://developers.google.com/custom-search/v1/overview",
+      "quota": "100 search queries/day for existing customers only; service ends January 1, 2027.",
+      "terms_position": "Closed to new customers; not available to this project as a new user.",
+      "real_output": "The Custom Search JSON API is closed to new customers.",
+      "sample_status": "BLOCKED",
+      "sample": null
+    },
+    {
+      "name": "NewsAPI Developer plan",
+      "official_page": "https://newsapi.org/pricing",
+      "terms_page": "https://newsapi.org/terms",
+      "quota": "100 requests/day; 24-hour article delay; no uptime SLA.",
+      "terms_position": "Developer plan is development/testing only and cannot be used in staging or production, including internally.",
+      "real_output": "The Developer plan may be used for development and testing in a development environment only, and cannot be used in a staging or production environment (including internally).",
+      "sample_status": "BLOCKED",
+      "sample": null
+    }
+  ],
+  "email_alerts": {
+    "provider": "Resend receiving",
+    "official_pages": [
+      "https://resend.com/docs/dashboard/receiving/introduction",
+      "https://resend.com/docs/dashboard/receiving/create-receiving-webhook",
+      "https://resend.com/docs/dashboard/receiving/get-email-content",
+      "https://resend.com/pricing"
+    ],
+    "free_quota": "3,000 emails/month, 100/day, 3 inboxes. Received emails count toward the same transactional quota.",
+    "automated_use_position": "Resend explicitly supports inbound webhooks and processing received email. Alert-provider terms still govern each alert source.",
+    "stack_requirements": [
+      "A Resend-managed *.resend.app address or a verified domain with MX records",
+      "An email.received webhook endpoint with request verification",
+      "A server-side Receiving API call to fetch body/headers when needed",
+      "RESEND_API_KEY in Supabase Edge Functions > Secrets if later approved",
+      "Webhook verification secret in Supabase Edge Functions > Secrets if later approved",
+      "A facts-only parser that stores title and link, never email prose"
+    ],
+    "recommendation": "Owner-lead layer only. Do not ingest alert bodies automatically; manual title/link paste is safer and avoids prose storage."
+  },
+  "ai_fill_usage": {
+    "source": "Read-only SELECT on public.ai_request_logs; ai_providers was not queried or changed.",
+    "total_calls": 138,
+    "first_call_at": "2026-10-03T08:03:06.240208Z",
+    "last_call_at": "2026-10-23T03:50:48.536219Z",
+    "calls_last_7_days": 0,
+    "calls_last_30_days": 0,
+    "successful_calls": 66,
+    "error_calls": 72,
+    "active_days": 12,
+    "peak_calls_in_one_day": 33,
+    "average_calls_per_active_day": 11.5,
+    "hypothetical_legacy_shared_free_budget": {
+      "grounding_rpd": 500,
+      "radar_cap_rpd": 25,
+      "ai_fill_reserve_rpd": 475,
+      "radar_monthly_requests_30_days": 750,
+      "note": "Not recommended: legacy 2.5 access is restricted, and Grounding terms prohibit the watchman use. Actual Gemini 3+ free grounding budget is zero."
+    }
+  }
+}
