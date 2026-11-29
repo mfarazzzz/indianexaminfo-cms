@@ -360,9 +360,14 @@ export function BulletinBoard({
             {bundle.asOf ? `${formatAsOf(bundle.asOf)} · buckets are computed against this UTC date` : "Buckets are computed against the database date"}
           </p>
         </div>
-        <p className="text-xs text-slate-400">
-          Preview route — the dashboard is still the default screen.
-        </p>
+        <div className="flex items-center gap-3">
+          <p className="text-xs text-slate-400">
+            Preview route — the dashboard is still the default screen.
+          </p>
+          <button type="button" onClick={() => navigate("/bulletin/radar")} className="rounded border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Open web radar
+          </button>
+        </div>
       </div>
 
       {mock && (

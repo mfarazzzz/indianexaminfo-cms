@@ -21,7 +21,7 @@
  *     instead of a second copy of the same notice.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Loader2, Wand2, Save, Check, AlertTriangle, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
@@ -40,6 +40,7 @@ import { proposeVacancySlug } from "@/lib/vacancy/vacancySlug";
 import { jobPostingGaps } from "@/lib/vacancy/jobPostingGaps";
 import { getErrorMessage } from "@/lib/utils";
 import { CaptionPreview } from "@/components/shared/CaptionPreview";
+import { radarPrefillFrom } from "@/lib/bulletin/radar/prefill";
 
 interface QuickAddForm {
   title: string;
@@ -92,6 +93,8 @@ function guardLabel(p: VacancyProposal): { text: string; tone: string } {
 export function VacancyQuickAddPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const radarPrefill = radarPrefillFrom(searchParams);
 
   const [regions, setRegions] = useState<Region[]>([]);
   const [noticeText, setNoticeText] = useState("");
@@ -105,7 +108,11 @@ export function VacancyQuickAddPage() {
   const [accepted, setAccepted] = useState<Record<string, boolean>>({});
   const [editing, setEditing] = useState<string | null>(null);
   const [draftValue, setDraftValue] = useState("");
-  const [form, setForm] = useState<QuickAddForm>(EMPTY_FORM);
+  const [form, setForm] = useState<QuickAddForm>(() => ({
+    ...EMPTY_FORM,
+    title: radarPrefill.title,
+    officialNotificationUrl: radarPrefill.sourceUrl,
+  }));
   const [duplicates, setDuplicates] = useState<VacancyDuplicateHit[]>([]);
   const [checking, setChecking] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -326,6 +333,12 @@ export function VacancyQuickAddPage() {
           </div>
         </div>
       </div>
+
+      {radarPrefill.sourceUrl && (
+        <p className="border-l-2 border-blue-200 bg-blue-50/60 px-3 py-2 text-xs text-blue-900">
+          Radar source pre-filled. Verify the official notice and fill the remaining facts; nothing has been created or published.
+        </p>
+      )}
 
       {/* ── Step 1: the notice ────────────────────────────────────────────── */}
       <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-4">

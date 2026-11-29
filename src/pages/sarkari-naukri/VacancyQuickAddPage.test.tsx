@@ -64,9 +64,9 @@ const NOTICE = [
 const OFFICIAL_URL = "https://uppbpb.gov.in/notices/constable-2026.pdf";
 const APPLY_URL = "https://uppbpb.gov.in/apply/constable-2026";
 
-function mount() {
+function mount(entry = "/vacancies/quick-add") {
   return render(
-    <MemoryRouter initialEntries={["/vacancies/quick-add"]}>
+    <MemoryRouter initialEntries={[entry]}>
       <Routes>
         <Route path="/vacancies/quick-add" element={<VacancyQuickAddPage />} />
         <Route path="/vacancies/:id" element={<div>edit page</div>} />
@@ -102,6 +102,13 @@ beforeEach(() => {
 });
 
 describe("Quick add from notice", () => {
+  it("radar pre-fills only the title and source link without creating anything", () => {
+    mount("/vacancies/quick-add?sourceUrl=https%3A%2F%2Fuppolice.gov.in%2Fnotice.pdf&title=UP%20Police%20Constable%202026&radarType=new_vacancy&status=published");
+    expect(val("quick-title")).toBe("UP Police Constable 2026");
+    expect(val("quick-official-url")).toBe("https://uppolice.gov.in/notice.pdf");
+    expect(screen.getByText(/Radar source pre-filled/)).toBeInTheDocument();
+    expect(svc.createSarkariNaukri).not.toHaveBeenCalled();
+  });
   it("Accept writes to the FORM only — nothing reaches the database", async () => {
     mount();
     fireEvent.change(screen.getByTestId("quick-add-notice"), { target: { value: NOTICE } });

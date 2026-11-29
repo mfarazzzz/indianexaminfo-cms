@@ -9,7 +9,7 @@
  * 5. Writes to `exams` table + `content_posts` table (what frontend reads)
  */
 import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -43,6 +43,7 @@ import {
   revalidateAfterExamSave, revalidateAfterModuleSave,
 } from "@/lib/revalidation/revalidationService";
 import { cn, slugify , getErrorMessage } from "@/lib/utils";
+import { radarPrefillFrom } from "@/lib/bulletin/radar/prefill";
 import { AIAutoFillDialog, AIAutoFillButton } from "@/components/shared/AIAutoFillDialog";
 import { autoFillExam } from "@/lib/ai/autofill";
 import { ExamDateChip } from "@/components/exams/ExamDateChip";
@@ -145,6 +146,8 @@ export function ExamEditorPage() {
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const radarPrefill = radarPrefillFrom(searchParams);
   const isNew = !id || id === "new";
 
   const [loading, setLoading] = useState(!isNew);
@@ -179,12 +182,12 @@ export function ExamEditorPage() {
   const form = useForm<ExamFormData>({
     resolver: zodResolver(examSchema),
     defaultValues: {
-      name: "", slug: "", shortName: "", pillar: "sarkari-naukri",
+      name: radarPrefill.title, slug: "", shortName: "", pillar: radarPrefill.pillar ?? "sarkari-naukri",
       // NO region default — the picker starts on "— Select —" so a value must be
       // chosen. Zod's min(1) blocks save until it is.
       region: "",
       categoryId: null, subcategoryId: null, entityType: "recruitment",
-      conductingBody: "", officialWebsite: "", status: "upcoming", isFeatured: false,
+      conductingBody: "", officialWebsite: radarPrefill.sourceUrl, status: "upcoming", isFeatured: false,
       hasAdmitCard: false, hasResult: false, hasAnswerKey: false, hasSyllabus: false,
       hasDateSheet: false, hasMockTest: false, hasPreviousPapers: false,
       hasStudyMaterial: false, hasApplication: false, hasNotification: false, hasCutoff: false,
@@ -329,6 +332,11 @@ export function ExamEditorPage() {
       </div>
 
       <OpenReportsBanner entityId={isNew ? null : (exam?.id ?? id)} />
+      {isNew && radarPrefill.sourceUrl && (
+        <p className="border-l-2 border-blue-200 bg-blue-50/60 px-3 py-2 text-xs text-blue-900">
+          Radar source pre-filled. Verify the official notice and complete the form; nothing has been created, verified or published.
+        </p>
+      )}
 
       {/* Tabs */}
       <div className="flex gap-1 border-b border-slate-200 bg-white rounded-t-lg px-2 pt-2">

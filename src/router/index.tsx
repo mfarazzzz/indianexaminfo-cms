@@ -166,6 +166,7 @@ const DashboardPage     = lazyPage(() => import("@/pages/dashboard/DashboardPage
 // /dashboard until bulletin_signals + bulletin_editor_state are promoted and
 // applied, so the default screen never depends on un-applied DB objects.
 const BulletinPage      = lazyPage(() => import("@/pages/bulletin/BulletinPage"),        "BulletinPage");
+const BulletinRadarPage = lazyPage(() => import("@/pages/bulletin/BulletinRadarPage"),  "BulletinRadarPage");
 const PublicBulletinPublisherPage = lazyPage(() => import("@/pages/bulletin/PublicBulletinPublisherPage"), "PublicBulletinPublisherPage");
 // M3.8: Pillar-agnostic entity pages
 const EntityListPage    = lazyPage(() => import("@/pages/entities/EntityListPage"),     "EntityListPage");
@@ -234,6 +235,7 @@ export const router = createBrowserRouter([
         children: [
           { path: "/dashboard",         element: <DashboardPage /> },
           { path: "/bulletin",          element: <RequirePermission anyOf={[P.EDIT_OWN_POST, P.EDIT_ANY_POST]}><BulletinPage /></RequirePermission> },
+          { path: "/bulletin/radar",    element: <RequirePermission anyOf={[P.EDIT_OWN_POST, P.EDIT_ANY_POST]}><BulletinRadarPage /></RequirePermission> },
           { path: "/bulletins",          element: <RequirePermission anyOf={[P.CREATE_POST, P.EDIT_OWN_POST, P.EDIT_ANY_POST]}><PublicBulletinPublisherPage /></RequirePermission> },
           // M3.8: Pillar-agnostic entity routes (zero code change for new pillars)
           { path: "/entities",             element: <RequirePermission anyOf={[P.CREATE_EXAM, P.EDIT_ANY_EXAM]}><EntityListPage /></RequirePermission> },
