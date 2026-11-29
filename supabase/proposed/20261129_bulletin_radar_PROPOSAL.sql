@@ -111,21 +111,24 @@ CREATE TABLE public.radar_sources (
   last_success_at       timestamptz,
   consecutive_failures  integer NOT NULL DEFAULT 0 CHECK (consecutive_failures >= 0),
   notes                 text NOT NULL DEFAULT '',
+  updated_by            uuid,
   created_at            timestamptz NOT NULL DEFAULT now(),
   updated_at            timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE public.radar_items (
-  id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  id               text PRIMARY KEY DEFAULT gen_random_uuid()::text,
   fingerprint      text NOT NULL UNIQUE,
   title            text NOT NULL,
   link             text NOT NULL,
   published_at     timestamptz,
+  deadline         timestamptz,
   detected_type    text NOT NULL CHECK (detected_type IN (
                      'new_vacancy', 'exam_notification', 'admit_card', 'answer_key',
                      'result', 'date_change', 'corrigendum', 'notice_withdrawn', 'other'
                    )),
   body_name        text,
+  pillar           text NOT NULL DEFAULT 'government-exam' CHECK (pillar IN ('government-exam', 'entrance-exam', 'board-exam', 'university-exam', 'sarkari-naukri')),
   official         boolean NOT NULL DEFAULT false,
   usefulness_score integer NOT NULL DEFAULT 0,
   status           text NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'seen', 'handled', 'dismissed')),
@@ -137,7 +140,7 @@ CREATE TABLE public.radar_items (
 
 -- Facts and source occurrences only. There is intentionally no body/content column.
 CREATE TABLE public.radar_item_sources (
-  item_id       uuid NOT NULL REFERENCES public.radar_items(id) ON DELETE CASCADE,
+  item_id       text NOT NULL REFERENCES public.radar_items(id) ON DELETE CASCADE,
   source_id     text NOT NULL REFERENCES public.radar_sources(id) ON DELETE CASCADE,
   source_title  text NOT NULL,
   source_link   text NOT NULL,
@@ -154,20 +157,20 @@ CREATE TABLE public.radar_dismissals (
 );
 
 CREATE TABLE public.radar_matches (
-  item_id       uuid NOT NULL REFERENCES public.radar_items(id) ON DELETE CASCADE,
+  item_id       text NOT NULL REFERENCES public.radar_items(id) ON DELETE CASCADE,
   page_kind     text NOT NULL CHECK (page_kind IN ('exam', 'vacancy')),
-  page_id       uuid NOT NULL,
+  page_id       text NOT NULL,
   confidence    numeric(4,3) NOT NULL CHECK (confidence BETWEEN 0 AND 1),
-  reasons       jsonb NOT NULL DEFAULT '{}'::jsonb,
+  reasons       jsonb NOT NULL DEFAULT '[]'::jsonb,
   created_at    timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (item_id, page_kind, page_id)
 );
 
 CREATE TABLE public.radar_changes (
-  id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  item_id        uuid REFERENCES public.radar_items(id) ON DELETE SET NULL,
+  id             text PRIMARY KEY DEFAULT gen_random_uuid()::text,
+  item_id        text REFERENCES public.radar_items(id) ON DELETE SET NULL,
   page_kind      text NOT NULL CHECK (page_kind IN ('exam', 'vacancy')),
-  page_id        uuid NOT NULL,
+  page_id        text NOT NULL,
   change_type    text NOT NULL CHECK (change_type IN (
                    'result', 'admit_card', 'answer_key', 'date_change',
                    'corrigendum', 'notice_withdrawn', 'link_dead'
@@ -186,7 +189,7 @@ CREATE TABLE public.radar_changes (
 -- Only normalized extracted facts and their hash; never raw HTML or article prose.
 CREATE TABLE public.radar_page_snapshots (
   page_kind     text NOT NULL CHECK (page_kind IN ('exam', 'vacancy')),
-  page_id       uuid NOT NULL,
+  page_id       text NOT NULL,
   official_url  text NOT NULL,
   facts_hash    text NOT NULL,
   facts         jsonb NOT NULL,
@@ -196,7 +199,7 @@ CREATE TABLE public.radar_page_snapshots (
 );
 
 CREATE TABLE public.radar_runs (
-  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  id                text PRIMARY KEY DEFAULT gen_random_uuid()::text,
   started_at        timestamptz NOT NULL DEFAULT now(),
   finished_at       timestamptz,
   status            text NOT NULL DEFAULT 'running' CHECK (status IN ('running', 'ok', 'partial', 'budget_exhausted', 'quota_exhausted', 'killed', 'failed')),
@@ -211,8 +214,8 @@ CREATE TABLE public.radar_runs (
 );
 
 CREATE TABLE public.radar_run_sources (
-  run_id        uuid NOT NULL REFERENCES public.radar_runs(id) ON DELETE CASCADE,
-  source_id     text NOT NULL REFERENCES public.radar_sources(id) ON DELETE CASCADE,
+  run_id        text NOT NULL REFERENCES public.radar_runs(id) ON DELETE CASCADE,
+  source_id     text NOT NULL,
   status        text NOT NULL CHECK (status IN ('ok', 'skipped', 'timeout', 'http_error', 'parse_error', 'budget_exhausted', 'killed')),
   http_status   integer,
   request_count integer NOT NULL DEFAULT 0,
@@ -255,7 +258,7 @@ AS $$
   WHERE singleton;
 $$;
 
-CREATE FUNCTION public.radar_dismiss_item(p_item_id uuid, p_reason text default '')
+CREATE FUNCTION public.radar_dismiss_item(p_item_id text, p_reason text default '')
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -278,7 +281,7 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION public.radar_review_change(p_change_id uuid, p_status text)
+CREATE FUNCTION public.radar_review_change(p_change_id text, p_status text)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -304,14 +307,20 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO 'public'
 AS $$
+DECLARE
+  v_usability text;
 BEGIN
   IF NOT public.current_user_has_permission('manage_settings') THEN
     RAISE EXCEPTION 'manage_settings permission required';
   END IF;
+  SELECT usability INTO v_usability FROM public.radar_sources WHERE id = p_source_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Radar source not found'; END IF;
+  IF p_enabled AND v_usability = 'unusable' THEN
+    RAISE EXCEPTION 'Unusable sources cannot be enabled; use a named dry run for diagnostics';
+  END IF;
   UPDATE public.radar_sources
     SET enabled = p_enabled, updated_at = now(), updated_by = auth.uid()
     WHERE id = p_source_id;
-  IF NOT FOUND THEN RAISE EXCEPTION 'Radar source not found'; END IF;
 END;
 $$;
 
@@ -328,6 +337,99 @@ BEGIN
   UPDATE public.radar_settings
     SET kill_switch = p_enabled, updated_at = now(), updated_by = auth.uid()
     WHERE singleton;
+END;
+$$;
+
+CREATE FUNCTION public.radar_set_collection_enabled(p_enabled boolean)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+BEGIN
+  IF NOT public.current_user_has_permission('manage_settings') THEN
+    RAISE EXCEPTION 'manage_settings permission required';
+  END IF;
+  UPDATE public.radar_settings
+    SET collection_enabled = p_enabled, updated_at = now(), updated_by = auth.uid()
+    WHERE singleton;
+END;
+$$;
+
+CREATE FUNCTION public.radar_set_dry_run(p_enabled boolean)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+BEGIN
+  IF NOT public.current_user_has_permission('manage_settings') THEN
+    RAISE EXCEPTION 'manage_settings permission required';
+  END IF;
+  UPDATE public.radar_settings
+    SET dry_run = p_enabled, updated_at = now(), updated_by = auth.uid()
+    WHERE singleton;
+END;
+$$;
+
+CREATE FUNCTION public.radar_add_manual_lead(
+  p_item_id text,
+  p_fingerprint text,
+  p_title text,
+  p_link text,
+  p_detected_type text,
+  p_body_name text,
+  p_pillar text,
+  p_source_id text,
+  p_published_at timestamptz,
+  p_deadline timestamptz,
+  p_official_confirmed boolean
+)
+RETURNS text
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+DECLARE
+  v_kind text;
+  v_is_official boolean;
+  v_item_id text;
+BEGIN
+  IF NOT public.current_user_has_permission('edit_any_post') THEN
+    RAISE EXCEPTION 'edit_any_post permission required';
+  END IF;
+  IF left(p_item_id, 160) <> p_item_id OR left(p_fingerprint, 160) <> p_fingerprint
+     OR left(p_title, 240) <> p_title OR p_title = ''
+     OR p_link !~ '^https?://'
+     OR p_detected_type NOT IN ('new_vacancy', 'exam_notification', 'admit_card', 'answer_key', 'result', 'date_change', 'corrigendum', 'notice_withdrawn', 'other')
+     OR p_pillar NOT IN ('government-exam', 'entrance-exam', 'board-exam', 'university-exam', 'sarkari-naukri') THEN
+    RAISE EXCEPTION 'Invalid manual lead facts';
+  END IF;
+  SELECT kind INTO v_kind FROM public.radar_sources WHERE id = p_source_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Radar source not found'; END IF;
+  v_is_official := v_kind = 'official' AND COALESCE(p_official_confirmed, false);
+
+  INSERT INTO public.radar_items (
+    id, fingerprint, title, link, published_at, deadline, detected_type,
+    body_name, pillar, official, status, first_seen_at, last_seen_at
+  ) VALUES (
+    p_item_id, p_fingerprint, p_title, p_link, p_published_at, p_deadline, p_detected_type,
+    p_body_name, p_pillar, v_is_official, 'new', now(), now()
+  )
+  ON CONFLICT (fingerprint) DO UPDATE SET
+    last_seen_at = now(),
+    official = public.radar_items.official OR EXCLUDED.official
+  RETURNING id INTO v_item_id;
+
+  INSERT INTO public.radar_item_sources (
+    item_id, source_id, source_title, source_link, source_date, is_official
+  ) VALUES (
+    v_item_id, p_source_id, p_title, p_link, p_published_at, v_is_official
+  )
+  ON CONFLICT (item_id, source_id, source_link) DO UPDATE SET
+    is_official = public.radar_item_sources.is_official OR EXCLUDED.is_official;
+
+  RETURN v_item_id;
 END;
 $$;
 
@@ -368,16 +470,22 @@ $radar_policies$;
 
 REVOKE ALL ON FUNCTION public.radar_fetch_allowed() FROM public;
 REVOKE ALL ON FUNCTION public.radar_write_allowed() FROM public;
-REVOKE ALL ON FUNCTION public.radar_dismiss_item(uuid, text) FROM public;
-REVOKE ALL ON FUNCTION public.radar_review_change(uuid, text) FROM public;
+REVOKE ALL ON FUNCTION public.radar_dismiss_item(text, text) FROM public;
+REVOKE ALL ON FUNCTION public.radar_review_change(text, text) FROM public;
 REVOKE ALL ON FUNCTION public.radar_set_source_enabled(text, boolean) FROM public;
 REVOKE ALL ON FUNCTION public.radar_set_kill_switch(boolean) FROM public;
+REVOKE ALL ON FUNCTION public.radar_set_collection_enabled(boolean) FROM public;
+REVOKE ALL ON FUNCTION public.radar_set_dry_run(boolean) FROM public;
+REVOKE ALL ON FUNCTION public.radar_add_manual_lead(text, text, text, text, text, text, text, text, timestamptz, timestamptz, boolean) FROM public;
 GRANT EXECUTE ON FUNCTION public.radar_fetch_allowed() TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.radar_write_allowed() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.radar_dismiss_item(uuid, text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.radar_review_change(uuid, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.radar_dismiss_item(text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.radar_review_change(text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.radar_set_source_enabled(text, boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.radar_set_kill_switch(boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.radar_set_collection_enabled(boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.radar_set_dry_run(boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.radar_add_manual_lead(text, text, text, text, text, text, text, text, timestamptz, timestamptz, boolean) TO authenticated;
 
 -- Verified audit seed. Every source starts OFF. Conditional/unusable rows are retained
 -- for editor visibility and manual retry, never scheduled collection.

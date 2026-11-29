@@ -22,6 +22,9 @@ describe("Bulletin radar proposal", () => {
     expect(sql).toContain("baseline_completed_at timestamptz");
     expect(sql).toContain("status IN ('new', 'seen', 'handled', 'dismissed')");
     expect(sql).toContain("baseline_item_count integer NOT NULL DEFAULT 0");
+    expect(sql).toContain("id               text PRIMARY KEY DEFAULT gen_random_uuid()::text");
+    expect(sql).toContain("deadline         timestamptz");
+    expect(sql).toContain("pillar           text NOT NULL");
   });
 
   it("creates the radar tables without a copied-prose field", () => {
@@ -62,6 +65,10 @@ describe("Bulletin radar proposal", () => {
     expect(sql).toContain("CREATE FUNCTION public.radar_review_change");
     expect(sql).toContain("CREATE FUNCTION public.radar_set_source_enabled");
     expect(sql).toContain("CREATE FUNCTION public.radar_set_kill_switch");
+    expect(sql).toContain("CREATE FUNCTION public.radar_set_collection_enabled");
+    expect(sql).toContain("CREATE FUNCTION public.radar_set_dry_run");
+    expect(sql).toContain("CREATE FUNCTION public.radar_add_manual_lead");
+    expect(sql).toContain("Unusable sources cannot be enabled");
     expect(sql).toContain("CREATE POLICY radar_editor_read");
     expect(sql).toContain("REVOKE ALL ON public.%I FROM authenticated, anon");
   });
