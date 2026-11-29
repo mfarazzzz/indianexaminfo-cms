@@ -97,7 +97,7 @@ export function buildFixtureItems(now = "2026-11-29T00:00:00.000Z"): RadarItem[]
   }));
 }
 
-function fixtureRun(): RadarRun {
+function fixtureRun(baselineItemCount = 0): RadarRun {
   const sourceRuns = audit.sources.map((source) => ({
     sourceId: source.id,
     status: source.usable ? "ok" as const : source.status === 0 ? "timeout" as const : "http_error" as const,
@@ -115,8 +115,10 @@ function fixtureRun(): RadarRun {
     status: "partial",
     dryRun: true,
     killSwitch: false,
+    baseline: true,
     requestCount: sourceRuns.length,
-    itemCount: sourceRuns.reduce((sum, row) => sum + row.itemCount, 0),
+    itemCount: 1,
+    baselineItemCount,
     errorCount: sourceRuns.filter((row) => row.errorCode).length,
     budgetExhausted: false,
     sources: sourceRuns,
@@ -136,12 +138,19 @@ function fixtureChanges(): RadarInboxData["changes"] {
 }
 
 export function buildFixtureInbox(): RadarInboxData {
+  const items = buildFixtureItems();
+  const freshIndex = items.findIndex((item) => item.official);
+  const fresh = { ...items[freshIndex], status: "new" as const, firstSeenAt: "2026-11-29T02:00:00.000Z", lastSeenAt: "2026-11-29T02:00:00.000Z" };
+  const baseline = items.filter((_, index) => index !== freshIndex).map((item) => ({ ...item, status: "seen" as const }));
   return {
-    items: buildFixtureItems(),
+    items: sortRadarItems([...baseline, fresh]),
     changes: fixtureChanges(),
-    runs: [fixtureRun()],
+    runs: [fixtureRun(baseline.length)],
     sources: RADAR_SOURCES,
     dismissedFingerprints: [],
-    lastVisitAt: "2026-11-28T00:00:00.000Z",
+    lastVisitAt: "2026-11-29T01:00:00.000Z",
+    baselineComplete: true,
+    existingPages: RADAR_EXISTING_PAGES,
+    trafficAvailable: false,
   };
 }

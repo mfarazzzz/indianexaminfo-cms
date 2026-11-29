@@ -12,16 +12,18 @@ function Location() {
   return <span data-testid="location">{location.pathname}{location.search}</span>;
 }
 
-function renderInbox(data = buildFixtureInbox()) {
+function renderInbox(data = buildFixtureInbox(), onAddLead = vi.fn()) {
   const onDismiss = vi.fn();
   return render(
     <MemoryRouter initialEntries={["/bulletin/radar"]}>
       <Routes>
-        <Route path="/bulletin/radar" element={<RadarInbox data={data} onDismiss={onDismiss} />} />
+        <Route path="/bulletin/radar" element={<RadarInbox data={data} onDismiss={onDismiss} onAddLead={onAddLead} />} />
         <Route path="/exams/new" element={<Location />} />
         <Route path="/vacancies/quick-add" element={<Location />} />
         <Route path="/exams/:id" element={<Location />} />
         <Route path="/vacancies/:id" element={<Location />} />
+        <Route path="/vacancies" element={<Location />} />
+        <Route path="/settings" element={<Location />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -35,6 +37,7 @@ describe("radar inbox", () => {
     expect(screen.getByText("New since last visit")).toBeInTheDocument();
     expect(screen.getByText("Collector health")).toBeInTheDocument();
     expect(screen.getByText(/errors 8/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /Baseline \(already there\)/ }));
     fireEvent.click(screen.getByRole("button", { name: "Show more" }));
     expect(screen.getAllByText(/unconfirmed - find the official notice/i).length).toBeGreaterThan(0);
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -55,10 +58,46 @@ describe("radar inbox", () => {
 
   it("caps the daily list and offers show more", () => {
     renderInbox();
+    fireEvent.click(screen.getByRole("tab", { name: /Baseline \(already there\)/ }));
     const initial = document.querySelectorAll("[data-radar-item]").length;
     expect(initial).toBe(25);
     fireEvent.click(screen.getByRole("button", { name: "Show more" }));
     expect(document.querySelectorAll("[data-radar-item]").length).toBeGreaterThan(25);
+  });
+
+  it("keeps baseline items separate from new and handled items", () => {
+    renderInbox();
+    expect(screen.getByRole("tab", { name: /Already handled \(0\)/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /Baseline \(already there\)/ }));
+    expect(document.querySelectorAll("[data-radar-item]").length).toBe(25);
+    expect(screen.getAllByText("Baseline (already there)").length).toBeGreaterThan(0);
+  });
+
+  it("adds a manual lead through the same inbox action", () => {
+    const onAddLead = vi.fn();
+    renderInbox(buildFixtureInbox(), onAddLead);
+    fireEvent.change(screen.getByLabelText("Title (optional if text is pasted)"), { target: { value: "UPSC Manual Notice 2026" } });
+    fireEvent.change(screen.getByLabelText("Notice link (optional for text-only leads)"), { target: { value: "https://upsc.gov.in/manual-notice.pdf" } });
+    fireEvent.change(screen.getByLabelText("Notice title/text"), { target: { value: "UPSC Manual Notice 2026\nDiscarded body prose." } });
+    fireEvent.click(screen.getByLabelText("I verified this lead comes from the selected official body"));
+    fireEvent.click(screen.getByRole("button", { name: "Add to inbox" }));
+    expect(onAddLead).toHaveBeenCalledWith(expect.objectContaining({
+      sourceId: "upsc",
+      title: "UPSC Manual Notice 2026",
+      url: "https://upsc.gov.in/manual-notice.pdf",
+      officialConfirmed: true,
+    }));
+    expect(screen.getByRole("status")).toHaveTextContent(/official source present/i);
+  });
+
+  it("shows exam eligibility and per-vacancy missing-link reasons", () => {
+    renderInbox();
+    const status = screen.getByRole("region", { name: "Page watch status" });
+    expect(status).toHaveTextContent("3 published exams have official links");
+    expect(status).toHaveTextContent("1 published vacancy needs an official link");
+    expect(status).toHaveTextContent("UP Health Department 108 Ambulance Driver 2026 — needs an official link");
+    fireEvent.click(within(status).getByRole("button", { name: "Open bulk-fill screen" }));
+    expect(screen.getByTestId("location").textContent).toBe("/vacancies");
   });
 
   it("opens the existing draft flow with source facts and never writes", () => {

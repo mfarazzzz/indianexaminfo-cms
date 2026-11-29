@@ -46,6 +46,39 @@ describe("radar collector", () => {
     expect(JSON.stringify(result.items)).not.toContain("<description>");
   });
 
+  it("records the first run as a silent baseline and only later items as new", async () => {
+    const oldItem = rss("SSC CGL 2026 Result", "https://ssc.gov.in/result.pdf");
+    const newItem = rss("SSC CGL 2026 Admit Card", "https://ssc.gov.in/admit-card.pdf");
+    const xml = (items: string) => `<?xml version="1.0"?><rss><channel>${items}</channel></rss>`;
+    const sourceRow = source("official", { feedUrl: "https://official.example/feed/" });
+    const first = await collectSources({
+      sources: [sourceRow],
+      fetchImpl: async (url: string) => response(url, xml(oldItem)),
+      sleepImpl: async () => {},
+      settings: { dryRun: true, minIntervalMs: 0 },
+      baseline: true,
+      now: "2026-11-29T00:00:00.000Z",
+    });
+    expect(first.run.baseline).toBe(true);
+    expect(first.run.itemCount).toBe(0);
+    expect(first.run.baselineItemCount).toBe(1);
+    expect(first.items[0].status).toBe("seen");
+    expect(first.dismissedFingerprints).toEqual([]);
+
+    const second = await collectSources({
+      sources: [sourceRow],
+      fetchImpl: async (url: string) => response(url, xml(oldItem + newItem)),
+      sleepImpl: async () => {},
+      settings: { dryRun: true, minIntervalMs: 0 },
+      previousItems: first.items,
+      now: "2026-11-29T01:00:00.000Z",
+    });
+    expect(second.run.itemCount).toBe(1);
+    expect(second.items.find((item) => item.title === "SSC CGL 2026 Result")?.status).toBe("seen");
+    expect(second.items.find((item) => item.title === "SSC CGL 2026 Admit Card")?.status).toBe("new");
+    expect(second.dismissedFingerprints).toEqual([]);
+  });
+
   it("stops immediately when the kill switch is on", async () => {
     const fetchImpl = vi.fn();
     const result = await collectSources({
@@ -263,6 +296,25 @@ describe("radar collector", () => {
     expect(result.run.status).toBe("killed");
     expect(result.run.killSwitch).toBe(true);
     expect(result.snapshots).toHaveLength(1);
+  });
+
+  it("can run the working exam watch without vacancy rows", async () => {
+    const pages: ExistingPage[] = [
+      { id: "exam", kind: "exam", slug: "exam", name: "Exam", pillar: "government-exam", officialUrl: "https://exam.example/", published: true, verified: true },
+      { id: "vacancy", kind: "vacancy", slug: "vacancy", name: "Vacancy", pillar: "sarkari-naukri", officialUrl: "https://vacancy.example/", published: true, verified: true },
+    ];
+    const fetchImpl = vi.fn(async (url: string) => response(url, `<main><h1>Notice</h1></main>`, "text/html"));
+    const result = await watchPages({
+      pages,
+      kind: "exam",
+      fetchImpl,
+      sleepImpl: async () => {},
+      settings: { dryRun: true, minIntervalMs: 0 },
+      now: "2026-11-29T00:00:00.000Z",
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(fetchImpl).toHaveBeenCalledWith("https://exam.example/");
+    expect(result.snapshots[0].pageKind).toBe("exam");
   });
 
   it("watches the highest-traffic top-20 pages first", async () => {

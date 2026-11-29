@@ -3,6 +3,7 @@ import type {
   RadarCollectResult,
   RadarFixtureResponse,
   RadarItem,
+  RadarPageKind,
   RadarPageSnapshot,
   RadarSettings,
   RadarSource,
@@ -21,10 +22,12 @@ export function collectSources(options: {
   existingPages?: ExistingPage[];
   previousItems?: RadarItem[];
   dismissedFingerprints?: string[];
+  baseline?: boolean;
 }): Promise<RadarCollectResult>;
 
 export function watchPages(options: {
   pages: ExistingPage[];
+  kind?: RadarPageKind;
   fetchImpl?: (url: string) => Promise<RadarFixtureResponse>;
   sleepImpl?: (ms: number) => Promise<void>;
   settings?: Partial<RadarSettings>;
@@ -35,4 +38,5 @@ export function watchPages(options: {
   previousSnapshots?: RadarPageSnapshot[];
   limit?: number;
   pageCheckEveryHours?: number;
+  baseline?: boolean;
 }): Promise<RadarWatchResult>;

@@ -1,11 +1,12 @@
 -- =============================================================================
 -- BULLETIN WEB RADAR — PROPOSAL ONLY — DO NOT APPLY WITHOUT OWNER APPROVAL
 -- =============================================================================
--- Live read-only preflight, 2026-11-28 UTC:
---   bulletin_rules / bulletin_editor_state / bulletin_signals = absent
+-- Live read-only preflight, 2026-11-29 UTC:
+--   all radar tables/functions = absent
 --   page_traffic = present, 0 rows; cron.job = absent
 --   pg_cron = absent; pg_net = present
---   published_exams=397; verified_exams=5; exams_with_official_website=401
+--   exams_total=404; published_exams=397; verified_exams=5
+--   exams_with_official_website=401; published_exams_with_official_website=394
 --   published_vacancies=361; verified_vacancies=0; vacancies_with_official_link=0
 --
 -- Deliberately excluded: PET/entity tables, ai_providers, ai_request_logs,
@@ -72,7 +73,8 @@ BEGIN
 END
 $radar_guard$;
 
--- One singleton row. Collection starts OFF; dry-run starts ON.
+-- One singleton row. Collection starts OFF; dry-run starts ON. The first successful
+-- collection is a silent baseline: items are stored as 'seen', never auto-dismissed.
 CREATE TABLE public.radar_settings (
   singleton              boolean PRIMARY KEY DEFAULT true CHECK (singleton),
   collection_enabled     boolean NOT NULL DEFAULT false,
@@ -84,6 +86,7 @@ CREATE TABLE public.radar_settings (
   max_sources_per_run    integer NOT NULL DEFAULT 8 CHECK (max_sources_per_run BETWEEN 1 AND 100),
   max_runtime_seconds    integer NOT NULL DEFAULT 120 CHECK (max_runtime_seconds BETWEEN 1 AND 150),
   min_interval_ms        integer NOT NULL DEFAULT 750 CHECK (min_interval_ms BETWEEN 0 AND 60000),
+  baseline_completed_at timestamptz,
   updated_at             timestamptz NOT NULL DEFAULT now(),
   updated_by             uuid
 );
@@ -125,7 +128,7 @@ CREATE TABLE public.radar_items (
   body_name        text,
   official         boolean NOT NULL DEFAULT false,
   usefulness_score integer NOT NULL DEFAULT 0,
-  status           text NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'handled', 'dismissed')),
+  status           text NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'seen', 'handled', 'dismissed')),
   first_seen_at    timestamptz NOT NULL DEFAULT now(),
   last_seen_at     timestamptz NOT NULL DEFAULT now(),
   handled_at       timestamptz,
@@ -199,8 +202,10 @@ CREATE TABLE public.radar_runs (
   status            text NOT NULL DEFAULT 'running' CHECK (status IN ('running', 'ok', 'partial', 'budget_exhausted', 'quota_exhausted', 'killed', 'failed')),
   dry_run           boolean NOT NULL,
   kill_switch       boolean NOT NULL,
+  baseline          boolean NOT NULL DEFAULT false,
   request_count     integer NOT NULL DEFAULT 0,
   item_count        integer NOT NULL DEFAULT 0,
+  baseline_item_count integer NOT NULL DEFAULT 0,
   error_count       integer NOT NULL DEFAULT 0,
   budget_exhausted  boolean NOT NULL DEFAULT false
 );

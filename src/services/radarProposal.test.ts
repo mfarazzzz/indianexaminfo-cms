@@ -19,6 +19,9 @@ describe("Bulletin radar proposal", () => {
     expect(sql).toContain("collection_enabled     boolean NOT NULL DEFAULT false");
     expect(sql).toContain("dry_run                boolean NOT NULL DEFAULT true");
     expect(sql).toContain("kill_switch            boolean NOT NULL DEFAULT false");
+    expect(sql).toContain("baseline_completed_at timestamptz");
+    expect(sql).toContain("status IN ('new', 'seen', 'handled', 'dismissed')");
+    expect(sql).toContain("baseline_item_count integer NOT NULL DEFAULT 0");
   });
 
   it("creates the radar tables without a copied-prose field", () => {

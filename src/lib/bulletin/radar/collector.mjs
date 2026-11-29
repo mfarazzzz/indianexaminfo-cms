@@ -27,7 +27,7 @@ const DEFAULT_SETTINGS = {
   minIntervalMs: 750,
 };
 
-function makeRun(now, settings, runId) {
+function makeRun(now, settings, runId, baseline = false) {
   return {
     id: runId ?? `radar-${Date.now()}`,
     startedAt: now,
@@ -35,8 +35,10 @@ function makeRun(now, settings, runId) {
     status: "running",
     dryRun: settings.dryRun,
     killSwitch: settings.killSwitch,
+    baseline,
     requestCount: 0,
     itemCount: 0,
+    baselineItemCount: 0,
     errorCount: 0,
     budgetExhausted: false,
     sources: [],
@@ -65,7 +67,7 @@ export async function collectSources(options) {
   const settings = { ...DEFAULT_SETTINGS, ...options.settings };
   const isKilled = () => settings.killSwitch || Boolean(options.isKillSwitch?.());
   const now = options.now ?? new Date().toISOString();
-  const run = makeRun(now, settings, options.runId);
+  const run = makeRun(now, settings, options.runId, options.baseline ?? false);
   const runtimeStarted = Date.now();
   const fetchImpl = options.fetchImpl ?? fetch;
   const sleepImpl = options.sleepImpl ?? ((ms) => new Promise((done) => setTimeout(done, ms)));
@@ -185,6 +187,7 @@ export async function collectSources(options) {
     now,
     dismissedFingerprints: options.dismissedFingerprints ?? [],
     previousItems: options.previousItems ?? [],
+    baseline: options.baseline ?? false,
   }).map((item) => {
     const match = matchExisting(item, pages);
     return { ...item, match, usefulnessScore: usefulnessScore(item, match, pages, now) };
@@ -194,6 +197,7 @@ export async function collectSources(options) {
   const freshFingerprints = new Set(fresh.map((item) => item.fingerprint));
   const items = sorted.filter((item) => item.status !== "new" || freshFingerprints.has(item.fingerprint));
   run.itemCount = fresh.length;
+  run.baselineItemCount = sorted.filter((item) => item.status === "seen").length;
   if (run.status === "running") run.status = run.errorCount > 0 ? "partial" : "ok";
   run.finishedAt = new Date().toISOString();
   return { run, items, dismissedFingerprints: options.dismissedFingerprints ?? [] };
@@ -203,7 +207,7 @@ export async function watchPages(options) {
   const settings = { ...DEFAULT_SETTINGS, ...options.settings };
   const isKilled = () => settings.killSwitch || Boolean(options.isKillSwitch?.());
   const now = options.now ?? new Date().toISOString();
-  const run = makeRun(now, settings, options.runId ?? `watch-${Date.now()}`);
+  const run = makeRun(now, settings, options.runId ?? `watch-${Date.now()}`, options.baseline ?? false);
   const runtimeStarted = Date.now();
   const fetchImpl = options.fetchImpl ?? fetch;
   const sleepImpl = options.sleepImpl ?? ((ms) => new Promise((done) => setTimeout(done, ms)));
@@ -215,6 +219,7 @@ export async function watchPages(options) {
   }
   const pageCheckEveryHours = options.pageCheckEveryHours ?? 24;
   const pages = rankWatchPages(options.pages.filter((page) => {
+    if (options.kind && page.kind !== options.kind) return false;
     if (!page.published || !page.officialUrl) return false;
     const snapshot = previous.get(`${page.kind}:${page.id}`);
     if (!snapshot) return true;

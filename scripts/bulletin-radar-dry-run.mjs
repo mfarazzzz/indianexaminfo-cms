@@ -17,6 +17,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const audit = JSON.parse(readFileSync(resolve(root, "qa/bulletin-radar/source-audit.json"), "utf8"));
 const argv = process.argv.slice(2);
 const live = argv.includes("--live");
+const baseline = argv.includes("--baseline");
 const limit = Number((argv.find((arg) => arg.startsWith("--limit=")) ?? "--limit=3").split("=")[1]);
 const killSwitch = process.env.RADAR_KILL_SWITCH === "true";
 const UA = "IndianExamInfoBulletinRadar/0.1 (read-only dry run; https://www.indianexaminfo.com/contact)";
@@ -63,13 +64,14 @@ function fixtureMode() {
     };
   }));
   const candidates = raw.filter((item) => !isNoiseCandidate(item.title, item.link, item.publishedAt, item.fromFeed, now));
-  const items = sortRadarItems(dedupeCandidates(candidates, { now }).map((item) => {
+  const items = sortRadarItems(dedupeCandidates(candidates, { now, baseline }).map((item) => {
     const match = matchExisting(item, pages);
     return { ...item, match, usefulnessScore: usefulnessScore(item, match, pages, now) };
   }));
   return {
     mode: "fixtures",
     dryRunNoWrites: true,
+    baseline,
     sources: audit.sources.length,
     rawCandidates: candidates.length,
     noiseRejected: raw.length - candidates.length,
@@ -85,6 +87,7 @@ function fixtureMode() {
       type: item.type,
       bodyName: item.bodyName,
       official: item.official,
+      status: item.status,
       trust: officialLabel(item),
       sources: item.sources.map((source) => source.sourceId),
       match: item.match,
@@ -105,6 +108,7 @@ async function liveMode() {
     settings: { dryRun: true, collectionEnabled: false, killSwitch, minIntervalMs: 750, maxSourcesPerRun: selected.length },
     existingPages: pages,
     now,
+    baseline,
     runId: `dry-run-${Date.now()}`,
     fetchImpl: async (url) => {
       const response = await fetch(url, {
@@ -126,6 +130,7 @@ async function liveMode() {
   return {
     mode: "live-dry-run",
     dryRunNoWrites: true,
+    baseline,
     killSwitch,
     userAgent: UA,
     duplicateSourceOccurrences,
@@ -138,6 +143,7 @@ async function liveMode() {
       type: item.type,
       bodyName: item.bodyName,
       official: item.official,
+      status: item.status,
       trust: officialLabel(item),
       sources: item.sources.map((source) => source.sourceId),
       match: item.match,

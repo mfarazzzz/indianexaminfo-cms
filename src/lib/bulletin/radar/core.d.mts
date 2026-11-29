@@ -31,6 +31,7 @@ export function dedupeCandidates(candidates: RadarCandidate[], options?: {
   now?: string;
   dismissedFingerprints?: string[];
   previousItems?: RadarItem[];
+  baseline?: boolean;
 }): RadarItem[];
 export function matchExisting(item: RadarItem, pages: ExistingPage[]): RadarItem["match"];
 export function usefulnessScore(item: RadarItem, match: RadarItem["match"], pages: ExistingPage[], now?: string): number;

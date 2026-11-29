@@ -347,7 +347,7 @@ export function dedupeCandidates(candidates, options = {}) {
 
   return groups.map((group) => {
     const ordered = [...group.candidates].sort((a, b) =>
-      Number(b.sourceKind === "official") - Number(a.sourceKind === "official")
+      Number(b.official ?? b.sourceKind === "official") - Number(a.official ?? a.sourceKind === "official")
       || String(a.publishedAt ?? "").localeCompare(String(b.publishedAt ?? "")),
     );
     const primary = ordered[0];
@@ -371,7 +371,7 @@ export function dedupeCandidates(candidates, options = {}) {
         title: candidate.title,
         link: normalizeUrl(candidate.link),
         publishedAt: candidate.publishedAt ?? null,
-        isOfficial: candidate.sourceKind === "official",
+        isOfficial: candidate.official ?? candidate.sourceKind === "official",
       });
     }
     const item = {
@@ -386,7 +386,7 @@ export function dedupeCandidates(candidates, options = {}) {
       pillar: guessPillar(primary.sourceBody, primary.title),
       official: sources.some((source) => source.isOfficial),
       usefulnessScore: 0,
-      status: dismissed.has(fingerprint) ? "dismissed" : old?.status ?? "new",
+      status: dismissed.has(fingerprint) ? "dismissed" : options.baseline ? "seen" : old?.status ?? "new",
       firstSeenAt: old?.firstSeenAt ?? now,
       lastSeenAt: now,
       sources,

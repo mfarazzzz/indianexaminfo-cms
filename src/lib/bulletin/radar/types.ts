@@ -19,7 +19,7 @@ export type RadarChangeType =
   | "corrigendum"
   | "notice_withdrawn"
   | "link_dead";
-export type RadarItemStatus = "new" | "handled" | "dismissed";
+export type RadarItemStatus = "new" | "seen" | "handled" | "dismissed";
 export type RadarChangeStatus = "new" | "reviewed" | "dismissed" | "applied";
 
 export interface RadarSource {
@@ -56,6 +56,7 @@ export interface RadarCandidate {
   link: string;
   publishedAt?: string | null;
   deadline?: string | null;
+  official?: boolean;
 }
 
 export interface RadarItemSource {
@@ -171,8 +172,10 @@ export interface RadarRun {
   status: "running" | "ok" | "partial" | "budget_exhausted" | "quota_exhausted" | "killed" | "failed";
   dryRun: boolean;
   killSwitch: boolean;
+  baseline: boolean;
   requestCount: number;
   itemCount: number;
+  baselineItemCount: number;
   errorCount: number;
   budgetExhausted: boolean;
   sources: RadarSourceRun[];
@@ -215,4 +218,7 @@ export interface RadarInboxData {
   sources: RadarSource[];
   dismissedFingerprints: string[];
   lastVisitAt: string;
+  baselineComplete: boolean;
+  existingPages: ExistingPage[];
+  trafficAvailable: boolean;
 }

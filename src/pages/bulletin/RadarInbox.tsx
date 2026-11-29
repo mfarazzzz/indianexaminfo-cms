@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { officialLabel, sortRadarItems } from "@/lib/bulletin/radar/core.mjs";
-import type { RadarChange, RadarChangeType, RadarInboxData, RadarItem, RadarItemType } from "@/lib/bulletin/radar/types";
+import { officialLabel, rankWatchPages, sortRadarItems } from "@/lib/bulletin/radar/core.mjs";
+import type { ManualLeadInput } from "@/lib/bulletin/radar/manualLead";
+import type { ExistingPage, RadarChange, RadarChangeType, RadarInboxData, RadarItem, RadarItemType, RadarSource } from "@/lib/bulletin/radar/types";
 
 const TYPE_LABELS: Record<RadarItemType, string> = {
   new_vacancy: "New vacancy",
@@ -24,6 +25,7 @@ export interface RadarInboxProps {
   data: RadarInboxData;
   onDismiss: (item: RadarItem) => void;
   onReviewChange?: (change: RadarChange) => void;
+  onAddLead: (input: ManualLeadInput) => void;
 }
 
 function draftHref(item: RadarItem) {
@@ -51,7 +53,7 @@ function SourceHealth({ data }: { data: RadarInboxData }) {
         </p>
       </div>
       <p className="mt-1 text-xs text-slate-500">
-        Requests {run.requestCount} · items {run.itemCount} · errors {run.errorCount} · kill switch {run.killSwitch ? "ON" : "OFF"} · budget exhausted {run.budgetExhausted ? "yes" : "no"}
+        Requests {run.requestCount} · new items {run.itemCount} · baseline items {run.baselineItemCount} · errors {run.errorCount} · kill switch {run.killSwitch ? "ON" : "OFF"} · budget exhausted {run.budgetExhausted ? "yes" : "no"}
       </p>
       {errors.length > 0 ? (
         <ul className="mt-3 space-y-1 text-xs text-slate-600">
@@ -62,6 +64,100 @@ function SourceHealth({ data }: { data: RadarInboxData }) {
           ))}
         </ul>
       ) : <p className="mt-2 text-xs text-slate-500">No source errors in the last run.</p>}
+    </section>
+  );
+}
+
+function ManualLeadForm({ sources, onAddLead }: { sources: RadarSource[]; onAddLead: (input: ManualLeadInput) => void }) {
+  const [sourceId, setSourceId] = useState(() => sources.find((source) => source.kind === "official")?.id ?? sources[0]?.id ?? "");
+  const [title, setTitle] = useState("");
+  const [url, setUrl] = useState("");
+  const [text, setText] = useState("");
+  const [officialConfirmed, setOfficialConfirmed] = useState(false);
+  const [message, setMessage] = useState("");
+  const selected = sources.find((source) => source.id === sourceId);
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    try {
+      onAddLead({ sourceId, title, url, text, officialConfirmed });
+      setTitle("");
+      setUrl("");
+      setText("");
+      setOfficialConfirmed(false);
+      setMessage(selected?.kind === "official" && officialConfirmed
+        ? "Lead added to the inbox with an official source present. Human verification is still required."
+        : "Lead added as unconfirmed. Find and verify the official notice before publishing.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Lead could not be added.");
+    }
+  };
+
+  return (
+    <section aria-label="Add a lead" className="rounded-lg border border-slate-200 bg-white p-4">
+      <h2 className="text-sm font-semibold text-slate-900">Add a lead</h2>
+      <p className="mt-1 text-xs text-slate-500">For a blocked official site, paste a notice link or title/text. Only the first line becomes the title; the rest is discarded and never stored.</p>
+      <form onSubmit={submit} className="mt-3 grid gap-3 sm:grid-cols-2">
+        <label className="text-xs text-slate-600">Lead source
+          <select value={sourceId} onChange={(event) => setSourceId(event.target.value)} className="mt-1 block w-full rounded border border-slate-200 px-2 py-2 text-sm">
+            {sources.map((source) => <option key={source.id} value={source.id}>{source.name} — {source.kind}</option>)}
+          </select>
+        </label>
+        <label className="text-xs text-slate-600">Title (optional if text is pasted)
+          <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={240} className="mt-1 block w-full rounded border border-slate-200 px-2 py-2 text-sm" />
+        </label>
+        <label className="text-xs text-slate-600 sm:col-span-2">Notice link (optional for text-only leads)
+          <input value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://" className="mt-1 block w-full rounded border border-slate-200 px-2 py-2 text-sm" />
+        </label>
+        <label className="text-xs text-slate-600 sm:col-span-2">Notice title/text
+          <textarea value={text} onChange={(event) => setText(event.target.value)} rows={3} className="mt-1 block w-full rounded border border-slate-200 px-2 py-2 text-sm" />
+        </label>
+        <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 sm:col-span-2">
+          <input type="checkbox" checked={officialConfirmed} onChange={(event) => setOfficialConfirmed(event.target.checked)} disabled={selected?.kind !== "official"} />
+          I verified this lead comes from the selected official body
+        </label>
+        <div className="sm:col-span-2">
+          <button type="submit" disabled={!sourceId || (!title.trim() && !text.trim() && !url.trim())} className="rounded bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            Add to inbox
+          </button>
+          {message && <p role="status" className="mt-2 text-xs text-slate-600">{message}</p>}
+        </div>
+      </form>
+    </section>
+  );
+}
+
+function WatchStatus({ pages, trafficAvailable }: { pages: ExistingPage[]; trafficAvailable: boolean }) {
+  const navigate = useNavigate();
+  const [visibleVacancies, setVisibleVacancies] = useState(25);
+  const examPages = pages.filter((page) => page.kind === "exam" && page.published && page.officialUrl);
+  const examPriority = rankWatchPages(examPages, 5);
+  const vacanciesNeedingLink = pages.filter((page) => page.kind === "vacancy" && page.published && !page.officialUrl);
+  return (
+    <section aria-label="Page watch status" className="rounded-lg border border-slate-200 bg-white p-4">
+      <h2 className="text-sm font-semibold text-slate-900">Exam watching first</h2>
+      <p className="mt-1 text-xs text-slate-600">{examPages.length} published exams have official links and are eligible for baseline/page watching.</p>
+      {examPriority.length > 0 && <p className="mt-1 text-xs text-slate-500">Priority: {examPriority.map((page) => page.name).join(" · ")}</p>}
+      <p className="mt-2 text-xs text-slate-600">Vacancy watching is quiet because {vacanciesNeedingLink.length} published {vacanciesNeedingLink.length === 1 ? "vacancy needs" : "vacancies need"} an official link.</p>
+      {vacanciesNeedingLink.length > 0 && (
+        <ul className="mt-2 divide-y divide-slate-100">
+          {vacanciesNeedingLink.slice(0, visibleVacancies).map((page) => (
+            <li key={`${page.kind}:${page.id}`} className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+              <span className="min-w-0 break-words text-slate-700">{page.name} — <strong>needs an official link</strong></span>
+              <button type="button" onClick={() => navigate("/vacancies")} className="font-semibold text-primary">Open bulk-fill screen</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {vacanciesNeedingLink.length > visibleVacancies && (
+        <button type="button" onClick={() => setVisibleVacancies((count) => count + 25)} className="mt-2 rounded border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">Show more vacancy rows</button>
+      )}
+      <p className="mt-3 text-xs text-slate-500">
+        {trafficAvailable
+          ? "Search Console traffic is available for top-pages-first ranking."
+          : "Traffic ranking is unavailable because page_traffic is empty. Import the Search Console Pages export in Settings → SEO."}
+      </p>
+      {!trafficAvailable && <button type="button" onClick={() => navigate("/settings")} className="mt-2 text-xs font-semibold text-primary">Open traffic import</button>}
     </section>
   );
 }
@@ -78,6 +174,8 @@ function ItemCard({
   onReviewChange?: (change: RadarChange) => void;
 }) {
   const navigate = useNavigate();
+  const officialSource = item.sources.find((source) => source.isOfficial);
+  const sourceHref = officialSource?.link ?? item.link;
   const affectedHref = item.match
     ? item.match.pageKind === "vacancy"
       ? `/vacancies/${item.match.pageId}`
@@ -91,6 +189,7 @@ function ItemCard({
           <p className="mt-0.5 text-xs text-slate-500">
             {TYPE_LABELS[item.type]} · {item.pillar} · {item.sources.map((source) => source.sourceRegion).filter((value, index, all) => all.indexOf(value) === index).join(", ")}
           </p>
+          {item.status === "seen" && <p className="mt-0.5 text-[11px] font-semibold text-slate-500">Baseline (already there)</p>}
         </div>
         <span className={`rounded px-2 py-1 text-[11px] font-semibold ${item.official ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>
           {officialLabel(item)}
@@ -112,7 +211,7 @@ function ItemCard({
       )}
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <a href={item.link} target="_blank" rel="noopener noreferrer" className="rounded border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+        <a href={sourceHref} target="_blank" rel="noopener noreferrer" className="rounded border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
           Open source
         </a>
         <button type="button" onClick={() => navigate(draftHref(item))} className="rounded border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
@@ -163,8 +262,8 @@ function ChangeReview({ change, onClose, onReview }: { change: RadarChange; onCl
   );
 }
 
-export function RadarInbox({ data, onDismiss, onReviewChange }: RadarInboxProps) {
-  const [tab, setTab] = useState<"new" | "not-on-portal" | "updates" | "handled">("new");
+export function RadarInbox({ data, onDismiss, onReviewChange, onAddLead }: RadarInboxProps) {
+  const [tab, setTab] = useState<"new" | "not-on-portal" | "updates" | "baseline" | "handled">("new");
   const [type, setType] = useState("");
   const [body, setBody] = useState("");
   const [pillar, setPillar] = useState("");
@@ -175,7 +274,8 @@ export function RadarInbox({ data, onDismiss, onReviewChange }: RadarInboxProps)
   const newSinceVisit = data.items.filter((item) => item.status === "new" && item.firstSeenAt > data.lastVisitAt);
   const notOnPortal = data.items.filter((item) => item.status === "new" && !item.match);
   const updates = data.items.filter((item) => item.status === "new" && item.match);
-  const handled = data.items.filter((item) => item.status !== "new");
+  const baseline = data.items.filter((item) => item.status === "seen");
+  const handled = data.items.filter((item) => item.status === "handled" || item.status === "dismissed");
   const bodies = [...new Set(data.sources.map((source) => source.body))].sort();
 
   const filtered = useMemo(() => {
@@ -185,7 +285,9 @@ export function RadarInbox({ data, onDismiss, onReviewChange }: RadarInboxProps)
         ? data.items.filter((item) => item.status === "new" && !item.match)
         : tab === "updates"
           ? data.items.filter((item) => item.status === "new" && item.match)
-          : data.items.filter((item) => item.status !== "new");
+          : tab === "baseline"
+            ? data.items.filter((item) => item.status === "seen")
+            : data.items.filter((item) => item.status === "handled" || item.status === "dismissed");
     return sortRadarItems(base.filter((item) =>
       (!type || item.type === type)
       && (!body || item.sources.some((source) => source.sourceBody === body))
@@ -205,11 +307,12 @@ export function RadarInbox({ data, onDismiss, onReviewChange }: RadarInboxProps)
         <p className="mt-0.5 text-xs text-slate-500">New and changed notices from across the web. Facts and links only; every action is human.</p>
       </header>
 
-      <section aria-label="Daily summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Daily summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {[
           ["New since last visit", newSinceVisit.length],
           ["Official-source items", data.items.filter((item) => item.official && item.status === "new").length],
           ["Unconfirmed items", data.items.filter((item) => !item.official && item.status === "new").length],
+          ["Baseline (already there)", baseline.length],
           ["Published pages affected", new Set(data.changes.filter((change) => change.status === "new").map((change) => `${change.pageKind}:${change.pageId}`)).size],
         ].map(([label, value]) => (
           <div key={String(label)} className="rounded-lg border border-slate-200 bg-white p-3">
@@ -220,6 +323,14 @@ export function RadarInbox({ data, onDismiss, onReviewChange }: RadarInboxProps)
       </section>
 
       <SourceHealth data={data} />
+      <WatchStatus pages={data.existingPages} trafficAvailable={data.trafficAvailable} />
+      <ManualLeadForm sources={data.sources} onAddLead={onAddLead} />
+
+      {!data.baselineComplete && (
+        <section role="status" className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-xs text-blue-900">
+          Baseline not complete. The first successful collection will be recorded as “seen” only; nothing will be auto-dismissed or shown as new.
+        </section>
+      )}
 
       {data.runs[0] && (data.runs[0].killSwitch || ["budget_exhausted", "quota_exhausted"].includes(data.runs[0].status)) && (
         <section role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
@@ -234,6 +345,7 @@ export function RadarInbox({ data, onDismiss, onReviewChange }: RadarInboxProps)
           ["new", `New since last visit (${newSinceVisit.length})`],
           ["not-on-portal", `Not on our portal (${notOnPortal.length})`],
           ["updates", `Updates to existing (${updates.length})`],
+          ["baseline", `Baseline (already there) (${baseline.length})`],
           ["handled", `Already handled (${handled.length})`],
         ].map(([value, label]) => (
           <button key={String(value)} type="button" role="tab" aria-selected={tab === value} onClick={() => { setTab(value as typeof tab); setVisibleCount(25); }} className={`rounded border px-3 py-2 text-xs font-semibold ${tab === value ? "border-primary bg-primary text-white" : "border-slate-200 bg-white text-slate-700"}`}>
