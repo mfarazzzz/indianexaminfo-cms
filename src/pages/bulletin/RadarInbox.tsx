@@ -25,7 +25,7 @@ export interface RadarInboxProps {
   data: RadarInboxData;
   onDismiss: (item: RadarItem) => void;
   onReviewChange?: (change: RadarChange) => void;
-  onAddLead: (input: ManualLeadInput) => void;
+  onAddLead: (input: ManualLeadInput) => void | Promise<void>;
 }
 
 function draftHref(item: RadarItem) {
@@ -68,7 +68,7 @@ function SourceHealth({ data }: { data: RadarInboxData }) {
   );
 }
 
-function ManualLeadForm({ sources, onAddLead }: { sources: RadarSource[]; onAddLead: (input: ManualLeadInput) => void }) {
+function ManualLeadForm({ sources, onAddLead }: { sources: RadarSource[]; onAddLead: (input: ManualLeadInput) => void | Promise<void> }) {
   const [sourceId, setSourceId] = useState(() => sources.find((source) => source.kind === "official")?.id ?? sources[0]?.id ?? "");
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
@@ -77,10 +77,10 @@ function ManualLeadForm({ sources, onAddLead }: { sources: RadarSource[]; onAddL
   const [message, setMessage] = useState("");
   const selected = sources.find((source) => source.id === sourceId);
 
-  const submit = (event: React.FormEvent) => {
+  const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     try {
-      onAddLead({ sourceId, title, url, text, officialConfirmed });
+      await onAddLead({ sourceId, title, url, text, officialConfirmed });
       setTitle("");
       setUrl("");
       setText("");

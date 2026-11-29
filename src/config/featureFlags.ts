@@ -15,7 +15,7 @@
  * This is a SOURCE constant, not an environment variable — changing it requires a CMS rebuild
  * (Vite inlines it at build time). The owner's standing rule: no automated UI/deploy by me.
  */
-export const FEATURE_FLAGS: Record<"SOCIAL_QUEUE" | "VERIFY_MODE", boolean> = {
+export const FEATURE_FLAGS: Record<"SOCIAL_QUEUE" | "VERIFY_MODE" | "RADAR_LIVE", boolean> = {
   SOCIAL_QUEUE: true,
   /**
    * V1 (owner batch 12): slice B1 of docs/design/verify-mode.md — a Verify panel in
@@ -29,6 +29,11 @@ export const FEATURE_FLAGS: Record<"SOCIAL_QUEUE" | "VERIFY_MODE", boolean> = {
    * rendered (see EntranceExamEditorPage).
    */
   VERIFY_MODE: false,
+  /**
+   * Live radar tables and the collector are not approved/applied yet. OFF keeps the
+   * Bulletin radar route on saved fixtures; no database or Edge call is made.
+   */
+  RADAR_LIVE: false,
 };
 
 /** Read a flag without letting a typo silently disable a feature. */

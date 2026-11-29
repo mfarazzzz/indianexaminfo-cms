@@ -73,7 +73,7 @@ describe("radar inbox", () => {
     expect(screen.getAllByText("Baseline (already there)").length).toBeGreaterThan(0);
   });
 
-  it("adds a manual lead through the same inbox action", () => {
+  it("adds a manual lead through the same inbox action", async () => {
     const onAddLead = vi.fn();
     renderInbox(buildFixtureInbox(), onAddLead);
     fireEvent.change(screen.getByLabelText("Title (optional if text is pasted)"), { target: { value: "UPSC Manual Notice 2026" } });
@@ -87,7 +87,7 @@ describe("radar inbox", () => {
       url: "https://upsc.gov.in/manual-notice.pdf",
       officialConfirmed: true,
     }));
-    expect(screen.getByRole("status")).toHaveTextContent(/official source present/i);
+    expect(await screen.findByRole("status")).toHaveTextContent(/official source present/i);
   });
 
   it("shows exam eligibility and per-vacancy missing-link reasons", () => {

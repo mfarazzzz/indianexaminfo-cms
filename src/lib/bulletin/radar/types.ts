@@ -221,4 +221,6 @@ export interface RadarInboxData {
   baselineComplete: boolean;
   existingPages: ExistingPage[];
   trafficAvailable: boolean;
+  settings: RadarSettings;
+  requestsUsedToday: number;
 }

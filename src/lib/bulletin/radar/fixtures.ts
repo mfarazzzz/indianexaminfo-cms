@@ -152,5 +152,17 @@ export function buildFixtureInbox(): RadarInboxData {
     baselineComplete: true,
     existingPages: RADAR_EXISTING_PAGES,
     trafficAvailable: false,
+    settings: {
+      killSwitch: false,
+      dryRun: true,
+      collectionEnabled: false,
+      dailyRequestBudget: 2500,
+      perRunRequestBudget: 150,
+      dailyItemCap: 25,
+      maxSourcesPerRun: 8,
+      maxRuntimeSeconds: 120,
+      minIntervalMs: 750,
+    },
+    requestsUsedToday: 0,
   };
 }
