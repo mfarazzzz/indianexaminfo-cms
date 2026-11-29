@@ -1,0 +1,174 @@
+{
+  "capturedAt": "2026-11-29T05:06:11.708Z",
+  "userAgent": "IndianExamInfoBulletinRadar/0.1 (read-only source recheck; https://www.indianexaminfo.com/contact)",
+  "sources": [
+    {
+      "id": "upsc",
+      "name": "UPSC",
+      "url": "https://upsc.gov.in/",
+      "checkedAt": "2026-11-29T05:04:27.500Z",
+      "status": 403,
+      "finalUrl": "https://www.upsc.gov.in/",
+      "contentType": "text/html",
+      "durationMs": 1063,
+      "error": null,
+      "causeCode": "",
+      "robots": {
+        "status": 403,
+        "url": "https://www.upsc.gov.in/robots.txt",
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "diagnosis": {
+        "classification": "edge_or_datacenter_block_suspected",
+        "proven": false,
+        "note": "HTTP 403 without an applicable robots disallow; WAF/geolocation/datacenter blocking is consistent with the result but not proven from one environment."
+      },
+      "snapshotItems": []
+    },
+    {
+      "id": "upsssc",
+      "name": "UPSSSC",
+      "url": "https://upsssc.gov.in/",
+      "checkedAt": "2026-11-29T05:04:29.387Z",
+      "status": 0,
+      "finalUrl": "https://upsssc.gov.in/",
+      "contentType": "",
+      "durationMs": 237,
+      "error": "network request failed",
+      "causeCode": "ERR_SSL_UNSAFE_LEGACY_RENEGOTIATION_DISABLED",
+      "robots": {
+        "status": 0,
+        "url": "https://upsssc.gov.in/robots.txt",
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "diagnosis": {
+        "classification": "network_failure_unknown",
+        "proven": false,
+        "note": "Network/TLS failure (ERR_SSL_UNSAFE_LEGACY_RENEGOTIATION_DISABLED); outage and datacenter blocking remain unproven."
+      },
+      "snapshotItems": []
+    },
+    {
+      "id": "rsmssb",
+      "name": "RSMSSB",
+      "url": "https://rsmssb.rajasthan.gov.in/",
+      "checkedAt": "2026-11-29T05:04:31.556Z",
+      "status": 0,
+      "finalUrl": "https://rsmssb.rajasthan.gov.in/",
+      "contentType": "",
+      "durationMs": 360,
+      "error": "network request failed",
+      "causeCode": "ERR_SSL_UNSAFE_LEGACY_RENEGOTIATION_DISABLED",
+      "robots": {
+        "status": 0,
+        "url": "https://rsmssb.rajasthan.gov.in/robots.txt",
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "diagnosis": {
+        "classification": "network_failure_unknown",
+        "proven": false,
+        "note": "Network/TLS failure (ERR_SSL_UNSAFE_LEGACY_RENEGOTIATION_DISABLED); outage and datacenter blocking remain unproven."
+      },
+      "snapshotItems": []
+    },
+    {
+      "id": "cbse",
+      "name": "CBSE",
+      "url": "https://www.cbse.gov.in/",
+      "checkedAt": "2026-11-29T05:04:33.937Z",
+      "status": 403,
+      "finalUrl": "https://www.cbse.gov.in/",
+      "contentType": "text/html",
+      "durationMs": 465,
+      "error": null,
+      "causeCode": "",
+      "robots": {
+        "status": 403,
+        "url": "https://www.cbse.gov.in/robots.txt",
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "diagnosis": {
+        "classification": "edge_or_datacenter_block_suspected",
+        "proven": false,
+        "note": "HTTP 403 without an applicable robots disallow; WAF/geolocation/datacenter blocking is consistent with the result but not proven from one environment."
+      },
+      "snapshotItems": []
+    },
+    {
+      "id": "mpbse",
+      "name": "MPBSE",
+      "url": "https://mpbse.nic.in/",
+      "checkedAt": "2026-11-29T05:04:56.658Z",
+      "status": 0,
+      "finalUrl": "https://mpbse.nic.in/",
+      "contentType": "",
+      "durationMs": 10623,
+      "error": "request timed out",
+      "causeCode": "UND_ERR_CONNECT_TIMEOUT",
+      "robots": {
+        "status": 0,
+        "url": "https://mpbse.nic.in/robots.txt",
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "diagnosis": {
+        "classification": "timeout_outage_or_network_unknown",
+        "proven": false,
+        "note": "Request timed out; outage, route failure and datacenter blocking cannot be distinguished from one environment."
+      },
+      "snapshotItems": []
+    },
+    {
+      "id": "up-police",
+      "name": "UP Police",
+      "url": "https://uppolice.gov.in/",
+      "checkedAt": "2026-11-29T05:05:48.215Z",
+      "status": 0,
+      "finalUrl": "https://uppolice.gov.in/",
+      "contentType": "",
+      "durationMs": 25006,
+      "error": "request timed out",
+      "causeCode": "23",
+      "robots": {
+        "status": 0,
+        "url": "https://uppolice.gov.in/robots.txt",
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "diagnosis": {
+        "classification": "timeout_outage_or_network_unknown",
+        "proven": false,
+        "note": "Request timed out; outage, route failure and datacenter blocking cannot be distinguished from one environment."
+      },
+      "snapshotItems": []
+    },
+    {
+      "id": "employment-news",
+      "name": "Employment News",
+      "url": "https://employmentnews.gov.in/",
+      "checkedAt": "2026-11-29T05:06:10.942Z",
+      "status": 0,
+      "finalUrl": "https://employmentnews.gov.in/",
+      "contentType": "",
+      "durationMs": 10615,
+      "error": "request timed out",
+      "causeCode": "UND_ERR_CONNECT_TIMEOUT",
+      "robots": {
+        "status": 0,
+        "url": "https://employmentnews.gov.in/robots.txt",
+        "applicableRules": [],
+        "disallowAll": false
+      },
+      "diagnosis": {
+        "classification": "timeout_outage_or_network_unknown",
+        "proven": false,
+        "note": "Request timed out; outage, route failure and datacenter blocking cannot be distinguished from one environment."
+      },
+      "snapshotItems": []
+    }
+  ]
+}

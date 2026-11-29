@@ -1,0 +1,369 @@
+{
+  "capturedAt": "2026-11-29T05:06:32.790Z",
+  "userAgent": "IndianExamInfoBulletinRadar/0.1 (read-only source recheck; https://www.indianexaminfo.com/contact)",
+  "service": "Google News RSS search",
+  "robots": {
+    "status": 200,
+    "url": "https://news.google.com/robots.txt",
+    "applicableRules": [
+      "Disallow: /",
+      "Allow: /$",
+      "Allow: /?",
+      "Allow: /home$",
+      "Allow: /home?",
+      "Allow: /home/",
+      "Allow: /nwshp$",
+      "Allow: /topics/",
+      "Allow: /publications/",
+      "Allow: /stories/",
+      "Allow: /swg/",
+      "Allow: /about$",
+      "Allow: /about?",
+      "Allow: /about/"
+    ],
+    "disallowAll": true
+  },
+  "terms": {
+    "status": 200,
+    "url": "https://policies.google.com/terms",
+    "keywords": ["automated", "automatic", "scrap", "robot"],
+    "explicitProhibition": true
+  },
+  "use": "not usable for automated collection: applicable robots rules block /rss/search and Google terms contain automated-access restrictions; explicit Google permission and owner approval would be required. News/search items are never official proof.",
+  "feeds": [
+    {
+      "id": "upsc-notification",
+      "query": "UPSC exam notification",
+      "url": "https://news.google.com/rss/search?q=UPSC+exam+notification&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "checkedAt": "2026-11-29T05:06:19.457Z",
+      "status": 429,
+      "finalUrl": "https://news.google.com/rss/search?q=UPSC+exam+notification&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "contentType": "text/html; charset=UTF-8",
+      "error": null,
+      "causeCode": "",
+      "sampleItems": [],
+      "discoveryOnly": true,
+      "officialProof": false
+    },
+    {
+      "id": "cbse-result",
+      "query": "CBSE board result",
+      "url": "https://news.google.com/rss/search?q=CBSE+board+result&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "checkedAt": "2026-11-29T05:06:21.394Z",
+      "status": 200,
+      "finalUrl": "https://news.google.com/rss/search?q=CBSE+board+result&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "contentType": "application/xml; charset=utf-8",
+      "error": null,
+      "causeCode": "",
+      "sampleItems": [
+        {
+          "title": "“What is going on in CBSE?” Class 10 students grow anxious as second board result delay stretches to 50 d - The Times of India",
+          "link": "https://news.google.com/rss/articles/CBMijwJBVV95cUxOclRlZzhNWV9nemZSekdNSkdzd21SZnlCRlFsZ0ZGU3Y1cWRkUzVQU01rQUY2dTVlX0ptbDMwYmR3UkdKUV9HbklKUkxzZXo0YnExTzM4WXZ5RVZGSzVEMk1iVEVaZkhsdTExd0JVVlFUZlB4b081SGZsdV83NE4yUlg1WkxiYjFqLU1UOVFEbk52ZVF3Rnd4ckhwSDRDQVNZalFfS3lUTTRGZnNrYmctSERpYmQydk5Vc09yUzdwWmRRZGwwSzFIU0psZHU3aW8yRm1rQ0JrMGgtY3RTc3FpbGNhT1NGYkJzYTJ3Q3B6X0xVamRfdHR0MEZWUURxRlloMmljYm5PamFiYWFzS0Uw0gGUAkFVX3lxTE9KWGJrM1U3SjFIX1VCY3BnNDVlOHVZVlFJb1RLSmFGc1ltWjZHYjlDX0lMcktJSUFzUDd2OTNTaTg0VlMtRi1QMEFDQVlGVUFSTlhpcWJUaDJDdUZHMTlGeFI2d0pGVEloTm52ZEpkb1hfTHMzekh2ZnVMMGpza2JnMElWT0lYZE1fcm9obU1veU4tcVYyQVpaZlJwdUNFaEVGdlQwbEZ4SDBId2hGaWZTU3ZhRlh0Wl82TE9IbW0xalFKZmR6dm1VLXRUQ2hiU29SOUE1dENUTTFVTkhPUE1LaGNCYWpuT1UtVWRmanZkbVNoZllXS0hVTkxFU1kwaGpibllaNlI4UjZENnh2dzlwR0M5WQ?oc=5",
+          "date": "2026-07-09T07:00:00.000Z"
+        },
+        {
+          "title": "WB HS 3rd Semester Result 2026-27 Roll Number Wise - Check Result Link - Careers360",
+          "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPR0hoVmtvSUZqdGptSTB3NEx4d0RIbGdheFRacXVSaTJlZksyWU5yQjBJZm1OdjBQekYwSVN1aDlUSW11TGJSZXZEN0pFOXNFcUhKTUNZLTJ0SEdIWjB6eUlCeG1ncEVXZnRHQVF2VExMVkc1S2RiUWRSeGlGR083Zm9xWURHakV3eDZpWEFWdHpYXy1uTHBiTVZER3I?oc=5",
+          "date": "2026-11-27T05:32:00.000Z"
+        },
+        {
+          "title": "52 days on, has CBSE forgotten the Class 10 second board result 2026? - India Today",
+          "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQeFB2ZzRGSnhSWGx0cG5xT21uem44VVR5cXBHQ0lzcGZMUHVRZFNtcTFNNk1RTnR1V0x3STlZd1g5SDNjOGowY3ZmNUlrUnNVWnNGaDZWcFZXTUZUQTBiQ29fajJlcnJfUnN3UGl6WHB5eEIzWnpXbWNUUUdfSFBHY2kxZXJXRGhsV2tsUzZIVmExT0NpUXBvSTNyZXQ3ZTY0V2xIdWhPMXhSbzVBeVlKa291RW4yTE56akJWaWZla0IzTUdtMlo3cUdSRE5qUjB5TXfSAdcBQVVfeXFMUDlBMkhfOWllTHhZbHFKZUx3RmRpeElac2ZmdllIUWx0azRxVDhNdzZkSFNab0JVXzB6Zm9IR2dZV0tJRVV5M2JDXzJ2c2k2OW9ObWJuWE16aENrUHgtdnNNSjRUOVd0bWhGUmh3T05OTUZVaVZNX0t4c1pCTzVINUZ2ZlVQanI1aXMtTU9kWW9fNmVGSndGS28xYjdQbS1JREZjRUxZZEJ1Tml0LUI2R3BZODdNN0JHdkoxQTJpWS1ibGcxRTNDbzl6dm9GTllOcnFwajN2QTA?oc=5",
+          "date": "2026-07-13T07:00:00.000Z"
+        },
+        {
+          "title": "CBSE Class 10th Second Board Result 2026: Check Result Online Here - Jagran Josh",
+          "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNUmo1WHc2c2NLLVJ5NmtIOVRkVHAtWWN5dXJvSzZQZVFuaXBOVFAzUC1pMUFYTnhlclF3SEFKanVMa1M3QjJ4Z2JnU1F5WGk4ZEhTbG1IR21Id3RQbUxLLXZoZ2lta3VORE04ZmNJQTVGblhjdFlfSGxXN1VLSVBiLdIBhwFBVV95cUxNZXRJTjZjMG9vOEtVTlVHeWVCVVY0NEtHeWJsTExJXzN3RV96ckM4ZWRJVG5EU0E2NVdnR1hVNk1LaFJ1WEFvX1c0RGpLWUljTThWMS02UTlaNEhqSUUxQ1lmRENNOWVqcnFkaThvTE0zTlBVNzk0ME9CcGZmNE1yUEsxaWdIMms?oc=5",
+          "date": "2026-07-20T07:00:00.000Z"
+        },
+        {
+          "title": "CBSE Class 12 Supplementary Result 2026 soon at cbse.gov.in, know more - Business Standard",
+          "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOR090MkxOczQ4ZEJwb1ZMY3o1ZHNYZllQLXU5WjZpSDlMNUFzak1mN2VMeTNKNkVPcGFJNzBJNUVDYXZodEwtOU9sZDhhTnpnemduODlrMWsweklPcnd6SjRzOF9LQ0l0cjk3MDFMdlFZUHpYZlZDSDVGbF9qNFpJSGs2ZWphYmdQVi1WVjZQczBMYXhkOFVxMFpKcjNSMDdYQU5oaXBMQmxhSFlGX0FQY2VXUWd0UHpVb0hKaVJYTkU4UUnSAcgBQVVfeXFMUENPWC1MV3ptajg4ZjNJOWhKNHVQU0ZlY3RxWVFueFVEU2lwQ2xzX1dxWDZrX1MzN0gyVHR2V25QbnVxMzNQaHo2RHRZNUFEbzlsRHgzVXhBQXhpODFpb1lDV0NEU1E1eVFCa08xSzNCbnB0c1U0aGlTQ01SUTE3dUMtOUxwdm5OUkswXzRrSzN0SjlQZUVBTFZRUnUtUl94YjR1TGdVVDU4Tmx5NnptM2ZIOS1XNVBYOEEyOGV6NU12ZXM3SjE4YWU?oc=5",
+          "date": "2026-08-05T07:00:00.000Z"
+        }
+      ],
+      "discoveryOnly": true,
+      "officialProof": false
+    },
+    {
+      "id": "upsssc-vacancy",
+      "query": "UPSSSC vacancy",
+      "url": "https://news.google.com/rss/search?q=UPSSSC+vacancy&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "checkedAt": "2026-11-29T05:06:22.673Z",
+      "status": 200,
+      "finalUrl": "https://news.google.com/rss/search?q=UPSSSC+vacancy&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "contentType": "application/xml; charset=utf-8",
+      "error": null,
+      "causeCode": "",
+      "sampleItems": [
+        {
+          "title": "UPSSSC Inter Level Recruitment 2026 Notification Out For 1784 Posts, Apply Online Starts - Adda247",
+          "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9wMEZXcmt0YzhOb3g2M2JxQWdNM2ZmUkR0UWM0YlA0c3R2Ykc4UUZkMXRIQkZEQnozZkc1V0xsZkk1eWZYQk11ZFhnTjZraVA1Z29XaFdVSXNjVUZwRjFuN1dXRW1mdmlmUFNoUjJGSFdnZkxRX1ZfZQ?oc=5",
+          "date": "2026-11-10T08:00:00.000Z"
+        },
+        {
+          "title": "UPSSSC Inter Level Recruitment 2026: Notification Out for 1784 Posts; Check Apply Online & Eligibility Here - Jagran Josh",
+          "link": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxOa0N2TlozQ3ZFUlRTS2I3N3I3YWpMcFZjNUlCai1Od3dVRi1ILVZzUV9nV2VQYWdhaU5jNU1LWGxkQVJuZDcwQzBtWklXWEgzTktLTjJfaThCc3NwS0Ewc04yM0lBYloyZ2xlUzJadzhMUGEwRTFQaGN3M3Q2OFMzdlZod3RoUy10X3hOSUZ5MkN4UGlvUnM1aG1ua0hPZTMwUjVOUXBMTFFfZFR6TzR1Um1USVE3X21JaGtCRG8xX01yS1V3MzZiZFJzbl9sODlKU0poaFdZTzBDcEhMWlVCaGlhRHd4N1YtUzIxZNIB8wFBVV95cUxQRjlGS25wcV84OTVFTFdZRnFjQVpDWG4zbnFwcWtfM0U5TjNacnNTVllsR0lwSXhwdmlxRllrNU1uWmJ1OHhHdzJ3cWNTaFQ2ZnpVOGxWQzdpMzM2aWkwaU1aam5vRlZ3eWQ5UlpMOFlXYTdoWDNmSDVIakRSX1prZGdjaFFEbTNmd1lueDhwTEVoSGpyOW1BZHkyV1l3WThuWFp5UHc5bld5Ry1vcXVhdXZDRGNKVElDa2tJTWxtMzFhd1BQRWVsdmxMOFF4WEdkQjlWbk9obHpDUHhPNHpLSHZRSzlHeml3WHlqcGFOSUNoVkU?oc=5",
+          "date": "2026-10-16T07:00:00.000Z"
+        },
+        {
+          "title": "UPSSSC Cane Supervisor Admit Card 2026 Out at upsssc.gov.in, Download गन्ना पर्यवेक्षक हॉल टिकट PDF - Adda247",
+          "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5WYzdnWFpjLXk2bmpaTFhZTTc1TzljZUtzR2NTQ05WM0tkYWpfeEpPa0dIaldFOE9JTjhCUmZ3dEVFVGZHaEcyR3Z4OU5GNGhRRHlfaWpYQWtFemN4MGhhT1dSRU56STl3X3c3d0ZnUEs5WmRMUElTcy10bWk?oc=5",
+          "date": "2026-11-25T09:50:59.000Z"
+        },
+        {
+          "title": "UPSSSC Lower PCS Recruitment 2026: Vacancy Increased to 2,516 Posts, Application Deadline Extended - StudyIQ",
+          "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5Hc1NuN19rTzY3RUg5YlZZRkt3ZmFOa19kdk9GaWNycVhHcWZ1OHdfd2Y5TnVzb0JTV2ozcEUxLV92d2pBdmNrOGR2b3ZEVDNjMkZCQ0xTUHk3SmllVnZIYi14Tk03SWlubFVYWTdsZkNOWTZHdlE?oc=5",
+          "date": "2026-06-19T07:00:00.000Z"
+        },
+        {
+          "title": "UPSSSC Inter Level Vacancy 2026 Notification Out for 1,784 Posts, Check Eligibility and Application Dates - PW",
+          "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9vQzVOcERGOVVncktkZ1c5NFR3WnpRRWVMYTlPRDBrWEN2NUFYbWFBWGU3Sk9Rbkg4VWtGb3lCSUlzMjE3UTFNQXM0dU5PT0tvTVpZTXhISVpubVh2ZWpQYXhMd2hBY211c3Z1X3U0TUZiZjRpSlI2VDZUNjg1UQ?oc=5",
+          "date": "2026-10-16T07:00:00.000Z"
+        }
+      ],
+      "discoveryOnly": true,
+      "officialProof": false
+    },
+    {
+      "id": "rsmssb-result",
+      "query": "RSMSSB result",
+      "url": "https://news.google.com/rss/search?q=RSMSSB+result&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "checkedAt": "2026-11-29T05:06:24.371Z",
+      "status": 200,
+      "finalUrl": "https://news.google.com/rss/search?q=RSMSSB+result&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "contentType": "application/xml; charset=utf-8",
+      "error": null,
+      "causeCode": "",
+      "sampleItems": [
+        {
+          "title": "RSSB Stenographer Final Result 2026 Released at rssb.rajasthan.gov.in, Download Merit List PDF Here - Jagran Josh",
+          "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPNGVLSEVPejluNDRMbWZ4TGdlVlpjNV90cXlDN1BWX3FWN1dHeGdqZ2lvSXI3elJCT3RsSnhaWmNVYjAtb3BzV3NxQWhvTlBTMDVaRmR3dXVPRWFFelFyZUx1Wm12MEd0QUo2UlBUd3FKTnRZMmZ2TkRwQ3FKOWVTLTdRQmlNU2dnNjd1RkZLUjMwTGlTdHlXVExZcjhGUzhKN3g3MWpKNWoyelA4ZzBDRW5DZFNQZVRHU0NSNGRMd1ZwOXJwc1RQQ0NWay1LQ3ozNFNCOFdXY1BaaFU3dXlYedIB5wFBVV95cUxOZVJySnZfZmM3MWpBTFlOWXVSVk91UkdVODVtNWRkbVdmakxyeUdnc01ELXdYYS1VTmZtWjJZMFQ0UWVYSnBrVDNGMkRYNmdfdTlpUmF1LXczaDNuSmJHNzhZZDJQbkQzSG9aaXlyZXJHMHFVVHBSbWJGOFFZNUctSzV5UDZuNmNRN2p2RVVtcmY4TERqZE9nTFQ3X1RWVnlqZl9rbURTVFJzaV9rcElJdHpuTi1IcmJpMmd3TUZQcmxMVjhOWFZVVUNNQ2R6aHZiZllLSF9fbWxRWDFfQmpfSXYtZmRTQk0?oc=5",
+          "date": "2026-08-17T07:00:00.000Z"
+        },
+        {
+          "title": "RSMSSB Agriculture Supervisor Result 2026 declared at rssb.rajasthan.gov.in; check steps to download - The Times of India",
+          "link": "https://news.google.com/rss/articles/CBMihwJBVV95cUxNZ2lyN2xkY0FSRzhuVFBMck02TmVXNnZHOHNEaUVPS1A5bk9ZeEhibmRwVU1LeklEY0RpdkUxOWFOLTQyRDJvVHFtSUtfQkZYZ3VST0NvalNGejkyUm1qRVhYZmJxVzV2TE5kWGl0bkllVUQwTGlUQmFDOWRGSkcyYW52NFR1bHNoczVOTGsySEZvSHFrVEF1NFBfVTlQa0Zqd2hRUmVqeENlbXp3bU1xQ3FBZG9oa09WVDdqVV84UE9BSU9QZjVrOEoxWHFfa2xkWG55enJPaW9wVTJ4Ri1zUndXcjVraVcyQ1JWYThlYTlGdF91dFR3NXpBLTFwLTk2R3owVlVvUdIBjAJBVV95cUxOVGxDR3VxRUhQUVBqR3FZbnpxZ0J1OEtXY2ZPc2JWOGsyWkNVNFdkci1HOXhYSWlmTmp1a0RiWWltSks4RzRLSlUxazd2UTZ6MVMxWUVmTE9KNDJMVE5LaE1qWjE3VHFad01KTlhPalRsQVZ5NUJpeGJaQndqWm9wQ0VuandSR2JHcDFxVHBMVXZrTXZlVGRONDVJb2I3UDE3QWpMM1k1X3Zpc0VSRXQzRmlJZlJBWHp2X0FKalRwQTVKNDgtemJZWjBPM3JtRlFYbGFuVzQ1ak5pTzNCdkJrZG1DanRBSmtMRlFWTlJaYXRwdWdfOW9QYWZRMUhjSlBwajVpekRiZ2J0UUFr?oc=5",
+          "date": "2026-06-23T07:00:00.000Z"
+        },
+        {
+          "title": "RSSB Basic Computer Instructor Result 2026 Out at rssb.rajasthan.gov.in, Download Cut Off & Merit List PDF - Adda247",
+          "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOaHpwbkNFNXR6bEJsRDBET21uZkNQTU9EdVp2Wk52MU41c0wzTGJacU1sa0I3TlJaRUlCc21UT1g1RWR1aG5xNjNRaWN6NnUzaHFCMXZzYndIVVZpVER5OVZDcFZQZUpYUjVjNTRuMlRKOE1xMlBMWFJVQzNFWUktLXhSVWpVUG9KUGQw?oc=5",
+          "date": "2026-11-09T08:00:00.000Z"
+        },
+        {
+          "title": "RSMSSB Agriculture Supervisor Result 2026 Declared; Check Shortlisted Candidates List - Telegraph India",
+          "link": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxPbGo3ZmZ3Z0YwQ205SFp5T1N3WktueXZ6VlItY3VxaTQwZTl5Zkt3cy1BaWlqUmxEdHFuaEg5RVlJTERnbFJJV1pWNnVDTkRUVEotOG1lRk1lZEw1cDM4U1I4d1RrOUxoSnhLdmJUZHV6LTdZZzJDa0JWUnE3UjdvQ2FqWXdZMU0zMjNXSjdZWEFqdm5pejRNeXFqSXE5VlRoRHFrRjd5UFFJVzd0LVA3V0s1cXNLbW5rQW1tbzRlejl5ZnotelphNHlUR3RpaVFIejVCWlFGZzhfckFUcmNqamEzT2hhbFhCRXBjYmI0YmMwRlVVUndDTHdR0gH_AUFVX3lxTE82ZEdFQjFkejlkTW9qTFRYTkNYelpGdlFyQ1BIREtndmNwdjRDbm1rdDBUeGFvOWxyS1hUWk1Vd0U5blktS2xDUExtcDFXeUJIRzczdTdZOXhUSHdqLU1PZ2h1Tm16cUNrT0Zia3lMU0pVU0hmeEhzSXdyR3F0SzRYaGZTT21vWXZtc0RsQTBmSmdCXzFrVkhKQ1o0UDd6ZUdDOWpUZkU5M3RFaURSR25LNnpiWXJIMGVfc1lQSUJSdHF2Sld5dllfM1o4YjV2RlZab1BoQURZcG84SFlfa1ZUbHNfX2dYN183NkZDTlhnVXlQX2dZeGIwZGR4S1Rscw?oc=5",
+          "date": "2026-06-24T07:00:00.000Z"
+        },
+        {
+          "title": "RSSB Lab Assistant Notification 2026 OUT: Check Exam Details - Utkarsh Classes",
+          "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1yaWFnUktvM09SVi0wUDJfZmE2YV9rSU1FeVJSMS0wNXN6R3JfR2FNRGd5MmRNczNhM0RZbXVHYTNWM2tRNFVyeUg3TkNkdTBBUGlud1hsZzFCZw?oc=5",
+          "date": "2026-07-31T07:00:00.000Z"
+        }
+      ],
+      "discoveryOnly": true,
+      "officialProof": false
+    },
+    {
+      "id": "mpbse-result",
+      "query": "MPBSE result",
+      "url": "https://news.google.com/rss/search?q=MPBSE+result&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "checkedAt": "2026-11-29T05:06:26.073Z",
+      "status": 200,
+      "finalUrl": "https://news.google.com/rss/search?q=MPBSE+result&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "contentType": "application/xml; charset=utf-8",
+      "error": null,
+      "causeCode": "",
+      "sampleItems": [
+        {
+          "title": "MP Board Result 2026 Released at mpresults.nic.in and mpbse.mponline.gov.in - Download Class 10th 12th Marksheet PDF - Link Here - Jagran Josh",
+          "link": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxQVFpvLUVVTVNLdUN0aHR4MUJxblR1ZWI1dWZkLW11YUs3cF85RHRIbElWT1hvcExwVjBEc2g0NUE0clpZQzB2SVl0cEFUWDBjd3RyS0ltMXlwemxwWGdUaGhmeG1kMGh0S2pURXRFMTQzOGpabDBrMDVHSmg5TV8zTENlbzBaRWp6dTZEMWJwNWJ3XzRoTHpVRng1TFgzcGVKZ1FBWEt1WXU2cGhOeTJOOHhucktQNkx4ZGRRdTRMcTgzYmVyU05hbGY1ZGZRcEpJNU5CRnpQR0RJOURmeFVKTVdIRlBKbU10?oc=5",
+          "date": "2026-04-15T07:00:00.000Z"
+        },
+        {
+          "title": "MPBSE Class 12th result 2026: Download your Class 12th scorecards from TOI portal by entering your creden - The Times of India",
+          "link": "https://news.google.com/rss/articles/CBMilAJBVV95cUxQbDBfT2pvbG16d3dWYzF6X1RlQkdJcmpCWlJGRWpSUTktYllaWFNWYmdZYXJsdzZMcGRVdVJ0WUhfMkFzN2RNUDJabWNzMnBVaExEWEVvaUw3LTZEcGZiSHY3R3JQUVhkZzVmZGhoaGxJRmc3LXpQT0ZTS3hvRWdRQlc0Mk1hVVlvUl9yUkxWWlRRamRxaVpwMVdydXljazFsSzBYSEoxQm5SZ3pzYXJyVU1ZRVNNREJhaFBtVXBhdUZfWFdBamhIQ0Q1anZCaTdNS2J2RG14YmxELTZDa0RGblUwVVlOcG1Yd1BoQlJScnM1ZVpkNWlhd29JY1ZDMVVuempGQXhxam1yeElYSG5zMTZwOGfSAZoCQVVfeXFMUGtvcTJVNXdfbHdlRU92Q0I3bllyQUZuZzNxY1ZHd0ZRYjRhSE4tbmpKUW1vbkU5UF9BM3AwV3ZwTVlhSkZtVnFkbWFud0xZTmNNS2RBalo3bzlzU2dFT3pQdHFXSUlHNjhLbExHTE9GakwwbFMzWHFGOTRRY1dDLVpaZFNKcEY2TENvOWZzNW1yYmozeHJxZGtsZkh6WmNzUlVtWjFxdWZWZUZUVTNOeGFkMl90bTZWdTExRFQzUTJUcVFqVzhvc1VWeU1IdE5iNVE2ZElPNlBoQWpuTWZRdTdNVDFJQlZTdG91QmhhcDlQNng4TUFfS2lYdE9PcFgydFhxaVZISjBkbDJPMUVUNnJxZmRfRWFmUVpR?oc=5",
+          "date": "2026-04-15T07:00:00.000Z"
+        },
+        {
+          "title": "MPBSE 10th, 12th Result 2026 Date and Time: Official Website & Steps to Download Marksheet - Shiksha.com",
+          "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNM1dVc0pNNUZUcnlmcXV4Ty1GNlZnbHZKOU1aQ0ZnZkdrb3lVNldnaWhuY1djYlBQbUxwNGlvRjN0QXg2VTA2d1ZkSk8xeWJYWWg3ZWFSaUZQamVyNlB0amdTTENUcjB4MURYcEJ2elpBOWprQXZlX3pscFJpVUIxNVdjcWhTNTZ5a0VTaXFmc1h4Ymh6bmROZWZITW83NGRvOXZha3ZPbEJGdDdYWlR4YzhtNnhMYUkyZm1EU0xhYXFVM0dtWUZuZ1NfY0NraE9laHc?oc=5",
+          "date": "2026-04-07T07:00:00.000Z"
+        },
+        {
+          "title": "MP Board 10th Class Second Term Result 2026 Out mpbse.mponline.gov.in - Check Details Here - Careers360",
+          "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQLTRuVm9OdDdLTWs3OTVzQmJodkZPQVJOMlNHLUxlUVhBdkFvMndnbzRXZVNjWnlIZWRLcFNIanloWkdJS0kwV3hPMjQ5M0tYS0pfNHpMX1pLb0s5Z01FdkJsSW5yUVA5dWk5VWkxR3JmSFZfM0k1MXlPN2JWR2JUQl8xVEltZ0Jf?oc=5",
+          "date": "2026-06-16T07:00:00.000Z"
+        },
+        {
+          "title": "MP Board Result 2026 on April 15: Official Websites to Check MPBSE Class 10th, 12th Result - Shiksha.com",
+          "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQeVlBaVJxbFdMTEV1eG1LMkV6MDYxSnc0bnpEMXZxLVJMcHRmc24wVXZMNUxkNHNGaEZ5eGhkYWlQdVhleHRYZDI4VUZZb0htNXotZnJEUFhpS0VhS24zRXNydlJ5V2MyUmlUT0FXY1FGR3Z3MXk2WXpORU9DRUtxSEhzaGJwU3lzN0ExTXhnQzYza2t5bHJQbjBPUEJwTVVHQTJsUUk0S1U3VTBPNHg5SkNOWVQ5ajB4TXY1eDJ6VHpQeUFTcEFRR0hIdEF4QXhlUkZxSw?oc=5",
+          "date": "2026-04-14T07:00:00.000Z"
+        }
+      ],
+      "discoveryOnly": true,
+      "officialProof": false
+    },
+    {
+      "id": "employment-news-vacancy",
+      "query": "Employment News vacancy",
+      "url": "https://news.google.com/rss/search?q=Employment+News+vacancy&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "checkedAt": "2026-11-29T05:06:27.856Z",
+      "status": 200,
+      "finalUrl": "https://news.google.com/rss/search?q=Employment+News+vacancy&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "contentType": "application/xml; charset=utf-8",
+      "error": null,
+      "causeCode": "",
+      "sampleItems": [
+        {
+          "title": "DHS Goa Recruitment 2026: Walk-in for 26 Vacancies - FreeJobAlert.Com",
+          "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQNm5zc2FibUxUckNkZTlNNlBSRDdDUGQzRElMU2tzZTNmU0VfeERsT0lUeUdhYzNmUGpua2dQa1EyWlVfN2lSTzlmcjA3c0gyZ053emUzR0pHWEJsMTIwVDE1WEF4NmxyVndvRExkN3Q2ZEJ1Qnc4d3JSTmRmR3VaZUtzX3Uwa2dqSkZuTnFwaFRLeHhQa1ZOWmI4VDI3eXhXc3d4blpLbTQ3bkFuSkl3UW5CZw?oc=5",
+          "date": "2026-11-27T11:30:11.000Z"
+        },
+        {
+          "title": "Central Bank of India Recruitment 2026 – Apply Offline for 5 Office Assistant, Attendant and More Posts - FreeJobAlert.Com",
+          "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNbGM4OGdYcHNRc0Vqc2p4NmJYZlZVaDVGNmZ4ZGRvTzB3SW9XNEFSb3UxWWtWR1UwVUprZjZyV0p5S2F4QXZyLTkzUXhNU2ROOG15R2Z3Z1YzRVpkNUQ1bFRwelY3eHcwemZUeHBWMDFzN3BjS1U1eGotYTFDTVBTV3V3SW5OM3JCejVnWVNDMTZDZVFqNnd6ZVNJb3dHcFot?oc=5",
+          "date": "2026-11-26T07:20:15.000Z"
+        },
+        {
+          "title": "CHANGING ASPIRATIONS: Vacancy numbers, wider career choices alter UPSC Interview shortlist - Education Times",
+          "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNNnlZWUR2bjhNWjdGS3NZQ0todlJ3OTg0bEVKWUZNRWlZWEQ0T0JrSGdrWVlUTXF3dUhrbjF6YmhHSzJwVHBNX2hmUS16OE4zOE1Sb3NpU21oTVdlb2xvd2tJVlRyYmNQeFVXOEMxSnRaZzFQUmptY3c5VWZfWlIwalczb29EYi1LRWVBQnM3SmZuREU2TlItWTVvaFNXZjRpSWVkbVJHY2daSy1pOGFoVnk2QkRqcXpVWThUOWJoU3U1WDF0QWpsYg?oc=5",
+          "date": "2026-11-27T04:42:00.000Z"
+        },
+        {
+          "title": "Matric? Check. Career? Not so much. Here’s where to start - News24",
+          "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOSlBZa0JwQ215aUJaSjY4eFVFS3hoSExuM2dvclFxc3RBT2FqczBaRkZZSXltR1duRklpX21HRklCNEdGVW9uTFJrV2xETWVackx4Z2pob2lXd1VWTTN0d1U4YVFhNTFQOUxmX0lUX0hyQVpDY1VWWUItN09UQ210NmRTdzRwUWswTG4xdVRVVkVfSmZRbU83ajlSMHFPM3J3ZFlfYnlWUQ?oc=5",
+          "date": "2026-11-29T03:12:22.000Z"
+        },
+        {
+          "title": "EMPLOYMENT (10-11-2026) - Daily Excelsior",
+          "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE80Y2VCN3lsLUw2d1NYV2lWejNrMXVwRkF5dWlXb1Z0elBtRTJFd0hIS3UyUkRwN3ZMUXJmY1V5NHFpWE8zNGllTU1uRmtfVjBubjc3ZF85NU1ISjBBNjhIcTJJb9IBZ0FVX3lxTFBZa3Z1dnNxeHB0YlRjZUxDNW0yMjlwS2ROQm1FeGtEeF9rTmJ3TlZWNXhxOG5kN3c1bzBsR2RsZTZmdnh5WGROVGpXb3ZQY2FRZjdrQmpFNTE4aER2T05QRElpZktXcjA?oc=5",
+          "date": "2026-11-10T08:00:00.000Z"
+        }
+      ],
+      "discoveryOnly": true,
+      "officialProof": false
+    },
+    {
+      "id": "up-police-recruitment",
+      "query": "UP Police recruitment",
+      "url": "https://news.google.com/rss/search?q=UP+Police+recruitment&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "checkedAt": "2026-11-29T05:06:29.308Z",
+      "status": 200,
+      "finalUrl": "https://news.google.com/rss/search?q=UP+Police+recruitment&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "contentType": "application/xml; charset=utf-8",
+      "error": null,
+      "causeCode": "",
+      "sampleItems": [
+        {
+          "title": "Assam Police UP ASI Answer Key 2026 at slprbassam.in: Download Assistant Sub-Inspector PDF Direct Link Active - Jagran Josh",
+          "link": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOdGdON1ZPQlppdkFjN0hRcVJOaE5jTUFJNlR3R0Z1MU9XVTk3aG9Eb2FzVXZRRXd0NlVCTkRUQWJ5YUZlUmpZNTdRODk2UlVMX3FJOXRUZUtzakU0N09nM2R0R3ExdG1Qem5OZ0FxRVJ1bURYVzlLWW5QcnBHb0VwNTVtWUZXQjF5b1JvckVZdW1ubjVkS1NHY2xtek4wSURwSExqR0lMUlJscXp0VzdQdEtLNkxhYTBTZXl3WDBSVzNZS2JVa0xJUGgzcVE5QXZjaWFpMHZVaWJpampGRy1fcEZiSF9QZ3JuZUNZ0gHyAUFVX3lxTE9tX0xNbDhNZlYzd2YwVTRoY1dCMW5vSW1tNWtMYWM0NHItS0wya1pLQ3Z1dzlTU0laRXVBeGVQSHNWYmp6YkZWNnR1MkhMUTJvNmdLdXIyajliNkF0Skt4dVVPZ181b1VtUWM4M2NwRlRWX0tDeEtBTEt1dW82NFJzQ005VWZtbjNibnNJT0laX1JUd1VVZ1RKM2kxZVlaMU9sdGhWRGlEYlFKNzQzTUFycFFSMFFaeDkxaGQ5WlljeGJXWVZ5RTR3akRZY3ZiVE51VnVzNy1RN0ZYUE1OV3pIaVFITkJDM2YyRmJvaFFoa1JR?oc=5",
+          "date": "2026-11-27T11:58:38.000Z"
+        },
+        {
+          "title": "UP Police Constable Score Card 2026 Out, Direct Link to Check Normalised Marks - PW",
+          "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPdmVBLXN3UzgwOFl0Q1ZwTnpENzQxalBhMzBjYlpWTnFUZGRSUXhjU1VxdEpmY2s4Uk9ZcFpJZXh4VUdJRVdoUXpHNGhTWEtQVHF3LUFyYTVlWEFRWkJLV1pNVkN2c0NES2ZUbnhNMVkxOFQyTW15SWRmQ2tNWmpsOEdGRQ?oc=5",
+          "date": "2026-11-17T08:00:00.000Z"
+        },
+        {
+          "title": "UP Police Recruitment | Non-Disclosure Of Pending Criminal Case Not Suppression Where Form Only Asked... - Live Law",
+          "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPdVJYaFJHSTNxeDd1OFFtTmdVR0Z1SkdCLXR0aTFxVU1INHZKdjFyOXBoNklWQXQtdnhHd2hCSlRCSmlUcWgtUHJvaDNKQlFtS29rYlJ1azNERnJsRXlRZkJzUVJpb0Q2bmRnQjZIYlRkSk0wUGxGRFIwcnhSSkxVRHJ0SklidjNWQUVfbjdLRHNHWHoxdlVpcXRUNGFTNlVIT1RZMVIwTlRNNkt6Tm1tNzc0dDJ3YllreTlIX1hSRkdxOGVEM210cFFR0gHPAUFVX3lxTE10X2RKM0ZkZlVlSHV4WHlwdk53V04yTmpHZklCSTE3cHJNNWx1Q1VvX1p5M2EtN21ZMzA5eVgxcEcwcFQyMGhpNS1KYzR6NTU3SUVlbXZvUVVWSmZsRzZOc1hfQXBuWEluc0JSa25aUVp0SjhldHo0c3RWcE53dm1TSVN5cWhUa2JxRXlkWE0wMkRhaGhqTy0zM1RiUFZSSkVhbEtEU0pxR25XYXRka3F6U05zejNQQlBFZkxOMHJIZV9ZdkMtNDA1NWNXNHdJcw?oc=5",
+          "date": "2026-09-22T07:00:00.000Z"
+        },
+        {
+          "title": "UP Police constable result 2026 Declared @ uppbpb.gov.in; direct link here - Moneycontrol.com",
+          "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQZ25qdFNmOGRLME95RU4yeDMtNFE2WHZCbjFvc3oybGJTbE9CV0tuRFBjQUpDSEFmN2xoTzVteVl3ZFFUMWxhRDNUbWplTTBFR2NfMTUwMFdlUmJCaFptQXBhTklNR2tOVnRINXdQdV8tQVBxNWplNGE4WXdrLVVFZU8yU2dnTzFtTjBIZE1rYjVzZ1dYcHNLMWdldkVJeE1SNVFSc2xGVHFUNkZzN0ZvSGpNeUQ4WGdmRmNJVFMxNmR4WDZRekpCYmJZQWjSAdIBQVVfeXFMTWNmQTN3ZWZYN0xjcldsSEpXRlo3X281b3JROEtJaTJHZWJtZ1FMeEIxWHNCMFBZNUR3dlhyN3c1RkpNNVlaZ19fSmJXWWZRNy1BbkZRYzBNb3lGemdBMllkM0tfOW1XQjBfR0tlQ2ZsREVidkQ3ZmMyN0s4Q3Q3cmtXTE1zY2V6Zjg4c0l1Smk3SnhYcDhZcmFPaF9iM0laNG0wQWRrbnpNWEJEQkp6YWFUVkdZQXJPQTRDQ2JiRUphcHRLSUlVckhoNjRwUjRxdE1R?oc=5",
+          "date": "2026-07-31T07:00:00.000Z"
+        },
+        {
+          "title": "UP Police Constable PET 2026 Schedule Released; Test to Begin October 1 - Telegraph India",
+          "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOM1dxWDZkZzhXZkdhUU1wT3l2aW1nRUZWR09ldkVERVFwNXpvb25Oc0V0Y2pBdFFOQUtROVZRSGlUTTlTSjJvdjhUVTNFQVM1eTdwUFUzYXBmOXNTS1Y3ZUVKM3JVNEJhSG5ZQjR4SGpZcXM0SE1tQklLREN2Y1VybXAwVVJnOHptMTg0dzJlM1RYNjkzSVlsVkVvYnVuWVV4eW80M2xMdVdqNTRuMVdjOGJWZlNrOTB3WGlnYmJkclBaZDhVNlVVYzlyXzB2TTjSAdQBQVVfeXFMTnp5clFvVlBMcUViS0lUMUpiWHpVSmVocGpjN3JHcVMyaDRpVWxlVnk0bVZOcDI5WWUwUHVNckxROHgyUDUtbUx0aG0xN3dsUHNyak4yTGhkM3VjQ0hZNVF6R2NKWkJza3lxMUZuTzdpT09OSG9heC1yTi1kWmRjUFpsS1k3bUdLVlBJOTd6NGp4WFlKdmtSd0pNZWRhZjg2ZzZMZGZKSTNOYThPbjhfeWljZXNHUHY5aEV3Tmk5TUEwNlhHRTl6RnRjLUtHRU04U041aTQ?oc=5",
+          "date": "2026-09-25T07:00:00.000Z"
+        }
+      ],
+      "discoveryOnly": true,
+      "officialProof": false
+    },
+    {
+      "id": "entrance-category",
+      "query": "India entrance exam notification",
+      "url": "https://news.google.com/rss/search?q=India+entrance+exam+notification&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "checkedAt": "2026-11-29T05:06:30.433Z",
+      "status": 200,
+      "finalUrl": "https://news.google.com/rss/search?q=India+entrance+exam+notification&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "contentType": "application/xml; charset=utf-8",
+      "error": null,
+      "causeCode": "",
+      "sampleItems": [
+        {
+          "title": "CUET UG: About Common University Entrance Test, Eligibility, Exam Pattern, Dates & More - Shiksha.com",
+          "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBmWjM4OTYtUHVBc1dVWDBCWWpVUGdmeXl1a29RZGY1TVZyRUhpLWh4aTFyVHM4UUFQZVhtNEh0UW9mVFFLVE1Qdk16cUl6NUlKdTNB?oc=5",
+          "date": "2026-11-26T08:00:00.000Z"
+        },
+        {
+          "title": "Top Design Entrance Exams: Check Official Notification, Exam Date & Latest Updates - Shiksha.com",
+          "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNbjRiQ1ZJUWh3UkowWmNfbXBVRWJybG5jeGxJZWpSRHFYYmpsYmJ0c19QTkQ1dFFzX3pmcXVxVlR2UWdmZjdhY1p2ZFVWSml6cG1oRnQ4VTREaWdtWjdzNDQ2N1ZETHRWZmdjbi1kMGlXVTU2SEZCLXEwV01XcVNUMzYxSDZKUQ?oc=5",
+          "date": "2026-11-17T08:00:00.000Z"
+        },
+        {
+          "title": "NEET UG 2026: MCC & State-wise Counselling (Ongoing), Special Stray Round Dates OUT, Registration & Cutoff - Shiksha.com",
+          "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE53eU9LcVcxNUVOSWhvNWRJc1hjS0NiZFBIWEx5d3BDc0NMZzlwa3M2WUFjM3ZiWkhUd2I5ZE1CQ1ZxbFlJekptSXkyWHlJbE05X2Q3TS00NUhCSGFUTGs0dWEwTktyVW9zd0E?oc=5",
+          "date": "2026-11-25T08:00:00.000Z"
+        },
+        {
+          "title": "All India Sainik Schools Entrance Exam 2027 registration begins; check exam date here - EdexLive",
+          "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQalgwZGQ2dVR2N01obUREbVEwb2hXWGZ2a3J4MkgwSEplcEIzMFNDU284c0lQT0N3aFhWTExZMEJLM2JhY01NS2tYN0dlcVUzd3J3RG5uWVVpR01ILVJkZUh2Q2RQbmJJeE9mRExIalFrZk1MQWNPRUdNMzZEVmZiLUJsUDdZOVZGS3V3OWQ5S2IwY1YzV0s5eU9nZXZwNmtmeVl5Vm1RQ3hiWjBnbEJtdHROdF9uUdIBwwFBVV95cUxNd1hKamhjSFhwQkhpSmItNUZwTEdSdU1VQ25mNGRsQTg1eWJMS1pXck8tQnQ1MmdYTnR1NHVMaTV4eHJIcGo4YXZQeFBlNnZyUGFIc2lyZS00WTNzYkoyU3ZycjJkWG9hOGtRaW90MW9LMGtsVmNOVEstVC1rRGlYYkdVU1d1OW1nanJwS1NoTXB0VkNfWXVoY2ZYWkpRVjE2S1REVXgtR3QydE9ZakU3TWFYTDF0czNFZFhOcTkweUxBZ3c?oc=5",
+          "date": "2026-11-03T08:00:00.000Z"
+        },
+        {
+          "title": "AP DEECET 2026: Counselling Second Seat Allotment (Out), Cutoff Marks & Latest Updates - Careers360",
+          "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE42MlRKaWF2My1hM1lsbDZqUThFZmh4WUVCS21yTElOVUNRQ3hldHlrZ3RWd1NXdjFPRXlaV0Zmcko2d0g3TUVYV1dNQkkwZVJmVmU3bnZhMWJ1eC1JblUzdTZ6eTNmUWVN?oc=5",
+          "date": "2026-08-24T07:00:00.000Z"
+        }
+      ],
+      "discoveryOnly": true,
+      "officialProof": false
+    },
+    {
+      "id": "vacancy-category",
+      "query": "India government vacancy notification",
+      "url": "https://news.google.com/rss/search?q=India+government+vacancy+notification&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "checkedAt": "2026-11-29T05:06:32.031Z",
+      "status": 200,
+      "finalUrl": "https://news.google.com/rss/search?q=India+government+vacancy+notification&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "contentType": "application/xml; charset=utf-8",
+      "error": null,
+      "causeCode": "",
+      "sampleItems": [
+        {
+          "title": "AYJNISHD(D) Contractual Posts Recruitment 2026-27 (Employment Notification 02/2026-27) - www.rojgarpulse.in",
+          "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE54blRKQ25ING5oYm9KTUowWWljMWVvcXM4Zk5lVm85a05KZG8xT0lGcEExaFdaRW1icGkyVEd1aUp2ZTgtMS1ITG16d2VERER2bS1JWUlNb0JfNmVoQkJhbUNqX0tKY0hFZ0RteHpMV0w2YkVTdlJVcQ?oc=5",
+          "date": "2026-11-16T08:00:00.000Z"
+        },
+        {
+          "title": "RRB Group D Notification 2026-27, Check Notification Latest News and Updates - Adda247",
+          "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9CcFFlbGV4MndQSUxoVXZfZFpUY2pIeVU0enBTSHR1SmhoLUh1SlJjY0RnMm5PRkdrNHdUNjJSTFpnbE90bUlrY3lpalBtTlljQ0RpUDM4QzFsVlRLd3ZiWENUaE9seTBfVlE2Tm1RMHo?oc=5",
+          "date": "2026-11-25T08:00:00.000Z"
+        },
+        {
+          "title": "Government Jobs for Agriculture Students October 2026: Latest Vacancies and Updates - PW",
+          "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOZTlNMzFBV1BLTUpLTVB1WlgzYllpU01QMXU4M0hlUFVBNGdPQkVwaGlzMnhNaTZLQm5BVHUtWUF1blFTUy1Lcndzbk5iU1E1cjZTOEwxc2htOXo0Q0FadnFDSmhySk83T2JIYkp2Z1ljeF9rQUp1b1hZdzFJV3dMS1ZzOXo5Y1lSV3RHc2JILUZpNTU5ZXc?oc=5",
+          "date": "2026-11-12T08:00:00.000Z"
+        },
+        {
+          "title": "CONCOR Exam Date 2026 Out for 77 Management Trainee and Assistant Officer Posts - Adda247",
+          "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBSdWd5SUFCN29ObVJrSmNlMUdoQlJfMGZzQW5QaWxycUpiMWhVaFlqY09ISmRTczM0MDZnZ0dCR1p1ek1veU1ZUVZUWEd6cnBfNGJvTlRkMzhhOU5kWlZNd2laMA?oc=5",
+          "date": "2026-11-26T08:00:00.000Z"
+        },
+        {
+          "title": "Government jobs surge in August with 10,000+ vacancies. Here's where to apply - India Today",
+          "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQWnZXLVJIYlhpTndkWU5JeDlBaktBWktzTG9WQnN1NHdMbk1qdHdLb25aUEVBc1YwWHVYbW1Bd3JvWEJ1MllSdzFBT2llc0c3cE1jdm1La1F6ZW5mbTg1QjhaSTNNSUpucmFzMUVLdVo5a0x1WWgzVzlZS3IzTXgzMnBfeWNPTUt0VDE0WG5RRTRXVkFsOU1nN2x3RFFRd1VVN0d4cjJJMkNZYjVvTUpyRHRNRUVoSkk3c3hPaHBUNmQ0TXFtME1mMlpqelp4Q3g20gHWAUFVX3lxTE9JVnhmcWllc2ZfY1ZZM0Vnc2RRNUZFLXZhMHAzV3VaaVVXNmd6S25QZUQxRnZsaXQ3NGlDOHJIVkRqUXlMNVlYRmdBcnBjUkhUY1VPZUN1M1ZGVEV2NHJkOFJHRS01ekYtQXctNU1Wb3RUYUZ6YjF6QmpkcG12UVZUV0MybGkxVm4zbV9YUERDMUNhdVk3YjBsSmR3YWlQcG5JVXFWTl9UaER3bWVmY0RLU0dxejNzTU1UcVhEd21Majd3TTNzalJQX3ljN0IwR0VNc2FQcEE?oc=5",
+          "date": "2026-08-13T07:00:00.000Z"
+        }
+      ],
+      "discoveryOnly": true,
+      "officialProof": false
+    }
+  ]
+}

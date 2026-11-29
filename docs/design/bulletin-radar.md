@@ -238,6 +238,55 @@ indian-express-education: HTTP 200, itemCount=50
 cgbse: HTTP 200, itemCount=23
 ```
 
-Observed limitation: the first live baseline can contain older official notice links whose page supplies no publication date. The 25-item cap and “show more” keep this bounded, but the radar does not silently dismiss or age them out. A first-run baseline policy remains an owner decision before scheduling.
+Observed limitation: the first live baseline can contain older official notice links whose page supplies no publication date. The 25-item cap and “show more” keep this bounded, but the radar does not silently dismiss or age them out. Batch 18 implements the owner’s decision: the first successful collection stores those items as `seen`, shows them only in the separate baseline view, and never auto-dismisses them.
 
 P3 is intentionally stopped: the proposal is unapplied, no collector Edge Function or schedule exists, every source remains OFF, collection remains OFF, dry-run remains ON, and nothing was pushed.
+
+## 11. Batch 18 fresh preflight and guarded apply plan
+
+Fresh read-only preflight at `2026-11-29 05:03:38.744031+00`:
+
+```text
+all radar tables/functions = absent
+page_traffic_rows=0; page_traffic_urls=0; page_traffic_periods=0
+exams_total=404; published_exams=397; verified_exams=5
+exams_with_official_website=401; published_exams_with_official_website=394
+published_exams_without_official_website=3
+vacancies_total=361; published_vacancies=361; verified_vacancies=0
+vacancies_with_official_link=0; published_vacancies_without_official_link=361
+cron_job=null; pg_cron=false; pg_net=true
+page_traffic_policies=3; page_traffic_rls=true
+```
+
+Guarded apply order, only after the owner’s exact approval and another fresh preflight:
+
+1. Read the proposal bytes from `supabase/proposed/20261129_bulletin_radar_PROPOSAL.sql` and record their SHA-256: `C25AAB7A91D645F37D0F081983033859A7379AE17D0A22AC77DC1C67E4CEF8BB`.
+2. Run the proposal’s preflight `SELECT` by itself and show the owner the fresh object/collision counts.
+3. Call MCP `apply_migration` with name `bulletin_radar_20261129` and a query consisting of `SET bulletin_radar.owner_approved = 'on';` followed by the exact proposal text. The proposal’s own `BEGIN`/guard/`COMMIT` remains intact.
+4. Verify the created object set, singleton settings, zero enabled sources, null `baseline_completed_at`, RLS, and controlled RPC grants.
+5. Run no collector, enable no source, create no schedule/extension/Vault secret, and push nothing.
+
+Rollback: any error before `COMMIT` aborts the proposal transaction and rolls back every DDL/DML statement. A post-apply rollback would require a separate owner approval and fresh counts; it is not pre-authorized. What stays OFF: `collection_enabled=false`, `dry_run=true`, `kill_switch=false`, every `radar_sources.enabled=false`, `baseline_completed_at=null`, and all collector/schedule/source actions.
+
+## 12. Batch 18 blocked-source and discovery-feed evidence
+
+The sanitized recheck is saved in `qa/bulletin-radar/blocked-source-recheck-20261129.json`. UPSC and CBSE returned HTTP 403 while their robots requests also returned 403, so no applicable robots disallow was available; an edge/WAF/geolocation/datacenter block is suspected but not proven. UPSSSC and RSMSSB failed with `ERR_SSL_UNSAFE_LEGACY_RENEGOTIATION_DISABLED`, a TLS compatibility failure rather than robots. MPBSE, UP Police and Employment News timed out; outage, route failure and datacenter blocking cannot be distinguished from one environment.
+
+`qa/bulletin-radar/google-news-discovery-20261129.json` saves real title/link/date samples for nine search queries. Eight returned HTTP 200 with five saved items each; the UPSC query returned HTTP 429. Google News robots contains `Disallow: /` with only narrow allowed paths, not `/rss/search`, and Google Terms returned 200 with automated/scraping/robot language. Therefore Google News RSS search is **not usable for automated collection** without explicit Google permission and owner approval. It was evaluated only; no search-feed collector was built. News/search items are never official proof.
+
+## 13. Batch 18 offline screen and traffic changes
+
+- The first successful collection uses `baseline=true`: every found item is stored as `seen`, `item_count=0`, and `baseline_item_count` records the baseline size. Later runs keep old items `seen` and mark only newly appearing fingerprints `new`. No dismissal is created. The CMS has a separate “Baseline (already there)” tab, and `bulletin-radar-dry-run.mjs --baseline` prints the statuses it would store.
+- “Add a lead” accepts a managed source, notice link, title or pasted text. Only the first line is used as the title; the remaining prose is discarded. An official body selection is not enough: the editor must explicitly check “I verified this lead comes from the selected official body” before the occurrence can carry `is_official=true`. Duplicate links/fingerprints merge into the existing canonical item.
+- Exam page watching can be restricted with `kind: "exam"`. The screen shows how many published exams have official links and lists each published vacancy missing one with a link to the existing vacancy bulk-fill screen.
+- The Search Console importer accepts CSV/XLSX/XLS through `readSpreadsheetUpload`, retaining the shared 5 MiB/5,000-row guards. It previews valid/skipped rows, totals and the first five pages, writes nothing during preview, and the service refuses to write without `{ confirmed: true }`. The real saved sample `docs/seo/gsc-pages-2026-09-27.csv` produces 315 valid rows and 0 skipped.
+
+Final Batch 18 verification:
+
+```text
+Test Files  167 passed (167)
+Tests       1993 passed | 3 skipped (1996)
+CMS typecheck passed
+CMS production build passed (3040 modules; built in 14.60s)
+Frontend typecheck passed
+```
