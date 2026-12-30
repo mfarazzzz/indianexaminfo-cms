@@ -76,8 +76,8 @@ describe("radar inbox", () => {
   it("adds a manual lead through the same inbox action", async () => {
     const onAddLead = vi.fn();
     renderInbox(buildFixtureInbox(), onAddLead);
-    fireEvent.change(screen.getByLabelText("Title (optional if text is pasted)"), { target: { value: "UPSC Manual Notice 2026" } });
-    fireEvent.change(screen.getByLabelText("Notice link (optional for text-only leads)"), { target: { value: "https://upsc.gov.in/manual-notice.pdf" } });
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "UPSC Manual Notice 2026" } });
+    fireEvent.change(screen.getByLabelText("Notice link"), { target: { value: "https://upsc.gov.in/manual-notice.pdf" } });
     fireEvent.change(screen.getByLabelText("Notice title/text"), { target: { value: "UPSC Manual Notice 2026\nDiscarded body prose." } });
     fireEvent.click(screen.getByLabelText("I verified this lead comes from the selected official body"));
     fireEvent.click(screen.getByRole("button", { name: "Add to inbox" }));
@@ -88,6 +88,31 @@ describe("radar inbox", () => {
       officialConfirmed: true,
     }));
     expect(await screen.findByRole("status")).toHaveTextContent(/official source present/i);
+  });
+
+  it("counts a fresh owner lead and merges an exact duplicate without double-counting", async () => {
+    render(
+      <MemoryRouter initialEntries={["/bulletin/radar"]}>
+        <Routes>
+          <Route path="/bulletin/radar" element={<BulletinRadarPage />} />
+          <Route path="*" element={<div>editor</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const badge = () => Number(screen.getByTestId("leads-today").textContent?.match(/\d+/)?.[0] ?? -1);
+    const before = badge();
+    fireEvent.change(screen.getByLabelText("Notice link"), { target: { value: "https://upsc.gov.in/batch21-owner-notice.pdf" } });
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "UPSC Batch Twenty One Notice 2026" } });
+    fireEvent.click(screen.getByLabelText("I verified this lead comes from the selected official body"));
+    fireEvent.click(screen.getByRole("button", { name: "Add to inbox" }));
+    expect(await screen.findByRole("status")).toHaveTextContent(/official source present/i);
+    expect(badge()).toBe(before + 1);
+    // Same link and title again: the inbox merges, the counter must not move.
+    fireEvent.change(screen.getByLabelText("Notice link"), { target: { value: "https://upsc.gov.in/batch21-owner-notice.pdf" } });
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "UPSC Batch Twenty One Notice 2026" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add to inbox" }));
+    expect(await screen.findByRole("status")).toHaveTextContent(/merged into the existing inbox item/i);
+    expect(badge()).toBe(before + 1);
   });
 
   it("shows exam eligibility and per-vacancy missing-link reasons", () => {

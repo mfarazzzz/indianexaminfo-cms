@@ -1,0 +1,55 @@
+{
+  "ranAt": "2026-12-30T20:13:56.795Z",
+  "inboxItemsRebuilt": 62,
+  "checks": [
+    {
+      "name": "fresh lead is NOT flagged duplicate",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "same link added again IS a duplicate (merge path)",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "link already held by an inbox item is a duplicate",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "counter starts at zero",
+      "pass": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "first new lead bumps to 1",
+      "pass": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "second new lead bumps to 2",
+      "pass": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "duplicate does not call bump — read stays 2",
+      "pass": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "next day starts again at zero",
+      "pass": true,
+      "actual": 0,
+      "expected": 0
+    }
+  ],
+  "allPassed": true
+}

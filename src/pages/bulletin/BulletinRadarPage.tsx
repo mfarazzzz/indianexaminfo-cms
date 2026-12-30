@@ -4,6 +4,7 @@ import { RadarInbox } from "./RadarInbox";
 import { RadarControls } from "./RadarControls";
 import { buildFixtureInbox } from "@/lib/bulletin/radar/fixtures";
 import { addManualLead, manualLeadCandidate, type ManualLeadInput } from "@/lib/bulletin/radar/manualLead";
+import { isDuplicateLead } from "@/lib/bulletin/radar/leadIntake.mjs";
 import {
   addRadarManualLead,
   dismissRadarItem,
@@ -95,22 +96,22 @@ export function BulletinRadarPage() {
     }));
   };
 
-  const addLead = async (input: ManualLeadInput) => {
+  const addLead = async (input: ManualLeadInput): Promise<"added" | "merged"> => {
+    const candidate = manualLeadCandidate(input, data.sources);
+    const duplicate = isDuplicateLead(data.items, candidate, { matchByLink: Boolean(input.url?.trim()) });
     if (live) {
       await perform("lead", async () => { await addRadarManualLead(input, data.sources); });
-      return;
+      return duplicate ? "merged" : "added";
     }
-    setData((current) => {
-      const candidate = manualLeadCandidate(input, current.sources);
-      return {
-        ...current,
-        items: addManualLead(current.items, candidate, {
-          pages: current.existingPages,
-          dismissedFingerprints: current.dismissedFingerprints,
-          matchByLink: Boolean(input.url?.trim()),
-        }),
-      };
-    });
+    setData((current) => ({
+      ...current,
+      items: addManualLead(current.items, candidate, {
+        pages: current.existingPages,
+        dismissedFingerprints: current.dismissedFingerprints,
+        matchByLink: Boolean(input.url?.trim()),
+      }),
+    }));
+    return duplicate ? "merged" : "added";
   };
 
   const patchSettings = (patch: Partial<RadarSettings>) => setData((current) => ({ ...current, settings: { ...current.settings, ...patch } }));

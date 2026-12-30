@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { officialLabel, rankWatchPages, sortRadarItems } from "@/lib/bulletin/radar/core.mjs";
-import type { ManualLeadInput } from "@/lib/bulletin/radar/manualLead";
+import { manualLeadCandidate, type ManualLeadInput } from "@/lib/bulletin/radar/manualLead";
+import { bumpLeadsToday, isDuplicateLead, readLeadsToday } from "@/lib/bulletin/radar/leadIntake.mjs";
 import type { ExistingPage, RadarChange, RadarChangeType, RadarInboxData, RadarItem, RadarItemType, RadarSource } from "@/lib/bulletin/radar/types";
 
 const TYPE_LABELS: Record<RadarItemType, string> = {
@@ -25,7 +26,7 @@ export interface RadarInboxProps {
   data: RadarInboxData;
   onDismiss: (item: RadarItem) => void;
   onReviewChange?: (change: RadarChange) => void;
-  onAddLead: (input: ManualLeadInput) => void | Promise<void>;
+  onAddLead: (input: ManualLeadInput) => void | Promise<"added" | "merged" | void>;
 }
 
 function draftHref(item: RadarItem) {
@@ -68,23 +69,35 @@ function SourceHealth({ data }: { data: RadarInboxData }) {
   );
 }
 
-function ManualLeadForm({ sources, onAddLead }: { sources: RadarSource[]; onAddLead: (input: ManualLeadInput) => void | Promise<void> }) {
+function ManualLeadForm({ sources, items, onAddLead }: { sources: RadarSource[]; items: RadarItem[]; onAddLead: RadarInboxProps["onAddLead"] }) {
   const [sourceId, setSourceId] = useState(() => sources.find((source) => source.kind === "official")?.id ?? sources[0]?.id ?? "");
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [text, setText] = useState("");
   const [officialConfirmed, setOfficialConfirmed] = useState(false);
   const [message, setMessage] = useState("");
+  const [leadsToday, setLeadsToday] = useState(() => readLeadsToday());
+  const urlRef = useRef<HTMLInputElement>(null);
   const selected = sources.find((source) => source.id === sourceId);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     try {
-      await onAddLead({ sourceId, title, url, text, officialConfirmed });
+      // Duplicate check runs on the facts the lead would store, mirroring addManualLead's merge rule.
+      const candidate = manualLeadCandidate({ sourceId, title, url, text, officialConfirmed }, sources);
+      const duplicate = isDuplicateLead(items, candidate, { matchByLink: Boolean(url.trim()) });
+      const result = await onAddLead({ sourceId, title, url, text, officialConfirmed });
       setTitle("");
       setUrl("");
       setText("");
       setOfficialConfirmed(false);
+      urlRef.current?.focus();
+      const merged = result ? result === "merged" : duplicate;
+      if (merged) {
+        setMessage("Duplicate — merged into the existing inbox item. No second row was created and the leads-today count did not change.");
+        return;
+      }
+      setLeadsToday(bumpLeadsToday());
       setMessage(selected?.kind === "official" && officialConfirmed
         ? "Lead added to the inbox with an official source present. Human verification is still required."
         : "Lead added as unconfirmed. Find and verify the official notice before publishing.");
@@ -95,23 +108,31 @@ function ManualLeadForm({ sources, onAddLead }: { sources: RadarSource[]; onAddL
 
   return (
     <section aria-label="Add a lead" className="rounded-lg border border-slate-200 bg-white p-4">
-      <h2 className="text-sm font-semibold text-slate-900">Add a lead</h2>
-      <p className="mt-1 text-xs text-slate-500">For a blocked official site, paste a notice link or title/text. Only the first line becomes the title; the rest is discarded and never stored.</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-sm font-semibold text-slate-900">Add a lead</h2>
+        <p data-testid="leads-today" className="rounded bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700 tabular-nums" title="New inbox rows created from manual intake on this browser today. Duplicates merge and are not counted.">
+          Leads added today: {leadsToday}
+        </p>
+      </div>
+      <p className="mt-1 text-xs text-slate-500">Fast path: paste the notice link, add a title, pick the body, tick the box. Only the first pasted text line becomes a title; prose is never stored.</p>
       <form onSubmit={submit} className="mt-3 grid gap-3 sm:grid-cols-2">
+        <label className="text-xs text-slate-600 sm:col-span-2">Notice link
+          <input ref={urlRef} autoFocus value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://" className="mt-1 block w-full rounded border border-slate-200 px-2 py-2 text-sm" />
+        </label>
+        <label className="text-xs text-slate-600">Title
+          <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={240} className="mt-1 block w-full rounded border border-slate-200 px-2 py-2 text-sm" />
+        </label>
         <label className="text-xs text-slate-600">Lead source
           <select value={sourceId} onChange={(event) => setSourceId(event.target.value)} className="mt-1 block w-full rounded border border-slate-200 px-2 py-2 text-sm">
             {sources.map((source) => <option key={source.id} value={source.id}>{source.name} — {source.kind}</option>)}
           </select>
         </label>
-        <label className="text-xs text-slate-600">Title (optional if text is pasted)
-          <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={240} className="mt-1 block w-full rounded border border-slate-200 px-2 py-2 text-sm" />
-        </label>
-        <label className="text-xs text-slate-600 sm:col-span-2">Notice link (optional for text-only leads)
-          <input value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://" className="mt-1 block w-full rounded border border-slate-200 px-2 py-2 text-sm" />
-        </label>
-        <label className="text-xs text-slate-600 sm:col-span-2">Notice title/text
-          <textarea value={text} onChange={(event) => setText(event.target.value)} rows={3} className="mt-1 block w-full rounded border border-slate-200 px-2 py-2 text-sm" />
-        </label>
+        <details className="text-xs text-slate-600 sm:col-span-2">
+          <summary className="cursor-pointer font-semibold">Paste notice text instead of a title (optional)</summary>
+          <label className="mt-2 block text-xs text-slate-600">Notice title/text
+            <textarea value={text} onChange={(event) => setText(event.target.value)} rows={3} className="mt-1 block w-full rounded border border-slate-200 px-2 py-2 text-sm" />
+          </label>
+        </details>
         <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 sm:col-span-2">
           <input type="checkbox" checked={officialConfirmed} onChange={(event) => setOfficialConfirmed(event.target.checked)} disabled={selected?.kind !== "official"} />
           I verified this lead comes from the selected official body
@@ -324,7 +345,7 @@ export function RadarInbox({ data, onDismiss, onReviewChange, onAddLead }: Radar
 
       <SourceHealth data={data} />
       <WatchStatus pages={data.existingPages} trafficAvailable={data.trafficAvailable} />
-      <ManualLeadForm sources={data.sources} onAddLead={onAddLead} />
+      <ManualLeadForm sources={data.sources} items={data.items} onAddLead={onAddLead} />
 
       {!data.baselineComplete && (
         <section role="status" className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-xs text-blue-900">
