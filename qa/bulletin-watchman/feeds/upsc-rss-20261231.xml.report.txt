@@ -1,0 +1,18 @@
+{
+  "file": "C:\\Users\\Faraz\\Documents\\GitHub_IndianExamInfo\\indianexaminfo-cms\\qa\\bulletin-watchman\\feeds\\upsc-rss-20261231.xml",
+  "rawItemCount": 4,
+  "accepted": [
+    {
+      "title": "Union Public Service Commission",
+      "link": "https://www.upsc.gov.in/uploads/2026/12/AdvtNo-16-2026-Engl-241226.pdf",
+      "publishedAt": "2026-12-24T17:00:00.000Z"
+    },
+    {
+      "title": "Union Public Service Commission",
+      "link": "https://www.upsc.gov.in/uploads/2026/12/AdvtNo-15-2026-Engl-111226.pdf",
+      "publishedAt": "2026-12-11T16:55:00.000Z"
+    }
+  ]
+}
+malformed_or_epoch_rows_leaked: 0 epoch_rows: 0
+verdict: REJECTED-OK (parser keeps only title+link items)

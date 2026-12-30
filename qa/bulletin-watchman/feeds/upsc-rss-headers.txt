@@ -1,0 +1,38 @@
+HTTP/1.1 308 Permanent Redirect
+Location: /rss-feed/
+Refresh: 0;url=/rss-feed/
+X-Cache-Status: MISS
+Content-Length: 10
+Expires: Wed, 30 Dec 2026 20:02:37 GMT
+Cache-Control: max-age=0, no-cache, no-store
+Pragma: no-cache
+Date: Wed, 30 Dec 2026 20:02:37 GMT
+Connection: keep-alive
+Server-Timing: cdn-cache; desc=REVALIDATE
+Server-Timing: edge; dur=20
+Server-Timing: origin; dur=41
+Alt-Svc: h3=":443"; ma=93600
+Server-Timing: ak_p; desc="1798660957149_389507709_3122055097_6116_6896_40_655_-";dur=1
+
+HTTP/1.1 200 OK
+Content-Type: application/rss+xml; charset=utf-8
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 1; mode=block
+Referrer-Policy: strict-origin-when-cross-origin
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' http://10.212.81.169; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdn.ux4g.gov.in https://translation-plugin.bhashini.co.in https://www.google.com https://www.gstatic.com https://*.googletagmanager.com http://10.212.81.169; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.ux4g.gov.in https://cdn.jsdelivr.net https://translation-plugin.bhashini.co.in; img-src 'self' data: blob: https: http://10.212.81.169 https://www.upsc.gov.in/; font-src 'self' data: https://fonts.gstatic.com https://cdn.ux4g.gov.in https://cdn.jsdelivr.net; connect-src 'self' http://10.212.81.169 https://cdn.jsdelivr.net https://cdn.ux4g.gov.in https://www.upsc.gov.in/ https://translation-plugin.bhashini.co.in https://*.bhashini.co.in https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob: http://10.212.81.169 https://www.upsc.gov.in/; frame-src 'self' blob: https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com http://10.212.81.169; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+X-Cache-Status: HIT
+Expires: Wed, 30 Dec 2026 20:02:37 GMT
+Cache-Control: max-age=0, no-cache, no-store
+Pragma: no-cache
+Date: Wed, 30 Dec 2026 20:02:37 GMT
+Content-Length: 1528
+Connection: keep-alive
+Server-Timing: cdn-cache; desc=REVALIDATE
+Server-Timing: edge; dur=6
+Server-Timing: origin; dur=38
+Alt-Svc: h3=":443"; ma=93600
+Server-Timing: ak_p; desc="1798660957923_389507709_3122055154_4370_6270_40_0_-";dur=1
+
