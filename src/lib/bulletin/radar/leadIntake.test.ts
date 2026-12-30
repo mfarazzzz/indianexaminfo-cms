@@ -5,10 +5,10 @@ import { dedupeCandidates } from "./core.mjs";
 import { buildFixtureInbox, RADAR_SOURCES } from "./fixtures";
 
 function memoryStorage() {
-  const map = new Map();
+  const map = new Map<string, string>();
   return {
-    getItem: (key) => (map.has(key) ? map.get(key) : null),
-    setItem: (key, value) => { map.set(key, String(value)); },
+    getItem: (key: string): string | null => (map.has(key) ? map.get(key)! : null),
+    setItem: (key: string, value: unknown): void => { map.set(key, String(value)); },
   };
 }
 
