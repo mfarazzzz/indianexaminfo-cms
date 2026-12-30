@@ -133,10 +133,16 @@ describe("the vacancy window card", () => {
   });
 
   it("reports a fully filled and verified row as complete", async () => {
+    // Hygiene 2026-12-31: the "Window open today" check reads the REAL clock, so the
+    // dates must be anchored relative to today. The old fixed window (2026-10-05 →
+    // 2026-11-30) expired on 2026-12-01 and made this test fail on every machine.
+    const iso = (d: Date) => d.toISOString().slice(0, 10);
+    const now = Date.now();
     mount(vacancy({
-      notificationDate: "2026-10-01", applicationStartDate: "2026-10-05", applicationEndDate: "2026-11-30",
+      notificationDate: iso(new Date(now - 30 * 864e5)), applicationStartDate: iso(new Date(now - 20 * 864e5)),
+      applicationEndDate: iso(new Date(now + 30 * 864e5)),
       officialNotificationUrl: "https://uphealth.up.gov.in/n.pdf", applicationUrl: "https://uphealth.up.gov.in/apply",
-      verifiedAt: "2026-10-02T09:00:00Z",
+      verifiedAt: new Date(now - 25 * 864e5).toISOString(),
     }));
     const list = await screen.findByTestId("vacancy-checklist");
     expect(Array.from(list.querySelectorAll("li")).every((li) => li.textContent?.trim().startsWith("✓"))).toBe(true);
