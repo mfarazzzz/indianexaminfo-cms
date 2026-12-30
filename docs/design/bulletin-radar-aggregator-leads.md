@@ -48,3 +48,35 @@ No lead is automatically drafted, published, added to the public bulletin, or se
 ## Owner decision required later
 
 The owner may approve a limited discovery-only trial with named sources, a request cap, and a fixed review window. Until that exact approval, this design remains inactive.
+
+## Batch 21 no-write dry run — 2026-12-31 (real output, nothing enabled)
+
+`scripts/bulletin-radar-aggregator-leads-dry-run.mjs` fetched both feeds and scored them
+leads-only (title + link). Full JSON: `qa/bulletin-watchman/aggregator-leads-dryrun-20261231.json`;
+raw XML samples saved under `qa/bulletin-watchman/feeds/`. No database write, no source enabled.
+
+| Feed | HTTP | Parsed | New-vacancy-type | Duplicates of held items | Official-host links | Junk (noise rules) |
+|---|---|---|---|---|---|---|
+| sarkariresult.com | 200 (10,948 B) | 10 | 2 | 0 | 0 | 0 |
+| freejobalert.com | 200 (89,732 B) | 60 | 57 | 0 | 0 | 0 |
+
+Volume, honestly: the SR sample spans ~2.8 h for 10 items (~85/day if typical, likely
+inflated by a results-day spike); the FJA raw body carries 100 `pubDate`s across ~8.25 h
+(≈12/h → order of 250+/day on busy days). Zero duplicate hits because our held snapshots
+are from 2026-11-28/29 and both feeds had fully rolled over — real-world duplicate rate
+against a live inbox would be much higher. FJA titles carry mojibake (`GÇô` for en-dash),
+so its encoding needs handling before any use. Neither feed links to gov.in hosts —
+every lead would still require finding the official notice manually.
+
+Terms position re-checked 2026-12-31 (tag-stripped text excerpts in `qa/bulletin-watchman/feeds/`):
+
+- SarkariResult `/terms-and-conditions/` (HTTP 200), current quote: *"This website is not
+  affiliated with any government organization and provides information for reference
+  purposes only."* plus a registered-trademark notice (Word Mark Application No. 5569166,
+  Intellectual Property India) adding that *"any unauthorized use may violate applicable laws."*
+  No explicit scraping prohibition found — but the trademark stance plus this document's
+  never-copy-prose rule mean any future use stays title-and-link facts only.
+- Free Job Alert `/privacy-policy/` (HTTP 200): the only rights line found is
+  *"Copyright © 2026 FreeJobAlert."*; no scraping/robot/crawl/automation clause found.
+
+Status unchanged: both rows stay `enabled=false`; the owner decides afterwards.

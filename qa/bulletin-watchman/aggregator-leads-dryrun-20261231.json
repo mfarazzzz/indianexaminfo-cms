@@ -1,0 +1,196 @@
+{
+  "ranAt": "2026-12-30T20:08:12.281Z",
+  "mode": "leads-only-no-write",
+  "userAgent": "IndianExamInfoBulletinRadar/0.1 (read-only leads dry run; https://www.indianexaminfo.com/contact)",
+  "dbWrites": false,
+  "sourcesEnabled": false,
+  "feeds": [
+    {
+      "sourceId": "sarkariresult",
+      "url": "https://www.sarkariresult.com/feed/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.sarkariresult.com/feed/",
+      "bytes": 10948,
+      "rawParsed": 10,
+      "noiseRejected": 0,
+      "score": {
+        "total": 10,
+        "newVacancyType": 2,
+        "resultOrAdmitCardOrOther": 8,
+        "duplicatesOfHeldSamples": 0,
+        "duplicatesWithinFeed": 0,
+        "pointingToOfficialHost": 0,
+        "junkRejected": 0
+      },
+      "sample": [
+        {
+          "title": "UPSSSC Preliminary Examination Test PET Result 2026 | Advt. No. 16-Exam/2026",
+          "link": "https://www.sarkariresult.com/2026/upsssc-pet-exam-jun26",
+          "publishedAt": "2026-12-30T15:27:51.000Z",
+          "type": "result",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "UPSSSC Junior Engineer Electrical Eligibility Result 2026 | Advt. No.25-Exam/2026",
+          "link": "https://www.sarkariresult.com/2026/upsssc-cje-electrical-adv-25-exam",
+          "publishedAt": "2026-12-30T15:22:09.000Z",
+          "type": "result",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "NTA JEEMAIN Session I Exam City 2027",
+          "link": "https://www.sarkariresult.com/2027/nta-jeemain-session1-jan27",
+          "publishedAt": "2026-12-30T15:17:49.000Z",
+          "type": "exam_notification",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "UPSSSC Combined Junior Engineer Mechanical Eligibility Result 2026 | advt. no. 24-Exam/2026",
+          "link": "https://www.sarkariresult.com/2026/upsssc-junior-engg-adv-24-exam",
+          "publishedAt": "2026-12-30T15:02:50.000Z",
+          "type": "result",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "UPESSC UP TGT Teacher Answer Key Objection 2026 for 17735 Post",
+          "link": "https://www.sarkariresult.com/2026/upessc-up-tgt-07-2026",
+          "publishedAt": "2026-12-30T14:45:34.000Z",
+          "type": "answer_key",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "UPSSSC UP Pharmacist Document Uploading 2026 | advt. No. 01-Exam/2026",
+          "link": "https://www.sarkariresult.com/upsssc/upsssc-pharmacist-01-2026",
+          "publishedAt": "2026-12-30T13:31:17.000Z",
+          "type": "exam_notification",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "JIPMER Assistant Professor Online Form 2027",
+          "link": "https://www.sarkariresult.com/2027/jipmer-assistant-professor-dec26",
+          "publishedAt": "2026-12-30T13:20:58.000Z",
+          "type": "new_vacancy",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "UKPSC Junior Engineer Service Exam Online Form 2026",
+          "link": "https://www.sarkariresult.com/2026/ukpsc-je-dec26",
+          "publishedAt": "2026-12-30T13:15:58.000Z",
+          "type": "new_vacancy",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "UPSC Engineering Services Final Result Marks 2026",
+          "link": "https://www.sarkariresult.com/upsc/upsc-engg-2026",
+          "publishedAt": "2026-12-30T12:54:10.000Z",
+          "type": "result",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "Railway RRB ALP Result with Score Card 2026 | CEN 01/2026",
+          "link": "https://www.sarkariresult.com/railway/rrb-alp-cen-01-2026",
+          "publishedAt": "2026-12-30T12:37:59.000Z",
+          "type": "result",
+          "duplicateOfHeld": false
+        }
+      ]
+    },
+    {
+      "sourceId": "freejobalert",
+      "url": "https://www.freejobalert.com/feed/",
+      "httpStatus": 200,
+      "finalUrl": "https://www.freejobalert.com/feed/",
+      "bytes": 89732,
+      "rawParsed": 60,
+      "noiseRejected": 0,
+      "score": {
+        "total": 60,
+        "newVacancyType": 57,
+        "resultOrAdmitCardOrOther": 3,
+        "duplicatesOfHeldSamples": 0,
+        "duplicatesWithinFeed": 0,
+        "pointingToOfficialHost": 0,
+        "junkRejected": 0
+      },
+      "sample": [
+        {
+          "title": "IAV Accountant Recruitment 2026 G혀 Apply Online",
+          "link": "https://www.freejobalert.com/articles/iav-accountant-recruitment-2026-3095426",
+          "publishedAt": "2026-12-30T19:10:45.000Z",
+          "type": "new_vacancy",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "Raiganj University Junior Research Fellow Recruitment 2026 G혀 Apply Online",
+          "link": "https://www.freejobalert.com/articles/raiganj-university-junior-research-fellow-jrf-recruitment-2026-3095424",
+          "publishedAt": "2026-12-30T19:10:35.000Z",
+          "type": "new_vacancy",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "NHIDCL Recruitment 2026 G혀 Apply Online for 13 Senior Expert, Expert Posts",
+          "link": "https://www.freejobalert.com/articles/nhidcl-recruitment-2026-senior-expert-and-expert-3095422",
+          "publishedAt": "2026-12-30T17:20:41.000Z",
+          "type": "new_vacancy",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "Kudumbashree District Mission Kollam NRLM Office Secretarial Staff Recruitment 2026 G혀 Walkin",
+          "link": "https://www.freejobalert.com/articles/kudumbashree-district-mission-kollam-nrlm-office-recruitment-2026-3095420",
+          "publishedAt": "2026-12-30T17:10:58.000Z",
+          "type": "new_vacancy",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "MPA Sr Accounts Officer Recruitment 2026 G혀 Apply Offline",
+          "link": "https://www.freejobalert.com/articles/mpa-sr-accounts-officer-recruitment-2026-3095418",
+          "publishedAt": "2026-12-30T17:00:38.000Z",
+          "type": "new_vacancy",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "WAPCOS Recruitment 2026 G혀 Apply Online for 195 Computer Operator NonTechnical, Civil Engineer and More Posts",
+          "link": "https://www.freejobalert.com/articles/wapcos-recruitment-2026-computer-operator-nontechnical-3095416",
+          "publishedAt": "2026-12-30T16:50:31.000Z",
+          "type": "new_vacancy",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "MPPSC Recruitment 2026 G혀 Apply Online for 16 Assistant Engineer Posts",
+          "link": "https://www.freejobalert.com/articles/mppsc-recruitment-2026-assistant-engineer-3095414",
+          "publishedAt": "2026-12-30T16:41:03.000Z",
+          "type": "new_vacancy",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "MPPSC Mining Inspector Recruitment 2026 G혀 Apply Online for 72 Posts",
+          "link": "https://www.freejobalert.com/articles/mppsc-mining-inspector-recruitment-2026-3095412",
+          "publishedAt": "2026-12-30T16:40:55.000Z",
+          "type": "new_vacancy",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "OSSC Recruitment 2026 G혀 Apply Online for 128 Junior Executive Assistant Posts",
+          "link": "https://www.freejobalert.com/articles/ossc-recruitment-2026-junior-executive-assistant-3095410",
+          "publishedAt": "2026-12-30T16:40:41.000Z",
+          "type": "new_vacancy",
+          "duplicateOfHeld": false
+        },
+        {
+          "title": "Lucknow University Research Assistant Recruitment 2026 G혀 Apply Online",
+          "link": "https://www.freejobalert.com/articles/lucknow-university-research-assistant-ra-recruitment-2026-3095408",
+          "publishedAt": "2026-12-30T16:30:58.000Z",
+          "type": "new_vacancy",
+          "duplicateOfHeld": false
+        }
+      ]
+    }
+  ],
+  "crossAggregator": {
+    "distinctLinks": 70,
+    "distinctFingerprints": 70,
+    "nearTitleOverlaps": [],
+    "nearTitleOverlapCount": 0
+  }
+}
+
