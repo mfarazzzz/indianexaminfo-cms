@@ -80,3 +80,11 @@ Terms position re-checked 2026-12-31 (tag-stripped text excerpts in `qa/bulletin
   *"Copyright © 2026 FreeJobAlert."*; no scraping/robot/crawl/automation clause found.
 
 Status unchanged: both rows stay `enabled=false`; the owner decides afterwards.
+
+**Owner-position note (2026-12-31 hygiene batch):** the aggregator rows stay OFF.
+Free Job Alert's measured volume — ~100 items in an ~8.25 h sample, order **250+/day**
+on busy days (see the table above and `qa/bulletin-watchman/aggregator-leads-dryrun-20261231.json`)
+— makes it **unsuitable as an inbox source**: it would swamp a human-reviewed inbox that
+the radar caps at 25 items/day and 2,500 requests/day, and none of its links point to an
+official host, so every item would still need manual official-source hunting. The
+owner-lead intake path already covers that need without the flood.
