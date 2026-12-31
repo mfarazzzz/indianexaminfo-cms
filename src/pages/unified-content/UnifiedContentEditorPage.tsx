@@ -19,7 +19,7 @@ import { autoFillContentPost } from "@/lib/ai/autofill";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { SlugInput } from "@/components/shared/SlugInput";
 import { FaqAnswerWarning } from "@/components/shared/FaqAnswerWarning";
-import { cn, getErrorMessage } from "@/lib/utils";
+import { cn, getErrorMessage, slugify } from "@/lib/utils";
 import { BLOG_SECTIONS, POST_TYPES } from "@/config/site";
 import { AI_DRAFT_LABEL } from "@/lib/ai/sourcePolicy";
 
@@ -245,7 +245,10 @@ export function UnifiedContentEditorPage() {
         .filter(Boolean);
 
       const payload = {
-        slug: data.slug,
+        // SlugInput's auto-slug is ASCII-only, so a Devanagari title leaves the
+        // field empty; fall back to slugifying the title here and let the
+        // service raise a readable error if nothing usable remains.
+        slug: (data.slug || slugify(data.title)).trim(),
         title: data.title,
         excerpt: data.excerpt || undefined,
         content: data.content || undefined,

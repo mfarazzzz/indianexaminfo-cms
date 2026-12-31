@@ -196,6 +196,32 @@ export interface UnifiedContentCreateInput {
 }
 
 export async function createUnifiedContent(input: UnifiedContentCreateInput): Promise<UnifiedContent> {
+  // Readable validation BEFORE the insert. content_posts declares
+  //   slug text NOT NULL UNIQUE, pillar pillar_type NOT NULL (no default) and
+  //   exam_entity_name text NOT NULL DEFAULT '' — sending explicit NULLs for the
+  //   last two (the old behaviour for every unlinked article) made each
+  //  "Create" click die on a raw not-null toast. Empty slugs (ASCII-only
+  //  slugify yields "" for Devanagari titles) shipped URL-breaking rows and
+  //  collided on slug uniqueness from the second attempt onward.
+  const slug = (input.slug ?? "").trim();
+  if (!slug) {
+    throw new Error(
+      "A URL slug is required and cannot be auto-generated from a non-Latin title — type one using letters, numbers and dashes (e.g. up-cm-kamal-yojana).",
+    );
+  }
+  // Article-family content never links an exam (public generic readers filter
+  // exam_id IS NULL), so its pillar comes from the same rule as public
+  // bulletins and the blog_posts migration: the site's "news" pillar.
+  // Exam-family content must carry the pillar inherited from its exam link.
+  const isArticleFamily = ARTICLE_NEWS_TYPES.includes(input.contentType);
+  const pillar = input.pillar?.trim() || (isArticleFamily ? "news" : "");
+  if (!pillar) {
+    throw new Error("Exam content must be linked to an exam — the exam link is what sets its pillar.");
+  }
+  if (!input.title?.trim()) {
+    throw new Error("A title is required.");
+  }
+
   const status = input.status ?? "draft";
   const publishedAt = status === "published"
     ? (input.publishedAt ?? new Date().toISOString())
@@ -204,17 +230,17 @@ export async function createUnifiedContent(input: UnifiedContentCreateInput): Pr
   const { data, error } = await db
     .from("content_posts")
     .insert({
-      slug: input.slug,
+      slug,
       title: input.title,
       excerpt: input.excerpt ?? null,
       content: input.content ? sanitizeHtml(input.content) : null,
-      pillar: input.pillar ?? null,
+      pillar,
       content_type: input.contentType,
       section: input.section ?? null,
       post_type: input.postType ?? null,
       status,
       exam_id: input.examId || null,
-      exam_entity_name: input.examEntityName ?? null,
+      exam_entity_name: input.examEntityName ?? "",
       author_id: input.authorId || null,
       author_name: input.authorName ?? null,
       tags: input.tags ?? [],
@@ -279,6 +305,13 @@ export async function updateUnifiedContent(id: string, input: UnifiedContentUpda
     updated_at: new Date().toISOString(),
   };
 
+  // Same readable guard as create: a cleared slug would hit the DB as ''. 
+  if (input.slug !== undefined && !input.slug.trim()) {
+    throw new Error(
+      "A URL slug is required and cannot be auto-generated from a non-Latin title — type one using letters, numbers and dashes (e.g. up-cm-kamal-yojana).",
+    );
+  }
+
   const fieldMap: Record<string, string> = {
     slug: "slug",
     title: "title",
@@ -316,6 +349,9 @@ export async function updateUnifiedContent(id: string, input: UnifiedContentUpda
     if ((input as Record<string, unknown>)[key] !== undefined) {
       let value = (input as Record<string, unknown>)[key];
       if (UUID_FIELDS.has(col) && value === "") value = null;
+      // pillar is a pillar_type enum — an empty string is an invalid value
+      // (22P02); clearing it is never meaningful, so skip the write.
+      if (col === "pillar" && value === "") continue;
       updates[col] = value;
     }
   }
