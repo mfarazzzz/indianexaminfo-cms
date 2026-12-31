@@ -1,0 +1,960 @@
+﻿npx.cmd : [33m(!) Your Vite config 
+uses features that are unsupported by 
+`configLoader: 'native'`, which is 
+planned to become the default in a 
+future major version of Vite:
+At line:1 char:285
++ ... minfo.com'; & "C:\Program 
+Files\nodejs\npx.cmd" vitest run 2>&1 
+| Out ...
++                 ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpeci 
+   fied: ([33m(!) Your V...ersion of  
+   Vite::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCo 
+   mmandError
+ 
+  - `__dirname` 
+(vitest.config.ts:44:35). Use 
+`import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=
+true` to suppress this warning.[39m
+[2m11:07:57 am[22m 
+[33m[1m[vite][22m[39m 
+[33mwarning: `esbuild` option was 
+specified by "vite:react-babel" 
+plugin. This option is deprecated, 
+please use `oxc` instead.[39m
+[2m11:07:57 am[22m 
+[33m[1m[vite][22m[39m 
+[33mwarning: 
+`optimizeDeps.esbuildOptions` option 
+was specified by "vite:react-babel" 
+plugin. This option is deprecated, 
+please use 
+`optimizeDeps.rolldownOptions` 
+instead.[39m
+[33mBoth esbuild and oxc options were 
+set. oxc options will be used and 
+esbuild options will be ignored.[39m 
+The following esbuild options were 
+set: `{ jsx: 'automatic', 
+jsxImportSource: undefined }`
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90mC:/Users/Faraz/Documents/GitHub_IndianExamInfo/indianexaminfo-cms[39m
+
+ [32mΓ£ô[39m src/lib/editor/draftStorage.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 111[2mms[22m[39m
+ [32mΓ£ô[39m src/components/content-modules/ModuleContentEditor.draft.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 914[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m offers a draft and restores it through the existing autosave path [33m 710[2mms[22m[39m
+[90mstderr[2m | src/pages/messages/Me
+ssagesListPage.test.tsx[2m > 
+[22m[2mMessagesListPage ΓÇö counts 
+and columns[2m > [22m[2mshows the 
+per-status counts above the grid
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/pages/pages/PageEditPage.saveSafety.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 2119[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m restores unsaved work after a refresh instead of silently discarding it [33m 1453[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m passes the loaded timestamp and shows a conflict error id [33m 311[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entity-editor/tabs/GeneralTab.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 11349[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m populates the form from the first successful server response [33m 1945[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m does NOT overwrite user edits when entity refetches with a new reference [33m 6276[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m Tags field is controlled ΓÇö shows the form value, not a stale defaultValue [33m 918[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m Search Keywords field is controlled ΓÇö shows the form value [33m 856[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m allows re-seeding after a deliberate save (seedRef resets to false) [33m 1346[2mms[22m[39m
+ [32mΓ£ô[39m src/services/auditProposal.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 11005[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m executes the sanitizer and redacts nested bodies and credentials [33m 10991[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/messages/MessagesListPage.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 15785[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows the per-status counts above the grid [33m 1110[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m renders the full spec column set as rows, not cards [33m 1434[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m links the page column to the reported page [33m 585[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m asks the server for created_at desc by default, 50 per page [33m 415[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m re-queries with the clicked sort column [33m 1034[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m pages with offset 50 on Next [33m 3407[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m edits status inline through the service (which writes the event) [33m 825[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m edits assignee inline [33m 602[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m multi-selects rows and marks them spam in one bulk action [33m 1113[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m bulk-assigns the selection [33m 603[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m sends the global search to the server [33m 745[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m filters by category, source and date range [33m 913[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m honours the editor deep-link: entity_id + status=open [33m 379[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m honours the bulletin deep-link: ?ref= pre-fills the search [33m 357[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows both download buttons only for manage_settings holders [33m 1051[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m exports the current filtered + sorted view without the page window [33m 483[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m opens the detail drawer with the reply template and editor link [33m 721[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/contentHasData.parity.test.ts [2m([22m[2m69 tests[22m[2m)[22m[33m 12300[2mms[22m[39m
+[90mstderr[2m | src/components/entity
+-editor/tabs/GeneralTab.draftBackup.tes
+t.tsx[2m > [22m[2mGeneralTab ΓÇö 
+the unsaved-draft prompt[2m > 
+[22m[2ma successful "Save Changes" 
+retires the browser copy
+[22m[39mWarning: The current testing 
+environment is not configured to 
+support act(...)
+
+[90mstderr[2m | src/components/entity
+-editor/tabs/GeneralTab.draftBackup.tes
+t.tsx[2m > [22m[2mGeneralTab ΓÇö 
+the unsaved-draft prompt[2m > 
+[22m[2ma successful "Save Changes" 
+retires the browser copy
+[22m[39mWarning: The current testing 
+environment is not configured to 
+support act(...)
+
+[90mstderr[2m | src/components/entity
+-editor/tabs/GeneralTab.draftBackup.tes
+t.tsx[2m > [22m[2mGeneralTab ΓÇö 
+the unsaved-draft prompt[2m > 
+[22m[2ma successful "Save Changes" 
+retires the browser copy
+[22m[39mWarning: The current testing 
+environment is not configured to 
+support act(...)
+Warning: The current testing 
+environment is not configured to 
+support act(...)
+
+[90mstderr[2m | src/components/entity
+-editor/tabs/GeneralTab.draftBackup.tes
+t.tsx[2m > [22m[2mGeneralTab ΓÇö 
+the unsaved-draft prompt[2m > 
+[22m[2ma successful "Save Changes" 
+retires the browser copy
+[22m[39mWarning: The current testing 
+environment is not configured to 
+support act(...)
+
+[90mstderr[2m | src/components/entity
+-editor/tabs/GeneralTab.draftBackup.tes
+t.tsx[2m > [22m[2mGeneralTab ΓÇö 
+the unsaved-draft prompt[2m > 
+[22m[2ma successful "Save Changes" 
+retires the browser copy
+[22m[39mWarning: The current testing 
+environment is not configured to 
+support act(...)
+
+ [32mΓ£ô[39m src/components/entity-editor/tabs/GeneralTab.draftBackup.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 15571[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m offers the browser copy but applies nothing on its own [33m 2100[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m "Restore" puts the text back and still writes nothing to the database [33m 2910[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m "Discard" drops the copy now instead of leaving it for another day [33m 2401[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m is silent when this browser holds nothing newer than the server row [33m 1421[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m a quiet typing pause is backed up in the browser without any save call [33m 3262[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m a successful "Save Changes" retires the browser copy [33m 3470[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entity-editor/tabs/GeneralTab.focusBug.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 18756[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m populates the name field from server data [33m 1922[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m populates the slug field from server data [33m 1005[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m calls getEntityById when entity is not in cache [33m 1147[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m typed value survives a simulated window blur + focus cycle [33m 5002[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m background refetch (query invalidation) while form is dirty does NOT reset the form [33m 1914[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m form value is unchanged after 3 consecutive query invalidations [33m 1735[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m form value survives a global query invalidation (TOKEN_REFRESHED simulation) [33m 1752[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m autosave fires after 30 s even if the user was on another tab [33m 541[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m autosave does NOT fire before 30 s because of focus/blur events [33m 486[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m after save: accepts updated server data once, then blocks subsequent refetches [33m 3238[2mms[22m[39m
+[90mstderr[2m | src/pages/bulletin/Bu
+lletinPage.test.tsx[2m > 
+[22m[2mBulletinBoard ΓÇö mocked 
+data[2m > [22m[2mrenders the four 
+sections of the reviewed design
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+[90mstderr[2m | src/pages/bulletin/Ra
+darInbox.test.tsx[2m > [22m[2mradar 
+inbox[2m > [22m[2mshows the daily 
+summary, source failures and offline 
+trust labels
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+[90mstderr[2m | src/router/lazyRuntim
+eWiring.test.tsx[2m > [22m[2mthe 
+/social route itself[2m > 
+[22m[2mrenders the queue from the 
+REAL route table under a mocked 
+super-admin session, without the error 
+boundary
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+[90mstderr[2m | src/pages/sarkari-nau
+kri/VacancyQuickAddPage.test.tsx[2m > 
+[22m[2mQuick add from notice[2m > 
+[22m[2mradar pre-fills only the 
+title and source link without creating 
+anything
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+Warning: An update to 
+VacancyQuickAddPage inside a test was 
+not wrapped in act(...).
+
+When testing, code that causes React 
+state updates should be wrapped into 
+act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the 
+behavior the user would see in the 
+browser. Learn more at https://reactjs.
+org/link/wrap-tests-with-act
+    at VacancyQuickAddPage (C:/Users/Fa
+raz/Documents/GitHub_IndianExamInfo/ind
+ianexaminfo-cms/src/pages/sarkari-naukr
+i/VacancyQuickAddPage.tsx:91:56)
+    at RenderedRoute (C:\Users\Faraz\Do
+cuments\GitHub_IndianExamInfo\indianexa
+minfo-cms\node_modules\react-router\dis
+t\umd\react-router.development.js:535:7
+)
+    at Routes (C:\Users\Faraz\Documents
+\GitHub_IndianExamInfo\indianexaminfo-c
+ms\node_modules\react-router\dist\umd\r
+eact-router.development.js:1269:7)
+    at Router (C:\Users\Faraz\Documents
+\GitHub_IndianExamInfo\indianexaminfo-c
+ms\node_modules\react-router\dist\umd\r
+eact-router.development.js:1203:17)
+    at MemoryRouter (C:\Users\Faraz\Doc
+uments\GitHub_IndianExamInfo\indianexam
+info-cms\node_modules\react-router\dist
+\umd\react-router.development.js:1097:7
+)
+
+ [32mΓ£ô[39m src/router/lazyRuntimeWiring.test.tsx [2m([22m[2m60 tests[22m[2m)[22m[33m 15078[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/dashboard/DashboardPage ΓåÆ DashboardPage resolves to a component [33m 859[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/bulletin/BulletinPage ΓåÆ BulletinPage resolves to a component [33m 379[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/bulletin/BulletinRadarPage ΓåÆ BulletinRadarPage resolves to a component [33m 536[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/exams/ExamsListPage ΓåÆ ExamsListPage resolves to a component [33m 591[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/exams/ExamEditorPage ΓåÆ ExamEditorPage resolves to a component [33m 687[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/unified-content/UnifiedContentEditorPage ΓåÆ UnifiedContentEditorPage resolves to a component [33m 617[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/ads/ReportsPage ΓåÆ ReportsPage resolves to a component [33m 2229[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/settings/SettingsPage ΓåÆ SettingsPage resolves to a component [33m 1754[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/govt-exam/GovtExamEditorPage ΓåÆ default resolves to a component [33m 1827[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/sarkari-naukri/SarkariNaukriListPage ΓåÆ SarkariNaukriListPage resolves to a component [33m 305[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m ./ModuleEditor ΓåÆ ModuleEditor resolves to a component [33m 331[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m every lazy route ALSO satisfies the exported guard, and the guard rejects a wrong name [33m 805[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m renders the queue from the REAL route table under a mocked super-admin session, without the error boundary [33m 771[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/bulletin/RadarInbox.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 5656[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows the daily summary, source failures and offline trust labels [33m 2557[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m filters by type, body, pillar and official-only [33m 394[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m caps the daily list and offers show more [33m 539[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m counts a fresh owner lead and merges an exact duplicate without double-counting [33m 697[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m keeps dismiss and review actions local in the offline page [33m 389[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entity-editor/tabs/ModulesTab.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 3423[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows empty state when no modules exist [33m 641[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m submits form and calls createModule [33m 631[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows inline error when duplicate-type error occurs [33m 589[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/bulletin/BulletinPage.test.tsx [2m([22m[2m33 tests[22m[2m)[22m[33m 4882[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m renders the four sections of the reviewed design [33m 1063[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m every row also carries a named Open control for keyboard users [33m 348[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m offers sorting only by date or traffic, and applying it re-orders the rows [33m 420[2mms[22m[39m
+[90mstderr[2m | src/pages/bulletin/Bu
+lletinRadarPage.test.tsx[2m > 
+[22m[2mBulletin radar live 
+wiring[2m > [22m[2mmakes no live 
+call while RADAR_LIVE is off and keeps 
+controls local
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/pages/sarkari-naukri/VacancyQuickAddPage.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 3590[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m radar pre-fills only the title and source link without creating anything [33m 324[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m Accept writes to the FORM only ΓÇö nothing reaches the database [33m 857[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m refuses a near-duplicate and points at the existing row [33m 344[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m fails closed on a duplicate-read error and preserves the form for retry [33m 363[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/bulletin/BulletinRadarPage.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 2554[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m makes no live call while RADAR_LIVE is off and keeps controls local [33m 770[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m falls back to fixtures with a clear banner when radar tables are absent [33m 800[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m loads live data and routes control changes through the permission-checked RPC [33m 415[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m runs one dry-run request and shows returned titles/links without writing [33m 561[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entity-editor/tabs/TimelineTab.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 6890[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows empty state when no events exist [33m 644[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m renders events when they exist [33m 329[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows blank form when Add First Event clicked [33m 309[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows inline validation error when required fields are missing [33m 470[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows toast and keeps form open on server error [33m 1015[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m only one card can be in edit mode at a time [33m 417[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m clicking Save button calls updateTimelineEvent immediately [33m 423[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m field change and 30s timer triggers autosave [33m 645[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m cancelling keeps card in list without service call [33m 310[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m confirming calls softDeleteTimelineEvent [33m 319[2mms[22m[39m
+[90mstderr[2m | src/components/shared
+/VacancyBulkFill.test.tsx[2m > 
+[22m[2mpreview before writing[2m > 
+[22m[2msurfaces a rejected file from 
+the shared gate instead of an empty 
+preview
+[22m[39mWarning: An update to 
+VacancyBulkFill inside a test was not 
+wrapped in act(...).
+
+When testing, code that causes React 
+state updates should be wrapped into 
+act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the 
+behavior the user would see in the 
+browser. Learn more at https://reactjs.
+org/link/wrap-tests-with-act
+    at VacancyBulkFill (C:/Users/Faraz/
+Documents/GitHub_IndianExamInfo/indiane
+xaminfo-cms/src/components/shared/Vacan
+cyBulkFill.tsx:32:28)
+Warning: An update to VacancyBulkFill 
+inside a test was not wrapped in 
+act(...).
+
+When testing, code that causes React 
+state updates should be wrapped into 
+act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the 
+behavior the user would see in the 
+browser. Learn more at https://reactjs.
+org/link/wrap-tests-with-act
+    at VacancyBulkFill (C:/Users/Faraz/
+Documents/GitHub_IndianExamInfo/indiane
+xaminfo-cms/src/components/shared/Vacan
+cyBulkFill.tsx:32:28)
+
+[90mstderr[2m | src/pages/sarkari-nau
+kri/SarkariNaukriEditPage.window.test.t
+sx[2m > [22m[2mthe vacancy window 
+card[2m > [22m[2mholds all five 
+fillable fields plus verification, in 
+one card
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/components/shared/VacancyBulkFill.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 1016[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m offers export, a file picker and the overwrite switch, and writes nothing on its own [33m 519[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/social/SocialQueuePage.mount.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 1204[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m a super-admin gets the channel editor and live config checkboxes [33m 354[2mms[22m[39m
+[90mstderr[2m | src/pages/sarkari-nau
+kri/SarkariNaukriEditPage.saveAndVerify
+.test.tsx[2m > [22m[2mSave + 
+Verify[2m > [22m[2msaves first and 
+only then runs the existing verify path
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/pages/sarkari-naukri/SarkariNaukriEditPage.window.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1858[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m holds all five fillable fields plus verification, in one card [33m 820[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/sarkari-naukri/SarkariNaukriEditPage.saveAndVerify.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1724[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m saves first and only then runs the existing verify path [33m 459[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m refuses in plain words and leaves the row UNVERIFIED when the trigger refuses [33m 533[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m NEVER auto-verifies on a plain Save [33m 393[2mms[22m[39m
+ [32mΓ£ô[39m src/components/shared/CaptionPreview.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 812[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m lists every refusal in plain words for a draft that is not verified [33m 370[2mms[22m[39m
+[90mstderr[2m | src/components/layout
+/Sidebar.nav.test.tsx[2m > 
+[22m[2mrendered rail (the same DOM 
+serves the desktop column and the 
+mobile drawer)[2m > [22m[2mshows 
+the Sarkari Naukri heading and the 
+seven links
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/components/layout/Sidebar.nav.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 1323[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows the Sarkari Naukri heading and the seven links [33m 1074[2mms[22m[39m
+[90mstderr[2m | src/components/worksp
+ace/editors/TimelineEditor.test.tsx[2m
+ > [22m[2mTimelineEditor[2m > 
+[22m[2mshows empty state when no 
+events exist
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/components/workspace/editors/TimelineEditor.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1237[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m switches between list and calendar views [33m 378[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/bulletin-radar-collector/index.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1707[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m accepts a scheduled service-role call [33m 1514[2mms[22m[39m
+[90mstderr[2m | src/components/worksp
+ace/editors/PublishingEditor.test.tsx[
+2m > [22m[2mPublishingEditor ΓÇö 
+Publish Center[2m > [22m[2mrenders 
+the Publishing Status section with 
+current status
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/components/settings/GscTrafficImportCard.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 911[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m previews the real saved export and writes only after confirmation [33m 808[2mms[22m[39m
+ [32mΓ£ô[39m src/components/workspace/editors/PublishingEditor.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 918[2mms[22m[39m
+ [32mΓ£ô[39m src/components/shared/aiDraftReview.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 954[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m does not apply legacy auto-fill output until the reviewed draft is accepted [33m 812[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/VerifyModePanel.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 1140[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m renders a stored non-URL as TEXT, never as a link [33m 501[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/ExamUpdatesPanel.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 753[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m a role WITHOUT publish_post can save a draft but never sees Publish [33m 515[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/ReaderCompletenessPanel.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 729[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m is COLLAPSED by default: the summary line is the whole resting state [33m 505[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/s1-socialPipeline.integration.test.ts [2m([22m[2m38 tests[22m[2m)[22m[33m 401[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useModulesTab.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 505[2mms[22m[39m
+ [32mΓ£ô[39m src/components/shared/batch16EditorSafety.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 565[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m offers an explicit restore/discard choice for a stale browser draft [33m 542[2mms[22m[39m
+[90mstderr[2m | 
+src/router/ProtectedRoute.test.tsx[2m 
+> [22m[2mProtectedRoute ΓåÆ 
+LoginPage[2m > [22m[2mexpired 
+session lands on /login?reason=expired 
+with the plain message
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/router/ProtectedRoute.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 561[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m expired session lands on /login?reason=expired with the plain message [33m 521[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useModuleEditor.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 441[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entity-editor/EvergreenNameHint.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 429[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m advises when the name ends with a year [33m 391[2mms[22m[39m
+ [32mΓ£ô[39m src/components/workspace/ResizablePanel.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 598[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m renders a drag handle with role="separator" [33m 335[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/kindTypeSingleSource.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 479[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/collector.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 175[2mms[22m[39m
+ [32mΓ£ô[39m src/components/blocks/BlockRenderer.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 235[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/core.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 113[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils/spreadsheetUpload.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 234[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/leadIntake.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 212[2mms[22m[39m
+[90mstderr[2m | src/components/worksp
+ace/WorkspaceContext.test.tsx[2m > 
+[22m[2mWorkspaceContext ΓÇö 
+Navigation Generation[2m > 
+[22m[2mderives enabledModules from 
+templateSnapshot.moduleVisibility
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/lib/utils/vacancyBulkOps.test.ts [2m([22m[2m43 tests[22m[2m)[22m[32m 212[2mms[22m[39m
+ [32mΓ£ô[39m src/components/workspace/WorkspaceContext.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 274[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/blocks/blockRegistry.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 279[2mms[22m[39m
+ [32mΓ£ô[39m src/noJsxLengthLeak.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 200[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useDraftBackup.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[32m 120[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/_shared/social.test.ts [2m([22m[2m46 tests[22m[2m)[22m[32m 192[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useAutosave.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 147[2mms[22m[39m
+ [32mΓ£ô[39m src/services/bulletin/publicBulletinService.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 101[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils/excelBulkOps.roundtrip.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 242[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/social/captionPreview.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 108[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/upssscPet.golden.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 101[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticePaste.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 96[2mms[22m[39m
+ [32mΓ£ô[39m src/router/lazyExports.test.ts [2m([22m[2m47 tests[22m[2m)[22m[32m 100[2mms[22m[39m
+ [32mΓ£ô[39m src/contexts/EditorUIContext.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 92[2mms[22m[39m
+ [32mΓ£ô[39m src/services/editorSafety.services.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 87[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useConfirmDelete.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 115[2mms[22m[39m
+ [32mΓ£ô[39m src/contexts/AuthContext.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 172[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/gscCsv.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 84[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useStableSaveFn.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 77[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/manualLead.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 70[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/noticeReview.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticePipelinePairing.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+ [32mΓ£ô[39m src/services/bulletinService.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+ [32mΓ£ô[39m src/services/social/socialQueueService.test.ts [2m([22m[2m38 tests[22m[2m)[22m[32m 59[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entity/moduleService.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32mΓ£ô[39m src/config/moduleRegistry.coverage.test.ts [2m([22m[2m109 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entity/timelineService.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/validation/entitySchemas.test.ts [2m([22m[2m42 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/jsonModeRetry.test.ts [2m([22m[2m35 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeYield.test.ts [2m([22m[2m56 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/noticeStepsWire.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32mΓ£ô[39m src/services/radarService.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entity/blockService.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/editorShell.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32mΓ£ô[39m src/services/sarkariNaukriService.socialCandidate.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+[90mstderr[2m | src/services/entrance
+ExamService.atomicCreate.test.ts[2m > 
+[22m[2mcreateEntranceExam FX1.5 
+compensating delete[2m > 
+[22m[2mnames BOTH failures when the 
+compensating delete also fails
+[22m[39m[entranceExamService] 
+createEntranceExam compensating delete 
+failed for exam ex-new: { message: 
+[32m'delete boom'[39m }
+
+ [32mΓ£ô[39m src/services/entranceExamService.atomicCreate.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeTemplateParity.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/rrbNtpc.golden.test.ts [2m([22m[2m12 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[32m 36[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/readerCompleteness.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/editing/draftBackup.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.duplicateSlug.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+[90mstdout[2m | src/components/content-modules/moduleHideReport.test.ts[2m > [22m[2mthe hide report ΓÇö nothing holding stored data would be hidden[2m > [22m[2mprints the full WOULD-BE-HIDDEN table (axis-1, enforcement ignored) for the owner
+[22m[39m
+R2.2(a) hypothetical hide table ΓÇö "H" = rule says hide (NOT enforced, enforceHiding:false):
+slug               exam    board   univer  recrui  univer 
+overview           .*      .*      .*      .*      .*     
+eligibility        .*      .*      .*      .*      .      
+important-dates    .*      .*      .*      .*      .*     
+application-process .*      .*      .*      .*      H      
+exam-pattern       .       H       .       .       H      
+syllabus           .       .       .       .       .      
+faqs               .       .       .       .       .      
+admit-card         .       .       .       .       .      
+result             .       .       .       .       .      
+cut-off            .       .       .       H       .      
+counselling        .       H       .       H       H      
+news               .*      .*      .*      .*      .*     
+vacancy-details    H       H       H       .       H      
+salary             H       H       H       .       H      
+age-limit          H       H       H       .       H      
+selection-process  .       H       .       .       H      
+documents-required H       H       H       .       H      
+reservation        H       H       H       .       H      
+date-sheet         H       .       H       H       .      
+revaluation        H       H       H       H       .      
+practical-exams    H       .       H       H       .      
+* = slug holds stored content_modules data for that entity type (guard-protected, never hidden).
+
+ [32mΓ£ô[39m src/components/content-modules/moduleHideReport.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 85[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/verification.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m src/config/selectionQuestion.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils/indianDateParser.s22.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2monly a transient or read-only 
+failure is retryable
+[22m[39m[getErrorMessage] PG 23505: 
+duplicate { code: [32m'23505'[39m, 
+message: [32m'duplicate'[39m, 
+details: [1mnull[22m, hint: 
+[1mnull[22m }
+
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2mno branch ever claims the 
+editor's work is lost
+[22m[39m[getErrorMessage] PG 23505 
+(exams_slug_key): duplicate key value 
+violates unique constraint 
+"exams_slug_key" {
+  code: [32m'23505'[39m,
+  message: [32m'duplicate key value 
+violates unique constraint 
+"exams_slug_key"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+[getErrorMessage] PG 23505 
+(uq_exam_edition_year_session): 
+duplicate key value violates unique 
+constraint 
+"uq_exam_edition_year_session" {
+  code: [32m'23505'[39m,
+  message: [32m'duplicate key value 
+violates unique constraint 
+"uq_exam_edition_year_session"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+[getErrorMessage] PG 23503: insert or 
+update on table 
+"exam_syllabus_subjects" violates 
+foreign key constraint {
+  code: [32m'23503'[39m,
+  message: [32m'insert or update on 
+table "exam_syllabus_subjects" 
+violates foreign key constraint'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+[getErrorMessage] PG 23514 
+(important_dates): new row violates 
+check constraint "important_dates" {
+  code: [32m'23514'[39m,
+  message: [32m'new row violates 
+check constraint 
+"important_dates"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2msays RELOAD only where the 
+screen may be stale
+[22m[39m[getErrorMessage] PG 23503: 
+foreign key { code: [32m'23503'[39m, 
+message: [32m'foreign key'[39m, 
+details: [1mnull[22m, hint: 
+[1mnull[22m }
+
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2mreuses 
+lib/utils#getErrorMessage's wording 
+instead of writing a second one
+[22m[39m[getErrorMessage] PG 23505 
+(uq_exam_edition_year_session): 
+duplicate key value violates unique 
+constraint 
+"uq_exam_edition_year_session" {
+  code: [32m'23505'[39m,
+  message: [32m'duplicate key value 
+violates unique constraint 
+"uq_exam_edition_year_session"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+[getErrorMessage] PG 23514 
+(important_dates): new row violates 
+check constraint "important_dates" {
+  code: [32m'23514'[39m,
+  message: [32m'new row violates 
+check constraint 
+"important_dates"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2mcarries the code for the log 
+line and never shows a raw constraint 
+name
+[22m[39m[getErrorMessage] PG 23505 
+(exams_slug_key): duplicate key value 
+violates unique constraint 
+"exams_slug_key" {
+  code: [32m'23505'[39m,
+  message: [32m'duplicate key value 
+violates unique constraint 
+"exams_slug_key"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+
+ [32mΓ£ô[39m src/lib/editing/saveConflict.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/providerCall.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/dates/normalizeLabel.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticePipelineProvenance.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.create.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/model.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/vacancy/vacancyNoticeFields.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32mΓ£ô[39m src/components/workspace/registry.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/corsWiring.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeProvenance.batch15.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeDateLines.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/r05r06SingleSave.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/ai-fill/sourceRule.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/verifyMode.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entity/entityService.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/upscFeedProposal.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m src/services/examUpdatesService.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.saveSafety.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeProvenance.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/vacancy/vacancySlug.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/bundleLayout.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m src/services/sarkariNaukriService.verify.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/editorPathParity.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/serializeDateRows.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/upDeled2026Phase3.golden.test.ts [2m([22m[2m14 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/components/workspace/inspectors/inspectorRegistry.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entity/timelineService.lifecycleRules.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/extractionContract.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m src/services/radarProposal.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/bulletin-radar-collector/bundleLayout.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/services/sarkariNaukriService.revalidation.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/providerCallParity.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m src/services/pageTrafficService.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m src/services/moduleContentService.saveSafety.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeSteps.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/sourcePolicy.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m src/components/content-modules/moduleApplicabilityFlag.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/services/moduleContentService.moduleOrder.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/ai-fill/providerChain.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/sameExamName.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/editor/saveSafety.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/components/content-modules/newsSingleWritePath.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 48[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.ensureEdition.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/bulletin-radar-collector/deployKit.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+[90mstderr[2m | 
+src/lib/ai/noticeMatch.test.ts[2m > 
+[22m[2mfindLikelyExamMatch ΓÇö 
+search then score[2m > [22m[2ma 
+failed search never claims "no match" 
+from empty evidence ΓÇö it scores what 
+it got (nothing) and returns null, 
+never throws
+[22m[39m[noticeMatch] search failed 
+for term: up deled
+
+ [32mΓ£ô[39m src/lib/ai/noticeMatch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/editing/editorDirty.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/verification/needsVerification.wiring.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils.pgErrors.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/aiFillClient.listModels.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/services/auditService.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticePromptCompact.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.newEdition.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/vacancy/jobPostingGaps.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/featuredImage.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/dates/dateRowMerge.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/services/pageService.saveSafety.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m src/services/aiProviderService.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils.trackingParams.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.deleteEdition.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/aiFillKeepsTimeKeys.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/batch16SourceRule.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/newsSectionShape.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/services/readerMessageService.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/updateFromNotice.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/modules/dataBindingService.overview.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/pickDraft.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/social/vacancyCandidate.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/components/settings/providerModelBadges.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/aiFillLegacyBranch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/dateRowState.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/dateRowKindPassThrough.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/testContent.wiring.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/queryClient.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/evergreenName.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils/excelBulkOps.publish.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m src/components/layout/Sidebar.navScroll.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/prefill.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m src/config/pillarAdminLists.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/publicBulletinModel.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/auth/internProposal.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/components/shared/FaqAnswerWarning.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/edgeFunctionCors.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/testContent.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m src/services/unifiedContentService.createArticle.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/content/hindiCoverage.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+[90mstdout[2m | src/lib/vacancy/noticeYield.harness.test.ts[2m > [22m[2mnotice yield (H1 harness)[2m > [22m[2mreports per-field yield across the corpus
+[22m[39m
+[notice-yield] no fixtures yet ΓÇö this is expected until the owner adds real notices.
+[notice-yield] drop the notice TEXT (UTF-8, .txt) in qa/fixtures/notices/ and re-run:
+[notice-yield]   npx vitest run src/lib/vacancy/noticeYield.harness.test.ts
+[notice-yield] see qa/fixtures/notices/README.md for the rules.
+
+ [32mΓ£ô[39m src/lib/vacancy/noticeYield.harness.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32mΓ£ô[39m src/config/buildStamp.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m175 passed[39m[22m[90m (175)[39m
+[2m      Tests [22m [1m[32m2036 passed[39m[22m[2m | [22m[33m3 skipped[39m[90m (2039)[39m
+[2m   Start at [22m 11:07:58
+[2m   Duration [22m 202.55s[2m (transform 20.13s, setup 190.84s, import 59.47s, tests 157.18s, environment 867.27s)[22m
+

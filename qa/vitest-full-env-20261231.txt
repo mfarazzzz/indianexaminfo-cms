@@ -1,0 +1,1589 @@
+﻿npx.cmd : [33m(!) Your Vite config 
+uses features that are unsupported by 
+`configLoader: 'native'`, which is 
+planned to become the default in a 
+future major version of Vite:
+At line:1 char:235
++ ... minfo.com'; & "C:\Program 
+Files\nodejs\npx.cmd" vitest run 2>&1 
+| Out ...
++                 ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpeci 
+   fied: ([33m(!) Your V...ersion of  
+   Vite::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCo 
+   mmandError
+ 
+  - `__dirname` 
+(vitest.config.ts:44:35). Use 
+`import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=
+true` to suppress this warning.[39m
+[2m11:00:51 am[22m 
+[33m[1m[vite][22m[39m 
+[33mwarning: `esbuild` option was 
+specified by "vite:react-babel" 
+plugin. This option is deprecated, 
+please use `oxc` instead.[39m
+[2m11:00:51 am[22m 
+[33m[1m[vite][22m[39m 
+[33mwarning: 
+`optimizeDeps.esbuildOptions` option 
+was specified by "vite:react-babel" 
+plugin. This option is deprecated, 
+please use 
+`optimizeDeps.rolldownOptions` 
+instead.[39m
+[33mBoth esbuild and oxc options were 
+set. oxc options will be used and 
+esbuild options will be ignored.[39m 
+The following esbuild options were 
+set: `{ jsx: 'automatic', 
+jsxImportSource: undefined }`
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90mC:/Users/Faraz/Documents/GitHub_IndianExamInfo/indianexaminfo-cms[39m
+
+(node:25952) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:10480) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/components/content-modules/ModuleContentEditor.draft.test.tsx [2m([22m[2m3 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 13[2mms[22m[39m
+[31m     [31m├ù[31m offers a draft and restores it through the existing autosave path[39m[32m 8[2mms[22m[39m
+[31m     [31m├ù[31m warns when the stored module changed after the draft[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m persists a pending autosave before the debounce writes to the database[39m[32m 0[2mms[22m[39m
+(node:6396) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/contexts/AuthContext.test.tsx [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 15[2mms[22m[39m
+[31m     [31m├ù[31m silent refresh: a live, server-validated session hydrates the user with no expiry flag[39m[32m 9[2mms[22m[39m
+[31m     [31m├ù[31m expired + no usable refresh token: user cleared, authExpired true, spinner stops[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m a hung getSession() (the deadlock) is broken by the 8s timeout, and the spinner ALWAYS stops[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m never signed in (no stored session, empty getSession): plain login, no expiry warning[39m[32m 1[2mms[22m[39m
+(node:22596) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/pages/pages/PageEditPage.saveSafety.test.tsx [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 16[2mms[22m[39m
+[31m     [31m├ù[31m restores unsaved work after a refresh instead of silently discarding it[39m[32m 9[2mms[22m[39m
+[31m     [31m├ù[31m passes the loaded timestamp and shows a conflict error id[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m keeps a failed save in the browser and reports a network error id[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m clears the browser draft after a successful save[39m[32m 1[2mms[22m[39m
+(node:35676) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:29600) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/pages/messages/MessagesListPage.test.tsx [2m([22m[2m17 tests[22m[2m | [22m[31m17 failed[39m[2m)[22m[32m 30[2mms[22m[39m
+[31m     [31m├ù[31m shows the per-status counts above the grid[39m[32m 12[2mms[22m[39m
+[31m     [31m├ù[31m renders the full spec column set as rows, not cards[39m[32m 2[2mms[22m[39m
+[31m     [31m├ù[31m links the page column to the reported page[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m asks the server for created_at desc by default, 50 per page[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m re-queries with the clicked sort column[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m pages with offset 50 on Next[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m edits status inline through the service (which writes the event)[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m edits assignee inline[39m[32m 0[2mms[22m[39m
+[31m     [31m├ù[31m multi-selects rows and marks them spam in one bulk action[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m bulk-assigns the selection[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m sends the global search to the server[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m filters by category, source and date range[39m[32m 0[2mms[22m[39m
+[31m     [31m├ù[31m honours the editor deep-link: entity_id + status=open[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m honours the bulletin deep-link: ?ref= pre-fills the search[39m[32m 0[2mms[22m[39m
+[31m     [31m├ù[31m shows both download buttons only for manage_settings holders[39m[32m 0[2mms[22m[39m
+[31m     [31m├ù[31m exports the current filtered + sorted view without the page window[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m opens the detail drawer with the reply template and editor link[39m[32m 0[2mms[22m[39m
+(node:34012) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [32mΓ£ô[39m src/hooks/useModuleEditor.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 410[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useModulesTab.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 505[2mms[22m[39m
+(node:35236) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:35600) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:35240) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:32992) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [32mΓ£ô[39m src/components/shared/CaptionPreview.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1232[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m lists every refusal in plain words for a draft that is not verified [33m 680[2mms[22m[39m
+(node:33312) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+[90mstderr[2m | src/components/shared
+/VacancyBulkFill.test.tsx[2m > 
+[22m[2mpreview before writing[2m > 
+[22m[2msurfaces a rejected file from 
+the shared gate instead of an empty 
+preview
+[22m[39mWarning: An update to 
+VacancyBulkFill inside a test was not 
+wrapped in act(...).
+
+When testing, code that causes React 
+state updates should be wrapped into 
+act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the 
+behavior the user would see in the 
+browser. Learn more at https://reactjs.
+org/link/wrap-tests-with-act
+    at VacancyBulkFill (C:/Users/Faraz/
+Documents/GitHub_IndianExamInfo/indiane
+xaminfo-cms/src/components/shared/Vacan
+cyBulkFill.tsx:32:28)
+Warning: An update to VacancyBulkFill 
+inside a test was not wrapped in 
+act(...).
+
+When testing, code that causes React 
+state updates should be wrapped into 
+act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the 
+behavior the user would see in the 
+browser. Learn more at https://reactjs.
+org/link/wrap-tests-with-act
+    at VacancyBulkFill (C:/Users/Faraz/
+Documents/GitHub_IndianExamInfo/indiane
+xaminfo-cms/src/components/shared/Vacan
+cyBulkFill.tsx:32:28)
+
+ [32mΓ£ô[39m src/components/shared/VacancyBulkFill.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 1829[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m offers export, a file picker and the overwrite switch, and writes nothing on its own [33m 990[2mms[22m[39m
+(node:30244) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+[90mstderr[2m | src/pages/bulletin/Ra
+darInbox.test.tsx[2m > [22m[2mradar 
+inbox[2m > [22m[2mshows the daily 
+summary, source failures and offline 
+trust labels
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/pages/entrance-exams/dateRowKindPassThrough.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/pickDraft.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/aiFillKeepsTimeKeys.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/bulletin/RadarInbox.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 4883[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows the daily summary, source failures and offline trust labels [33m 2130[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m caps the daily list and offers show more [33m 604[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m counts a fresh owner lead and merges an exact duplicate without double-counting [33m 639[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m keeps dismiss and review actions local in the offline page [33m 376[2mms[22m[39m
+ [31mΓ¥»[39m src/lib/editor/draftStorage.test.tsx [2m([22m[2m5 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 15130[2mms[22m[39m
+     [32mΓ£ô[39m round-trips a versioned draft and ignores malformed data[32m 5[2mms[22m[39m
+     [32mΓ£ô[39m never throws when browser storage is blocked or full[32m 3[2mms[22m[39m
+[31m     [31m├ù[31m offers a recovered draft without overwriting it before a decision[39m[33m 5078[2mms[22m[39m
+[31m     [31m├ù[31m persists dirty work immediately and clears it after a clean save[39m[33m 5020[2mms[22m[39m
+[31m     [31m├ù[31m discards a recovered draft only after the editor chooses discard[39m[33m 5019[2mms[22m[39m
+(node:24016) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:25744) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+[90mstderr[2m | src/pages/sarkari-nau
+kri/SarkariNaukriEditPage.saveAndVerify
+.test.tsx[2m > [22m[2mSave + 
+Verify[2m > [22m[2msaves first and 
+only then runs the existing verify path
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/pages/entrance-exams/serializeDateRows.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+(node:32308) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [32mΓ£ô[39m src/lib/ai/extractionContract.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+(node:29132) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:14188) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+[90mstderr[2m | src/pages/sarkari-nau
+kri/SarkariNaukriEditPage.window.test.t
+sx[2m > [22m[2mthe vacancy window 
+card[2m > [22m[2mholds all five 
+fillable fields plus verification, in 
+one card
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/pages/sarkari-naukri/SarkariNaukriEditPage.saveAndVerify.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1496[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m saves first and only then runs the existing verify path [33m 450[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m refuses in plain words and leaves the row UNVERIFIED when the trigger refuses [33m 495[2mms[22m[39m
+[90mstderr[2m | src/pages/sarkari-nau
+kri/VacancyQuickAddPage.test.tsx[2m > 
+[22m[2mQuick add from notice[2m > 
+[22m[2mradar pre-fills only the 
+title and source link without creating 
+anything
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+Warning: An update to 
+VacancyQuickAddPage inside a test was 
+not wrapped in act(...).
+
+When testing, code that causes React 
+state updates should be wrapped into 
+act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the 
+behavior the user would see in the 
+browser. Learn more at https://reactjs.
+org/link/wrap-tests-with-act
+    at VacancyQuickAddPage (C:/Users/Fa
+raz/Documents/GitHub_IndianExamInfo/ind
+ianexaminfo-cms/src/pages/sarkari-naukr
+i/VacancyQuickAddPage.tsx:91:56)
+    at RenderedRoute (C:\Users\Faraz\Do
+cuments\GitHub_IndianExamInfo\indianexa
+minfo-cms\node_modules\react-router\dis
+t\umd\react-router.development.js:535:7
+)
+    at Routes (C:\Users\Faraz\Documents
+\GitHub_IndianExamInfo\indianexaminfo-c
+ms\node_modules\react-router\dist\umd\r
+eact-router.development.js:1269:7)
+    at Router (C:\Users\Faraz\Documents
+\GitHub_IndianExamInfo\indianexaminfo-c
+ms\node_modules\react-router\dist\umd\r
+eact-router.development.js:1203:17)
+    at MemoryRouter (C:\Users\Faraz\Doc
+uments\GitHub_IndianExamInfo\indianexam
+info-cms\node_modules\react-router\dist
+\umd\react-router.development.js:1097:7
+)
+
+(node:8836) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [32mΓ£ô[39m src/lib/social/captionPreview.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 116[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/sarkari-naukri/SarkariNaukriEditPage.window.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1810[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m holds all five fillable fields plus verification, in one card [33m 816[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/sarkari-naukri/VacancyQuickAddPage.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 3063[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m Accept writes to the FORM only ΓÇö nothing reaches the database [33m 737[2mms[22m[39m
+(node:32416) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [32mΓ£ô[39m src/lib/utils/excelBulkOps.publish.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+(node:30320) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:13264) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [32mΓ£ô[39m src/lib/vacancy/jobPostingGaps.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils/excelBulkOps.roundtrip.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 139[2mms[22m[39m
+(node:28868) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [32mΓ£ô[39m src/services/entity/timelineService.lifecycleRules.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+(node:29820) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:19928) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/components/entity-editor/tabs/GeneralTab.draftBackup.test.tsx [2m([22m[2m6 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[32m 22[2mms[22m[39m
+[31m     [31m├ù[31m offers the browser copy but applies nothing on its own[39m[32m 10[2mms[22m[39m
+[31m     [31m├ù[31m "Restore" puts the text back and still writes nothing to the database[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m "Discard" drops the copy now instead of leaving it for another day[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m is silent when this browser holds nothing newer than the server row[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m a quiet typing pause is backed up in the browser without any save call[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m a successful "Save Changes" retires the browser copy[39m[32m 1[2mms[22m[39m
+(node:36380) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:26236) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [32mΓ£ô[39m src/lib/contentHasData.parity.test.ts [2m([22m[2m69 tests[22m[2m)[22m[33m 9183[2mms[22m[39m
+(node:6764) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [32mΓ£ô[39m src/components/entity-editor/tabs/ModulesTab.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 4666[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows empty state when no modules exist [33m 1216[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m submits form and calls createModule [33m 827[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows inline error when duplicate-type error occurs [33m 569[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m cancel hides create form without service call [33m 307[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m clicking Delete opens ConfirmDialog [33m 480[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m confirming calls softDeleteModule [33m 412[2mms[22m[39m
+ [32mΓ£ô[39m src/services/auditProposal.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 9256[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m executes the sanitizer and redacts nested bodies and credentials [33m 9242[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entity-editor/tabs/GeneralTab.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 9869[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m populates the form from the first successful server response [33m 3857[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m does NOT overwrite user edits when entity refetches with a new reference [33m 3377[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m Tags field is controlled ΓÇö shows the form value, not a stale defaultValue [33m 755[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m Search Keywords field is controlled ΓÇö shows the form value [33m 620[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m allows re-seeding after a deliberate save (seedRef resets to false) [33m 1253[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entity-editor/tabs/GeneralTab.focusBug.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 15719[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m populates the name field from server data [33m 1519[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m populates the slug field from server data [33m 743[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m calls getEntityById when entity is not in cache [33m 480[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m typed value survives a simulated window blur + focus cycle [33m 3730[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m background refetch (query invalidation) while form is dirty does NOT reset the form [33m 2376[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m form value is unchanged after 3 consecutive query invalidations [33m 1535[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m form value survives a global query invalidation (TOKEN_REFRESHED simulation) [33m 1554[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m autosave fires after 30 s even if the user was on another tab [33m 583[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m autosave does NOT fire before 30 s because of focus/blur events [33m 398[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m after save: accepts updated server data once, then blocks subsequent refetches [33m 2791[2mms[22m[39m
+[90mstderr[2m | src/pages/bulletin/Bu
+lletinPage.test.tsx[2m > 
+[22m[2mBulletinBoard ΓÇö mocked 
+data[2m > [22m[2mrenders the four 
+sections of the reviewed design
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+[90mstderr[2m | src/router/lazyRuntim
+eWiring.test.tsx[2m > [22m[2mthe 
+/social route itself[2m > 
+[22m[2mrenders the queue from the 
+REAL route table under a mocked 
+super-admin session, without the error 
+boundary
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/router/lazyRuntimeWiring.test.tsx [2m([22m[2m60 tests[22m[2m)[22m[33m 9869[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/dashboard/DashboardPage ΓåÆ DashboardPage resolves to a component [33m 725[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/bulletin/BulletinPage ΓåÆ BulletinPage resolves to a component [33m 301[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/entities/EntityEditorPage ΓåÆ EntityEditorPage resolves to a component [33m 449[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/exams/ExamsListPage ΓåÆ ExamsListPage resolves to a component [33m 618[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/exams/ExamEditorPage ΓåÆ ExamEditorPage resolves to a component [33m 527[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/unified-content/UnifiedContentEditorPage ΓåÆ UnifiedContentEditorPage resolves to a component [33m 516[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/ads/ReportsPage ΓåÆ ReportsPage resolves to a component [33m 1977[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/settings/SettingsPage ΓåÆ SettingsPage resolves to a component [33m 671[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/govt-exam/GovtExamEditorPage ΓåÆ default resolves to a component [33m 357[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m every lazy route ALSO satisfies the exported guard, and the guard rejects a wrong name [33m 619[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m renders the queue from the REAL route table under a mocked super-admin session, without the error boundary [33m 526[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entity-editor/tabs/TimelineTab.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 5569[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows empty state when no events exist [33m 422[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows toast and keeps form open on server error [33m 817[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m only one card can be in edit mode at a time [33m 418[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m field change and 30s timer triggers autosave [33m 582[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m Escape key closes the preview panel [33m 307[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/bulletin/BulletinPage.test.tsx [2m([22m[2m33 tests[22m[2m)[22m[33m 3942[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m renders the four sections of the reviewed design [33m 803[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m offers sorting only by date or traffic, and applying it re-orders the rows [33m 341[2mms[22m[39m
+[90mstderr[2m | src/pages/bulletin/Bu
+lletinRadarPage.test.tsx[2m > 
+[22m[2mBulletin radar live 
+wiring[2m > [22m[2mmakes no live 
+call while RADAR_LIVE is off and keeps 
+controls local
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+(node:26516) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [32mΓ£ô[39m src/pages/social/SocialQueuePage.mount.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 1363[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m a super-admin gets the channel editor and live config checkboxes [33m 413[2mms[22m[39m
+[90mstderr[2m | src/components/worksp
+ace/editors/TimelineEditor.test.tsx[2m
+ > [22m[2mTimelineEditor[2m > 
+[22m[2mshows empty state when no 
+events exist
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/pages/bulletin/BulletinRadarPage.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 2410[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m makes no live call while RADAR_LIVE is off and keeps controls local [33m 685[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m falls back to fixtures with a clear banner when radar tables are absent [33m 722[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m loads live data and routes control changes through the permission-checked RPC [33m 463[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m runs one dry-run request and shows returned titles/links without writing [33m 535[2mms[22m[39m
+ [32mΓ£ô[39m src/components/workspace/editors/TimelineEditor.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1150[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m switches between list and calendar views [33m 330[2mms[22m[39m
+[90mstderr[2m | src/components/layout
+/Sidebar.nav.test.tsx[2m > 
+[22m[2mrendered rail (the same DOM 
+serves the desktop column and the 
+mobile drawer)[2m > [22m[2mshows 
+the Sarkari Naukri heading and the 
+seven links
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/components/layout/Sidebar.nav.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 1197[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows the Sarkari Naukri heading and the seven links [33m 990[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/VerifyModePanel.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 920[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m renders a stored non-URL as TEXT, never as a link [33m 364[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/bulletin-radar-collector/index.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 600[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m accepts a scheduled service-role call [33m 374[2mms[22m[39m
+ [32mΓ£ô[39m src/components/shared/aiDraftReview.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 919[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m does not apply legacy auto-fill output until the reviewed draft is accepted [33m 697[2mms[22m[39m
+[90mstderr[2m | src/components/worksp
+ace/editors/PublishingEditor.test.tsx[
+2m > [22m[2mPublishingEditor ΓÇö 
+Publish Center[2m > [22m[2mrenders 
+the Publishing Status section with 
+current status
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/components/workspace/editors/PublishingEditor.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 991[2mms[22m[39m
+ [32mΓ£ô[39m src/components/settings/GscTrafficImportCard.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 952[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m previews the real saved export and writes only after confirmation [33m 856[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/ExamUpdatesPanel.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 688[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m a role WITHOUT publish_post can save a draft but never sees Publish [33m 463[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/s1-socialPipeline.integration.test.ts [2m([22m[2m38 tests[22m[2m)[22m[33m 362[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/ReaderCompletenessPanel.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 644[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m is COLLAPSED by default: the summary line is the whole resting state [33m 434[2mms[22m[39m
+ [32mΓ£ô[39m src/components/shared/batch16EditorSafety.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 479[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m offers an explicit restore/discard choice for a stale browser draft [33m 465[2mms[22m[39m
+ [32mΓ£ô[39m src/components/workspace/ResizablePanel.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 468[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/kindTypeSingleSource.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 359[2mms[22m[39m
+[90mstderr[2m | 
+src/router/ProtectedRoute.test.tsx[2m 
+> [22m[2mProtectedRoute ΓåÆ 
+LoginPage[2m > [22m[2mexpired 
+session lands on /login?reason=expired 
+with the plain message
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/noJsxLengthLeak.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 148[2mms[22m[39m
+ [32mΓ£ô[39m src/router/ProtectedRoute.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 474[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m expired session lands on /login?reason=expired with the plain message [33m 431[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entity-editor/EvergreenNameHint.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 396[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m advises when the name ends with a year [33m 368[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils/spreadsheetUpload.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 212[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useAutosave.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 123[2mms[22m[39m
+[90mstderr[2m | src/components/worksp
+ace/WorkspaceContext.test.tsx[2m > 
+[22m[2mWorkspaceContext ΓÇö 
+Navigation Generation[2m > 
+[22m[2mderives enabledModules from 
+templateSnapshot.moduleVisibility
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/components/workspace/WorkspaceContext.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 199[2mms[22m[39m
+ [32mΓ£ô[39m src/components/blocks/BlockRenderer.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 234[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/_shared/social.test.ts [2m([22m[2m46 tests[22m[2m)[22m[32m 129[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/collector.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 168[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/leadIntake.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 185[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/blocks/blockRegistry.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 215[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/core.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 164[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils/vacancyBulkOps.test.ts [2m([22m[2m43 tests[22m[2m)[22m[32m 199[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useDraftBackup.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[32m 131[2mms[22m[39m
+ [32mΓ£ô[39m src/services/bulletin/publicBulletinService.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 122[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticePipelinePairing.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 64[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/upssscPet.golden.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 111[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useConfirmDelete.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 97[2mms[22m[39m
+ [32mΓ£ô[39m src/router/lazyExports.test.ts [2m([22m[2m47 tests[22m[2m)[22m[32m 96[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/gscCsv.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/manualLead.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticePaste.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 87[2mms[22m[39m
+ [32mΓ£ô[39m src/contexts/EditorUIContext.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 92[2mms[22m[39m
+ [32mΓ£ô[39m src/services/editorSafety.services.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 85[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useStableSaveFn.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 70[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/noticeReview.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+ [32mΓ£ô[39m src/services/social/socialQueueService.test.ts [2m([22m[2m38 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entity/moduleService.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32mΓ£ô[39m src/config/selectionQuestion.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/noticeStepsWire.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32mΓ£ô[39m src/config/moduleRegistry.coverage.test.ts [2m([22m[2m109 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/validation/entitySchemas.test.ts [2m([22m[2m42 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32mΓ£ô[39m src/services/bulletinService.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 57[2mms[22m[39m
+(node:24304) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [32mΓ£ô[39m src/services/radarService.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entity/blockService.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32mΓ£ô[39m src/services/sarkariNaukriService.socialCandidate.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entity/timelineService.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/editorShell.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeYield.test.ts [2m([22m[2m56 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeTemplateParity.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+[90mstdout[2m | src/components/content-modules/moduleHideReport.test.ts[2m > [22m[2mthe hide report ΓÇö nothing holding stored data would be hidden[2m > [22m[2mprints the full WOULD-BE-HIDDEN table (axis-1, enforcement ignored) for the owner
+[22m[39m
+R2.2(a) hypothetical hide table ΓÇö "H" = rule says hide (NOT enforced, enforceHiding:false):
+slug               exam    board   univer  recrui  univer 
+overview           .*      .*      .*      .*      .*     
+eligibility        .*      .*      .*      .*      .      
+important-dates    .*      .*      .*      .*      .*     
+application-process .*      .*      .*      .*      H      
+exam-pattern       .       H       .       .       H      
+syllabus           .       .       .       .       .      
+faqs               .       .       .       .       .      
+admit-card         .       .       .       .       .      
+result             .       .       .       .       .      
+cut-off            .       .       .       H       .      
+counselling        .       H       .       H       H      
+news               .*      .*      .*      .*      .*     
+vacancy-details    H       H       H       .       H      
+salary             H       H       H       .       H      
+age-limit          H       H       H       .       H      
+selection-process  .       H       .       .       H      
+documents-required H       H       H       .       H      
+reservation        H       H       H       .       H      
+date-sheet         H       .       H       H       .      
+revaluation        H       H       H       H       .      
+practical-exams    H       .       H       H       .      
+* = slug holds stored content_modules data for that entity type (guard-protected, never hidden).
+
+ [32mΓ£ô[39m src/components/content-modules/moduleHideReport.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.duplicateSlug.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/rrbNtpc.golden.test.ts [2m([22m[2m12 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[32m 35[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/readerCompleteness.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/vacancy/vacancyNoticeFields.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2monly a transient or read-only 
+failure is retryable
+[22m[39m[getErrorMessage] PG 23505: 
+duplicate { code: [32m'23505'[39m, 
+message: [32m'duplicate'[39m, 
+details: [1mnull[22m, hint: 
+[1mnull[22m }
+
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2mno branch ever claims the 
+editor's work is lost
+[22m[39m[getErrorMessage] PG 23505 
+(exams_slug_key): duplicate key value 
+violates unique constraint 
+"exams_slug_key" {
+  code: [32m'23505'[39m,
+  message: [32m'duplicate key value 
+violates unique constraint 
+"exams_slug_key"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+[getErrorMessage] PG 23505 
+(uq_exam_edition_year_session): 
+duplicate key value violates unique 
+constraint 
+"uq_exam_edition_year_session" {
+  code: [32m'23505'[39m,
+  message: [32m'duplicate key value 
+violates unique constraint 
+"uq_exam_edition_year_session"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+[getErrorMessage] PG 23503: insert or 
+update on table 
+"exam_syllabus_subjects" violates 
+foreign key constraint {
+  code: [32m'23503'[39m,
+  message: [32m'insert or update on 
+table "exam_syllabus_subjects" 
+violates foreign key constraint'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+[getErrorMessage] PG 23514 
+(important_dates): new row violates 
+check constraint "important_dates" {
+  code: [32m'23514'[39m,
+  message: [32m'new row violates 
+check constraint 
+"important_dates"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2msays RELOAD only where the 
+screen may be stale
+[22m[39m[getErrorMessage] PG 23503: 
+foreign key { code: [32m'23503'[39m, 
+message: [32m'foreign key'[39m, 
+details: [1mnull[22m, hint: 
+[1mnull[22m }
+
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2mreuses 
+lib/utils#getErrorMessage's wording 
+instead of writing a second one
+[22m[39m[getErrorMessage] PG 23505 
+(uq_exam_edition_year_session): 
+duplicate key value violates unique 
+constraint 
+"uq_exam_edition_year_session" {
+  code: [32m'23505'[39m,
+  message: [32m'duplicate key value 
+violates unique constraint 
+"uq_exam_edition_year_session"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+[getErrorMessage] PG 23514 
+(important_dates): new row violates 
+check constraint "important_dates" {
+  code: [32m'23514'[39m,
+  message: [32m'new row violates 
+check constraint 
+"important_dates"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2mcarries the code for the log 
+line and never shows a raw constraint 
+name
+[22m[39m[getErrorMessage] PG 23505 
+(exams_slug_key): duplicate key value 
+violates unique constraint 
+"exams_slug_key" {
+  code: [32m'23505'[39m,
+  message: [32m'duplicate key value 
+violates unique constraint 
+"exams_slug_key"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+
+ [32mΓ£ô[39m src/lib/editing/saveConflict.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils/indianDateParser.s22.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/model.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.create.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/providerCall.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/corsWiring.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/jsonModeRetry.test.ts [2m([22m[2m35 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/ai-fill/sourceRule.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticePipelineProvenance.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeDateLines.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/editing/draftBackup.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/dates/normalizeLabel.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/bundleLayout.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entity/entityService.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/vacancy/vacancySlug.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.saveSafety.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeProvenance.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/verifyMode.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/verification.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/upDeled2026Phase3.golden.test.ts [2m([22m[2m14 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/services/sarkariNaukriService.revalidation.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/components/workspace/registry.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/sourcePolicy.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils.trackingParams.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+[90mstderr[2m | src/services/entrance
+ExamService.atomicCreate.test.ts[2m > 
+[22m[2mcreateEntranceExam FX1.5 
+compensating delete[2m > 
+[22m[2mnames BOTH failures when the 
+compensating delete also fails
+[22m[39m[entranceExamService] 
+createEntranceExam compensating delete 
+failed for exam ex-new: { message: 
+[32m'delete boom'[39m }
+
+ [32mΓ£ô[39m src/services/entranceExamService.atomicCreate.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeProvenance.batch15.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/upscFeedProposal.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/providerCallParity.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/services/pageTrafficService.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/r05r06SingleSave.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticePromptCompact.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/prefill.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/sameExamName.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/services/moduleContentService.saveSafety.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m src/services/radarProposal.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/components/workspace/inspectors/inspectorRegistry.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/services/examUpdatesService.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.ensureEdition.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/components/content-modules/newsSingleWritePath.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/bulletin-radar-collector/bundleLayout.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/ai-fill/providerChain.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/services/moduleContentService.moduleOrder.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m src/services/sarkariNaukriService.verify.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+[90mstderr[2m | 
+src/lib/ai/noticeMatch.test.ts[2m > 
+[22m[2mfindLikelyExamMatch ΓÇö 
+search then score[2m > [22m[2ma 
+failed search never claims "no match" 
+from empty evidence ΓÇö it scores what 
+it got (nothing) and returns null, 
+never throws
+[22m[39m[noticeMatch] search failed 
+for term: up deled
+
+ [32mΓ£ô[39m src/lib/ai/noticeMatch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/editorPathParity.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/bulletin-radar-collector/deployKit.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/editing/editorDirty.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/updateFromNotice.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.newEdition.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/services/auditService.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/batch16SourceRule.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/dates/dateRowMerge.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeSteps.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m src/components/content-modules/moduleApplicabilityFlag.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/featuredImage.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/services/pageService.saveSafety.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/services/readerMessageService.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils.pgErrors.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.deleteEdition.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/components/settings/providerModelBadges.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/newsSectionShape.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/aiFillClient.listModels.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/services/aiProviderService.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/verification/needsVerification.wiring.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/editor/saveSafety.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/modules/dataBindingService.overview.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/dateRowState.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/social/vacancyCandidate.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/evergreenName.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/components/layout/Sidebar.navScroll.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/queryClient.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/aiFillLegacyBranch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/config/pillarAdminLists.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/testContent.wiring.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/publicBulletinModel.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/auth/internProposal.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32mΓ£ô[39m src/components/shared/FaqAnswerWarning.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/edgeFunctionCors.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+[90mstdout[2m | src/lib/vacancy/noticeYield.harness.test.ts[2m > [22m[2mnotice yield (H1 harness)[2m > [22m[2mreports per-field yield across the corpus
+[22m[39m
+[notice-yield] no fixtures yet ΓÇö this is expected until the owner adds real notices.
+[notice-yield] drop the notice TEXT (UTF-8, .txt) in qa/fixtures/notices/ and re-run:
+[notice-yield]   npx vitest run src/lib/vacancy/noticeYield.harness.test.ts
+[notice-yield] see qa/fixtures/notices/README.md for the rules.
+
+ [32mΓ£ô[39m src/lib/vacancy/noticeYield.harness.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/testContent.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/content/hindiCoverage.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32mΓ£ô[39m src/config/buildStamp.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[31mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[39m[1m[41m 
+Failed Tests 37 [49m[22m[31mΓÄ»ΓÄ»ΓÄ
+»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[39m
+
+[41m[1m FAIL [22m[49m 
+src/contexts/AuthContext.test.tsx[2m 
+> [22mAuthProvider ΓÇö guarded 
+session init[2m > [22msilent 
+refresh: a live, server-validated 
+session hydrates the user with no 
+expiry flag
+[41m[1m FAIL [22m[49m 
+src/contexts/AuthContext.test.tsx[2m 
+> [22mAuthProvider ΓÇö guarded 
+session init[2m > [22mexpired + no 
+usable refresh token: user cleared, 
+authExpired true, spinner stops
+[41m[1m FAIL [22m[49m 
+src/contexts/AuthContext.test.tsx[2m 
+> [22mAuthProvider ΓÇö guarded 
+session init[2m > [22ma hung 
+getSession() (the deadlock) is broken 
+by the 8s timeout, and the spinner 
+ALWAYS stops
+[41m[1m FAIL [22m[49m 
+src/contexts/AuthContext.test.tsx[2m 
+> [22mAuthProvider ΓÇö guarded 
+session init[2m > [22mnever signed 
+in (no stored session, empty 
+getSession): plain login, no expiry 
+warning
+[31m[1mTypeError[22m: Cannot read 
+properties of undefined (reading 
+'clear')[39m
+[36m [2mΓ¥»[22m src/contexts/AuthCon
+text.test.tsx:[2m75:16[22m[39m
+    [90m 73|[39m   auth[33m.[39msig
+nOut[33m.[39m[34mmockClear[39m()[3
+3m;[39m
+    [90m 74|[39m   auth.onAuthStateCh
+ange.mockReturnValue({ data: { 
+subscription: { unsΓÇª
+    [90m 75|[39m   localStorage[33m.
+[39m[34mclear[39m()[33m;[39m
+    [90m   |[39m                
+[31m^[39m
+    [90m 76|[39m })[33m;[39m
+    [90m 77|[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[1/43]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/component
+s/content-modules/ModuleContentEditor.d
+raft.test.tsx[2m > [22mmodule 
+autosave browser recovery[2m > 
+[22moffers a draft and restores it 
+through the existing autosave path
+[41m[1m FAIL [22m[49m src/component
+s/content-modules/ModuleContentEditor.d
+raft.test.tsx[2m > [22mmodule 
+autosave browser recovery[2m > 
+[22mwarns when the stored module 
+changed after the draft
+[41m[1m FAIL [22m[49m src/component
+s/content-modules/ModuleContentEditor.d
+raft.test.tsx[2m > [22mmodule 
+autosave browser recovery[2m > 
+[22mpersists a pending autosave 
+before the debounce writes to the 
+database
+[31m[1mTypeError[22m: Cannot read 
+properties of undefined (reading 
+'clear')[39m
+[36m [2mΓ¥»[22m src/components/conte
+nt-modules/ModuleContentEditor.draft.te
+st.tsx:[2m28:16[22m[39m
+    [90m 26|[39m
+    [90m 27|[39m 
+[34mbeforeEach[39m(() [33m=>[39m {
+    [90m 28|[39m   localStorage[33m.
+[39m[34mclear[39m()[33m;[39m
+    [90m   |[39m                
+[31m^[39m
+    [90m 29|[39m   vi[33m.[39m[34m
+clearAllMocks[39m()[33m;[39m
+    [90m 30|[39m   
+mocks[33m.[39mpending [33m=[39m 
+[35mfalse[39m[33m;[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[2/43]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö counts and 
+columns[2m > [22mshows the 
+per-status counts above the grid
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö counts and 
+columns[2m > [22mrenders the full 
+spec column set as rows, not cards
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö counts and 
+columns[2m > [22mlinks the page 
+column to the reported page
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö server-side 
+sort and pagination[2m > [22masks 
+the server for created_at desc by 
+default, 50 per page
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö server-side 
+sort and pagination[2m > 
+[22mre-queries with the clicked sort 
+column
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö server-side 
+sort and pagination[2m > [22mpages 
+with offset 50 on Next
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö inline and 
+bulk edits[2m > [22medits status 
+inline through the service (which 
+writes the event)
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö inline and 
+bulk edits[2m > [22medits assignee 
+inline
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö inline and 
+bulk edits[2m > [22mmulti-selects 
+rows and marks them spam in one bulk 
+action
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö inline and 
+bulk edits[2m > [22mbulk-assigns the 
+selection
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö filters and 
+deep links[2m > [22msends the global 
+search to the server
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö filters and 
+deep links[2m > [22mfilters by 
+category, source and date range
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö filters and 
+deep links[2m > [22mhonours the 
+editor deep-link: entity_id + 
+status=open
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö filters and 
+deep links[2m > [22mhonours the 
+bulletin deep-link: ?ref= pre-fills 
+the search
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö export 
+gate[2m > [22mshows both download 
+buttons only for manage_settings 
+holders
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö export 
+gate[2m > [22mexports the current 
+filtered + sorted view without the 
+page window
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö row click 
+opens the panel[2m > [22mopens the 
+detail drawer with the reply template 
+and editor link
+[31m[1mTypeError[22m: Cannot read 
+properties of undefined (reading 
+'clear')[39m
+[36m [2mΓ¥»[22m src/pages/messages/M
+essagesListPage.test.tsx:[2m93:16[22m
+[39m
+    [90m 91|[39m   svc[33m.[39mexpo
+rtReaderMessagesCsv[33m.[39m[34mmock
+ResolvedValue[39m(undefined)
+    [90m 92|[39m   svc[33m.[39mexpo
+rtReaderMessagesXlsx[33m.[39m[34mmoc
+kResolvedValue[39m(undefined)
+    [90m 93|[39m   localStorage[33m.
+[39m[34mclear[39m()
+    [90m   |[39m                
+[31m^[39m
+    [90m 94|[39m })
+    [90m 95|[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[3/43]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/pages/pag
+es/PageEditPage.saveSafety.test.tsx[2m
+ > [22mPageEditPage save safety[2m > 
+[22mrestores unsaved work after a 
+refresh instead of silently discarding 
+it
+[41m[1m FAIL [22m[49m src/pages/pag
+es/PageEditPage.saveSafety.test.tsx[2m
+ > [22mPageEditPage save safety[2m > 
+[22mpasses the loaded timestamp and 
+shows a conflict error id
+[41m[1m FAIL [22m[49m src/pages/pag
+es/PageEditPage.saveSafety.test.tsx[2m
+ > [22mPageEditPage save safety[2m > 
+[22mkeeps a failed save in the 
+browser and reports a network error id
+[41m[1m FAIL [22m[49m src/pages/pag
+es/PageEditPage.saveSafety.test.tsx[2m
+ > [22mPageEditPage save safety[2m > 
+[22mclears the browser draft after a 
+successful save
+[31m[1mTypeError[22m: Cannot read 
+properties of undefined (reading 
+'clear')[39m
+[36m [2mΓ¥»[22m src/pages/pages/Page
+EditPage.saveSafety.test.tsx:[2m42:16
+[22m[39m
+    [90m 40|[39m
+    [90m 41|[39m 
+[34mbeforeEach[39m(() [33m=>[39m {
+    [90m 42|[39m   localStorage[33m.
+[39m[34mclear[39m()[33m;[39m
+    [90m   |[39m                
+[31m^[39m
+    [90m 43|[39m   vi[33m.[39m[34m
+clearAllMocks[39m()[33m;[39m
+    [90m 44|[39m   mocks[33m.[39mge
+tPageById[33m.[39m[34mmockResolvedVa
+lue[39m(page)[33m;[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[4/43]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/edito
+r/draftStorage.test.tsx[2m > 
+[22mbrowser editor drafts[2m > 
+[22moffers a recovered draft without 
+overwriting it before a decision
+[31m[1mAssertionError[22m: expected 
+undefined to be 'Recovered' // 
+Object.is equality
+
+Ignored nodes: comments, script, style
+[36m<html>[31m
+  [36m<head />[31m
+  [36m<body>[31m
+    [36m<div />[31m
+  [36m</body>[31m
+[36m</html>[31m[39m
+
+[32m- Expected:[39m
+"Recovered"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2mΓ¥»[22m src/lib/editor/draft
+Storage.test.tsx:[2m48:70[22m[39m
+    [90m 46|[39m       
+key[33m,[39m enabled[33m:[39m 
+[35mtrue[39m[33m,[39m 
+dirty[33m:[39m 
+[35mfalse[39m[33m,[39m 
+value[33m:[39m { title[33m:[39m 
+[32m"Server"[39m }[33m,[39m
+    [90m 47|[39m     }))[33m;[39m
+    [90m 48|[39m     await 
+waitFor(() => expect(result.current.rec
+overed?.data.title).tΓÇª
+    [90m   |[39m                     
+                                       
+          [31m^[39m
+    [90m 49|[39m     
+expect(readEditorDraft<{ title: string 
+}>(storage, key)?.data.titlΓÇª
+    [90m 50|[39m     
+[34mact[39m(() [33m=>[39m { 
+[35mvoid[39m result[33m.[39mcurrent
+[33m.[39m[34macceptRecovery[39m()[
+33m;[39m })[33m;[39m
+[90m [2mΓ¥»[22m runWithExpensiveErro
+rDiagnosticsDisabled node_modules/@test
+ing-library/dom/dist/config.js:[2m47:1
+2[22m[39m
+[90m [2mΓ¥»[22m checkCallback node_m
+odules/@testing-library/dom/dist/wait-f
+or.js:[2m124:77[22m[39m
+[90m [2mΓ¥»[22m 
+Timeout.checkRealTimersCallback node_mo
+dules/@testing-library/dom/dist/wait-fo
+r.js:[2m118:16[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[5/43]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/edito
+r/draftStorage.test.tsx[2m > 
+[22mbrowser editor drafts[2m > 
+[22mpersists dirty work immediately 
+and clears it after a clean save
+[31m[1mAssertionError[22m: expected 
+undefined to be 'Typed' // Object.is 
+equality
+
+Ignored nodes: comments, script, style
+[36m<html>[31m
+  [36m<head />[31m
+  [36m<body>[31m
+    [36m<div />[31m
+  [36m</body>[31m
+[36m</html>[31m[39m
+
+[32m- Expected:[39m
+"Typed"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2mΓ¥»[22m src/lib/editor/draft
+Storage.test.tsx:[2m60:94[22m[39m
+    [90m 58|[39m       { 
+initialProps[33m:[39m { 
+dirty[33m:[39m 
+[35mtrue[39m[33m,[39m 
+value[33m:[39m { title[33m:[39m 
+[32m"Typed"[39m } } }[33m,[39m
+    [90m 59|[39m     )[33m;[39m
+    [90m 60|[39m     await 
+waitFor(() => expect(readEditorDraft<{ 
+title: string }>(storΓÇª
+    [90m   |[39m                     
+                                       
+                                  
+[31m^[39m
+    [90m 61|[39m     
+[34mrerender[39m({ dirty[33m:[39m 
+[35mfalse[39m[33m,[39m 
+value[33m:[39m { title[33m:[39m 
+[32m"Typed"[39m } })[33m;[39m
+    [90m 62|[39m     await 
+waitFor(() => 
+expect(readEditorDraft(storage, 
+key)).toBeNullΓÇª
+[90m [2mΓ¥»[22m runWithExpensiveErro
+rDiagnosticsDisabled node_modules/@test
+ing-library/dom/dist/config.js:[2m47:1
+2[22m[39m
+[90m [2mΓ¥»[22m checkCallback node_m
+odules/@testing-library/dom/dist/wait-f
+or.js:[2m124:77[22m[39m
+[90m [2mΓ¥»[22m 
+Timeout.checkRealTimersCallback node_mo
+dules/@testing-library/dom/dist/wait-fo
+r.js:[2m118:16[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[6/43]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/edito
+r/draftStorage.test.tsx[2m > 
+[22mbrowser editor drafts[2m > 
+[22mdiscards a recovered draft only 
+after the editor chooses discard
+[31m[1mAssertionError[22m: expected 
+null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[31m
+  [36m<head />[31m
+  [36m<body>[31m
+    [36m<div />[31m
+  [36m</body>[31m
+[36m</html>[31m[39m
+[36m [2mΓ¥»[22m src/lib/editor/draft
+Storage.test.tsx:[2m71:62[22m[39m
+    [90m 69|[39m       
+key[33m,[39m enabled[33m:[39m 
+[35mtrue[39m[33m,[39m 
+dirty[33m:[39m 
+[35mfalse[39m[33m,[39m 
+value[33m:[39m { title[33m:[39m 
+[32m"Server"[39m }[33m,[39m
+    [90m 70|[39m     }))[33m;[39m
+    [90m 71|[39m     await 
+waitFor(() => expect(result.current.rec
+overed).not.toBeNull(ΓÇª
+    [90m   |[39m                     
+                                       
+  [31m^[39m
+    [90m 72|[39m     
+[34mact[39m(() [33m=>[39m result[3
+3m.[39mcurrent[33m.[39m[34mdiscardR
+ecovery[39m())[33m;[39m
+    [90m 73|[39m     [34mexpect[39m
+([34mreadEditorDraft[39m(storage[33m
+,[39m key))[33m.[39m[34mtoBeNull[3
+9m()[33m;[39m
+[90m [2mΓ¥»[22m runWithExpensiveErro
+rDiagnosticsDisabled node_modules/@test
+ing-library/dom/dist/config.js:[2m47:1
+2[22m[39m
+[90m [2mΓ¥»[22m checkCallback node_m
+odules/@testing-library/dom/dist/wait-f
+or.js:[2m124:77[22m[39m
+[90m [2mΓ¥»[22m 
+Timeout.checkRealTimersCallback node_mo
+dules/@testing-library/dom/dist/wait-fo
+r.js:[2m118:16[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[7/43]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.draftBa
+ckup.test.tsx[2m > [22mGeneralTab 
+ΓÇö the unsaved-draft prompt[2m > 
+[22moffers the browser copy but 
+applies nothing on its own
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.draftBa
+ckup.test.tsx[2m > [22mGeneralTab 
+ΓÇö the unsaved-draft prompt[2m > 
+[22m"Restore" puts the text back and 
+still writes nothing to the database
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.draftBa
+ckup.test.tsx[2m > [22mGeneralTab 
+ΓÇö the unsaved-draft prompt[2m > 
+[22m"Discard" drops the copy now 
+instead of leaving it for another day
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.draftBa
+ckup.test.tsx[2m > [22mGeneralTab 
+ΓÇö the unsaved-draft prompt[2m > 
+[22mis silent when this browser holds 
+nothing newer than the server row
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.draftBa
+ckup.test.tsx[2m > [22mGeneralTab 
+ΓÇö the unsaved-draft prompt[2m > 
+[22ma quiet typing pause is backed up 
+in the browser without any save call
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.draftBa
+ckup.test.tsx[2m > [22mGeneralTab 
+ΓÇö the unsaved-draft prompt[2m > 
+[22ma successful "Save Changes" 
+retires the browser copy
+[31m[1mTypeError[22m: Cannot read 
+properties of undefined (reading 
+'clear')[39m
+[36m [2mΓ¥»[22m src/components/entit
+y-editor/tabs/GeneralTab.draftBackup.te
+st.tsx:[2m104:23[22m[39m
+    [90m102|[39m 
+[34mbeforeEach[39m(() [33m=>[39m {
+    [90m103|[39m   
+vi[33m.[39m[34mclearAllMocks[39m()
+    [90m104|[39m   window[33m.[39ml
+ocalStorage[33m.[39m[34mclear[39m()
+    [90m   |[39m                     
+  [31m^[39m
+    [90m105|[39m   mockedGetEntityByI
+d[33m.[39m[34mmockResolvedValue[39m
+([34mmakeEntity[39m())
+    [90m106|[39m })
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[8/43]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.draftBa
+ckup.test.tsx[2m > [22mGeneralTab 
+ΓÇö the unsaved-draft prompt[2m > 
+[22moffers the browser copy but 
+applies nothing on its own
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.draftBa
+ckup.test.tsx[2m > [22mGeneralTab 
+ΓÇö the unsaved-draft prompt[2m > 
+[22m"Restore" puts the text back and 
+still writes nothing to the database
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.draftBa
+ckup.test.tsx[2m > [22mGeneralTab 
+ΓÇö the unsaved-draft prompt[2m > 
+[22m"Discard" drops the copy now 
+instead of leaving it for another day
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.draftBa
+ckup.test.tsx[2m > [22mGeneralTab 
+ΓÇö the unsaved-draft prompt[2m > 
+[22mis silent when this browser holds 
+nothing newer than the server row
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.draftBa
+ckup.test.tsx[2m > [22mGeneralTab 
+ΓÇö the unsaved-draft prompt[2m > 
+[22ma quiet typing pause is backed up 
+in the browser without any save call
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.draftBa
+ckup.test.tsx[2m > [22mGeneralTab 
+ΓÇö the unsaved-draft prompt[2m > 
+[22ma successful "Save Changes" 
+retires the browser copy
+[31m[1mTypeError[22m: Cannot read 
+properties of undefined (reading 
+'clear')[39m
+[36m [2mΓ¥»[22m src/components/entit
+y-editor/tabs/GeneralTab.draftBackup.te
+st.tsx:[2m109:23[22m[39m
+    [90m107|[39m
+    [90m108|[39m 
+[34mafterEach[39m(() [33m=>[39m {
+    [90m109|[39m   window[33m.[39ml
+ocalStorage[33m.[39m[34mclear[39m()
+    [90m   |[39m                     
+  [31m^[39m
+    [90m110|[39m })
+    [90m111|[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[9/43]ΓÄ»[22m[39m
+
+
+[2m Test Files [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m168 passed[39m[22m[90m (174)[39m
+[2m      Tests [22m [1m[31m37 failed[39m[22m[2m | [22m[1m[32m1995 passed[39m[22m[2m | [22m[33m3 skipped[39m[90m (2035)[39m
+[2m   Start at [22m 11:00:51
+[2m   Duration [22m 175.67s[2m (transform 21.94s, setup 160.12s, import 65.95s, tests 118.99s, environment 755.88s)[22m
+

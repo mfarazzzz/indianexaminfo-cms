@@ -1,0 +1,1809 @@
+﻿npx.cmd : [33m(!) Your Vite config 
+uses features that are unsupported by 
+`configLoader: 'native'`, which is 
+planned to become the default in a 
+future major version of Vite:
+At line:1 char:72
++ ... aminfo-cms; & "C:\Program 
+Files\nodejs\npx.cmd" vitest run 2>&1 
+| Out ...
++                 ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpeci 
+   fied: ([33m(!) Your V...ersion of  
+   Vite::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCo 
+   mmandError
+ 
+  - `__dirname` 
+(vitest.config.ts:44:35). Use 
+`import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=
+true` to suppress this warning.[39m
+[2m10:56:12 am[22m 
+[33m[1m[vite][22m[39m 
+[33mwarning: `esbuild` option was 
+specified by "vite:react-babel" 
+plugin. This option is deprecated, 
+please use `oxc` instead.[39m
+[2m10:56:12 am[22m 
+[33m[1m[vite][22m[39m 
+[33mwarning: 
+`optimizeDeps.esbuildOptions` option 
+was specified by "vite:react-babel" 
+plugin. This option is deprecated, 
+please use 
+`optimizeDeps.rolldownOptions` 
+instead.[39m
+[33mBoth esbuild and oxc options were 
+set. oxc options will be used and 
+esbuild options will be ignored.[39m 
+The following esbuild options were 
+set: `{ jsx: 'automatic', 
+jsxImportSource: undefined }`
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90mC:/Users/Faraz/Documents/GitHub_IndianExamInfo/indianexaminfo-cms[39m
+
+(node:33876) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/components/content-modules/ModuleContentEditor.draft.test.tsx [2m([22m[2m3 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 20[2mms[22m[39m
+[31m     [31m├ù[31m offers a draft and restores it through the existing autosave path[39m[32m 12[2mms[22m[39m
+[31m     [31m├ù[31m warns when the stored module changed after the draft[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m persists a pending autosave before the debounce writes to the database[39m[32m 1[2mms[22m[39m
+(node:24948) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/contexts/AuthContext.test.tsx [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 20[2mms[22m[39m
+[31m     [31m├ù[31m silent refresh: a live, server-validated session hydrates the user with no expiry flag[39m[32m 11[2mms[22m[39m
+[31m     [31m├ù[31m expired + no usable refresh token: user cleared, authExpired true, spinner stops[39m[32m 2[2mms[22m[39m
+[31m     [31m├ù[31m a hung getSession() (the deadlock) is broken by the 8s timeout, and the spinner ALWAYS stops[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m never signed in (no stored session, empty getSession): plain login, no expiry warning[39m[32m 1[2mms[22m[39m
+(node:28052) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/pages/pages/PageEditPage.saveSafety.test.tsx [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 17[2mms[22m[39m
+[31m     [31m├ù[31m restores unsaved work after a refresh instead of silently discarding it[39m[32m 8[2mms[22m[39m
+[31m     [31m├ù[31m passes the loaded timestamp and shows a conflict error id[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m keeps a failed save in the browser and reports a network error id[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m clears the browser draft after a successful save[39m[32m 1[2mms[22m[39m
+(node:18420) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:31224) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/pages/messages/MessagesListPage.test.tsx [2m([22m[2m17 tests[22m[2m | [22m[31m17 failed[39m[2m)[22m[32m 72[2mms[22m[39m
+[31m     [31m├ù[31m shows the per-status counts above the grid[39m[32m 40[2mms[22m[39m
+[31m     [31m├ù[31m renders the full spec column set as rows, not cards[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m links the page column to the reported page[39m[32m 2[2mms[22m[39m
+[31m     [31m├ù[31m asks the server for created_at desc by default, 50 per page[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m re-queries with the clicked sort column[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m pages with offset 50 on Next[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m edits status inline through the service (which writes the event)[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m edits assignee inline[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m multi-selects rows and marks them spam in one bulk action[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m bulk-assigns the selection[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m sends the global search to the server[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m filters by category, source and date range[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m honours the editor deep-link: entity_id + status=open[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m honours the bulletin deep-link: ?ref= pre-fills the search[39m[32m 0[2mms[22m[39m
+[31m     [31m├ù[31m shows both download buttons only for manage_settings holders[39m[32m 1[2mms[22m[39m
+[31m     [31m├ù[31m exports the current filtered + sorted view without the page window[39m[32m 0[2mms[22m[39m
+[31m     [31m├ù[31m opens the detail drawer with the reply template and editor link[39m[32m 1[2mms[22m[39m
+(node:8160) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/hooks/useModuleEditor.test.ts [2m([22m[2m0 test[22m[2m)[22m
+(node:22068) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/hooks/useModulesTab.test.ts [2m([22m[2m0 test[22m[2m)[22m
+(node:36436) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/lib/ai/extractionContract.test.ts [2m([22m[2m0 test[22m[2m)[22m
+(node:22840) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/components/shared/CaptionPreview.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+(node:13988) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/components/shared/VacancyBulkFill.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+(node:35760) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/lib/utils/excelBulkOps.roundtrip.test.ts [2m([22m[2m0 test[22m[2m)[22m
+(node:9048) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:22512) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/lib/social/captionPreview.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31mΓ¥»[39m src/lib/utils/excelBulkOps.publish.test.ts [2m([22m[2m0 test[22m[2m)[22m
+(node:35968) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/lib/vacancy/jobPostingGaps.test.ts [2m([22m[2m0 test[22m[2m)[22m
+(node:32220) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/pages/bulletin/RadarInbox.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+(node:17840) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/pages/entrance-exams/aiFillKeepsTimeKeys.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31mΓ¥»[39m src/lib/editor/draftStorage.test.tsx [2m([22m[2m5 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 15134[2mms[22m[39m
+     [32mΓ£ô[39m round-trips a versioned draft and ignores malformed data[32m 7[2mms[22m[39m
+     [32mΓ£ô[39m never throws when browser storage is blocked or full[32m 3[2mms[22m[39m
+[31m     [31m├ù[31m offers a recovered draft without overwriting it before a decision[39m[33m 5070[2mms[22m[39m
+[31m     [31m├ù[31m persists dirty work immediately and clears it after a clean save[39m[33m 5026[2mms[22m[39m
+[31m     [31m├ù[31m discards a recovered draft only after the editor chooses discard[39m[33m 5019[2mms[22m[39m
+(node:33804) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/pages/entrance-exams/dateRowKindPassThrough.test.ts [2m([22m[2m0 test[22m[2m)[22m
+(node:30184) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/pages/entrance-exams/pickDraft.test.ts [2m([22m[2m0 test[22m[2m)[22m
+(node:26144) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/pages/entrance-exams/serializeDateRows.test.ts [2m([22m[2m0 test[22m[2m)[22m
+(node:25440) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/pages/sarkari-naukri/SarkariNaukriEditPage.saveAndVerify.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+(node:13140) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:26304) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/services/entity/timelineService.lifecycleRules.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31mΓ¥»[39m src/pages/sarkari-naukri/SarkariNaukriEditPage.window.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+(node:21172) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/pages/sarkari-naukri/VacancyQuickAddPage.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+(node:22632) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/components/entity-editor/tabs/GeneralTab.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+(node:12016) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:3472) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/components/entity-editor/tabs/GeneralTab.draftBackup.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+ [31mΓ¥»[39m src/components/entity-editor/tabs/GeneralTab.focusBug.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+ [32mΓ£ô[39m src/services/auditProposal.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 7381[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m executes the sanitizer and redacts nested bodies and credentials [33m 7366[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/contentHasData.parity.test.ts [2m([22m[2m69 tests[22m[2m)[22m[33m 8459[2mms[22m[39m
+(node:9676) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+(node:33276) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [31mΓ¥»[39m src/components/entity-editor/tabs/ModulesTab.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+ [31mΓ¥»[39m src/components/entity-editor/tabs/TimelineTab.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+[90mstderr[2m | src/pages/bulletin/Bu
+lletinRadarPage.test.tsx[2m > 
+[22m[2mBulletin radar live 
+wiring[2m > [22m[2mmakes no live 
+call while RADAR_LIVE is off and keeps 
+controls local
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+(node:33336) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+[90mstderr[2m | src/pages/bulletin/Bu
+lletinPage.test.tsx[2m > 
+[22m[2mBulletinBoard ΓÇö mocked 
+data[2m > [22m[2mrenders the four 
+sections of the reviewed design
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/pages/bulletin/BulletinRadarPage.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 3432[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m makes no live call while RADAR_LIVE is off and keeps controls local [33m 970[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m falls back to fixtures with a clear banner when radar tables are absent [33m 1199[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m loads live data and routes control changes through the permission-checked RPC [33m 600[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m runs one dry-run request and shows returned titles/links without writing [33m 655[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/bulletin/BulletinPage.test.tsx [2m([22m[2m33 tests[22m[2m)[22m[33m 4988[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m renders the four sections of the reviewed design [33m 1019[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m every row also carries a named Open control for keyboard users [33m 320[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m offers sorting only by date or traffic, and applying it re-orders the rows [33m 388[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/social/SocialQueuePage.mount.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 2252[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m a super-admin gets the channel editor and live config checkboxes [33m 460[2mms[22m[39m
+[90mstderr[2m | src/components/worksp
+ace/editors/TimelineEditor.test.tsx[2m
+ > [22m[2mTimelineEditor[2m > 
+[22m[2mshows empty state when no 
+events exist
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/components/shared/aiDraftReview.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1268[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m does not apply legacy auto-fill output until the reviewed draft is accepted [33m 1114[2mms[22m[39m
+ [32mΓ£ô[39m src/components/workspace/editors/TimelineEditor.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1728[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m switches between list and calendar views [33m 567[2mms[22m[39m
+[90mstderr[2m | src/components/layout
+/Sidebar.nav.test.tsx[2m > 
+[22m[2mrendered rail (the same DOM 
+serves the desktop column and the 
+mobile drawer)[2m > [22m[2mshows 
+the Sarkari Naukri heading and the 
+seven links
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+[90mstderr[2m | src/router/lazyRuntim
+eWiring.test.tsx[2m > [22m[2mthe 
+/social route itself[2m > 
+[22m[2mrenders the queue from the 
+REAL route table under a mocked 
+super-admin session, without the error 
+boundary
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/components/layout/Sidebar.nav.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 1655[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows the Sarkari Naukri heading and the seven links [33m 1385[2mms[22m[39m
+ [32mΓ£ô[39m src/router/lazyRuntimeWiring.test.tsx [2m([22m[2m60 tests[22m[2m)[22m[33m 14990[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/dashboard/DashboardPage ΓåÆ DashboardPage resolves to a component [33m 809[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/entities/EntityEditorPage ΓåÆ EntityEditorPage resolves to a component [33m 395[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/exams/ExamsListPage ΓåÆ ExamsListPage resolves to a component [33m 775[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/exams/ExamEditorPage ΓåÆ ExamEditorPage resolves to a component [33m 829[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/unified-content/UnifiedContentEditorPage ΓåÆ UnifiedContentEditorPage resolves to a component [33m 549[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/ads/ReportsPage ΓåÆ ReportsPage resolves to a component [33m 2269[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/settings/SettingsPage ΓåÆ SettingsPage resolves to a component [33m 623[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m @/pages/govt-exam/GovtExamEditorPage ΓåÆ default resolves to a component [33m 2700[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m ./ModuleEditor ΓåÆ ModuleEditor resolves to a component [33m 365[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m every lazy route ALSO satisfies the exported guard, and the guard rejects a wrong name [33m 1024[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m renders the queue from the REAL route table under a mocked super-admin session, without the error boundary [33m 682[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/VerifyModePanel.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 1274[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m renders a stored non-URL as TEXT, never as a link [33m 547[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/bulletin-radar-collector/index.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 670[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m accepts a scheduled service-role call [33m 458[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/ExamUpdatesPanel.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 867[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m a role WITHOUT publish_post can save a draft but never sees Publish [33m 573[2mms[22m[39m
+[90mstderr[2m | src/components/worksp
+ace/editors/PublishingEditor.test.tsx[
+2m > [22m[2mPublishingEditor ΓÇö 
+Publish Center[2m > [22m[2mrenders 
+the Publishing Status section with 
+current status
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/components/workspace/editors/PublishingEditor.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1133[2mms[22m[39m
+ [32mΓ£ô[39m src/components/settings/GscTrafficImportCard.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1084[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m previews the real saved export and writes only after confirmation [33m 968[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/ReaderCompletenessPanel.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 743[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m is COLLAPSED by default: the summary line is the whole resting state [33m 521[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/kindTypeSingleSource.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 538[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m the mapping definitions exist ONLY in normalizeLabel.ts (never duplicated) [33m 324[2mms[22m[39m
+ [32mΓ£ô[39m src/components/workspace/ResizablePanel.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 621[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m renders a drag handle with role="separator" [33m 338[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/s1-socialPipeline.integration.test.ts [2m([22m[2m38 tests[22m[2m)[22m[33m 604[2mms[22m[39m
+ [32mΓ£ô[39m src/components/shared/batch16EditorSafety.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 567[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m offers an explicit restore/discard choice for a stale browser draft [33m 549[2mms[22m[39m
+[90mstderr[2m | 
+src/router/ProtectedRoute.test.tsx[2m 
+> [22m[2mProtectedRoute ΓåÆ 
+LoginPage[2m > [22m[2mexpired 
+session lands on /login?reason=expired 
+with the plain message
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/router/ProtectedRoute.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 537[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m expired session lands on /login?reason=expired with the plain message [33m 488[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entity-editor/EvergreenNameHint.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 439[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m advises when the name ends with a year [33m 411[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils/spreadsheetUpload.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 316[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/blocks/blockRegistry.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 272[2mms[22m[39m
+[90mstderr[2m | src/components/worksp
+ace/WorkspaceContext.test.tsx[2m > 
+[22m[2mWorkspaceContext ΓÇö 
+Navigation Generation[2m > 
+[22m[2mderives enabledModules from 
+templateSnapshot.moduleVisibility
+[22m[39mΓÜá∩╕Å React Router Future 
+Flag Warning: React Router will begin 
+wrapping state updates in 
+`React.startTransition` in v7. You can 
+use the `v7_startTransition` future 
+flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_starttransitio
+n.
+ΓÜá∩╕Å React Router Future Flag 
+Warning: Relative route resolution 
+within Splat routes is changing in v7. 
+You can use the `v7_relativeSplatPath` 
+future flag to opt-in early. For more 
+information, see https://reactrouter.co
+m/v6/upgrading/future#v7_relativesplatp
+ath.
+
+ [32mΓ£ô[39m src/lib/bulletin/radar/leadIntake.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 190[2mms[22m[39m
+ [32mΓ£ô[39m src/components/workspace/WorkspaceContext.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 289[2mms[22m[39m
+ [32mΓ£ô[39m src/noJsxLengthLeak.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 335[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m no src/ .tsx leaks a bare length/count into JSX [33m 324[2mms[22m[39m
+ [32mΓ£ô[39m src/components/blocks/BlockRenderer.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 230[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/collector.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 140[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/core.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 105[2mms[22m[39m
+ [32mΓ£ô[39m src/services/bulletin/publicBulletinService.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 101[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils/vacancyBulkOps.test.ts [2m([22m[2m43 tests[22m[2m)[22m[32m 143[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useDraftBackup.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[32m 139[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/_shared/social.test.ts [2m([22m[2m46 tests[22m[2m)[22m[32m 206[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useConfirmDelete.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 93[2mms[22m[39m
+ [32mΓ£ô[39m src/router/lazyExports.test.ts [2m([22m[2m47 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+ [32mΓ£ô[39m src/contexts/EditorUIContext.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 81[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/upssscPet.golden.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 87[2mms[22m[39m
+ [32mΓ£ô[39m src/services/editorSafety.services.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 77[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticePaste.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/gscCsv.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useAutosave.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 281[2mms[22m[39m
+ [32mΓ£ô[39m src/hooks/useStableSaveFn.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32mΓ£ô[39m src/config/selectionQuestion.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticePipelinePairing.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 127[2mms[22m[39m
+(node:23068) ExperimentalWarning: 
+localStorage is not available because 
+--localstorage-file was not provided.
+(Use `node --trace-warnings ...` to 
+show where the warning was created)
+ [32mΓ£ô[39m src/services/radarService.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/manualLead.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entity/moduleService.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32mΓ£ô[39m src/services/bulletinService.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32mΓ£ô[39m src/services/sarkariNaukriService.socialCandidate.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32mΓ£ô[39m src/services/social/socialQueueService.test.ts [2m([22m[2m38 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/noticeReview.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+ [32mΓ£ô[39m src/components/entrance-exams/noticeStepsWire.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32mΓ£ô[39m src/config/moduleRegistry.coverage.test.ts [2m([22m[2m109 tests[22m[2m)[22m[32m 48[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/editorShell.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/rrbNtpc.golden.test.ts [2m([22m[2m12 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeYield.test.ts [2m([22m[2m56 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entity/timelineService.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.duplicateSlug.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/validation/entitySchemas.test.ts [2m([22m[2m42 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entity/blockService.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32mΓ£ô[39m src/components/workspace/registry.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeTemplateParity.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/readerCompleteness.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/model.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+[90mstdout[2m | src/components/content-modules/moduleHideReport.test.ts[2m > [22m[2mthe hide report ΓÇö nothing holding stored data would be hidden[2m > [22m[2mprints the full WOULD-BE-HIDDEN table (axis-1, enforcement ignored) for the owner
+[22m[39m
+R2.2(a) hypothetical hide table ΓÇö "H" = rule says hide (NOT enforced, enforceHiding:false):
+slug               exam    board   univer  recrui  univer 
+overview           .*      .*      .*      .*      .*     
+eligibility        .*      .*      .*      .*      .      
+important-dates    .*      .*      .*      .*      .*     
+application-process .*      .*      .*      .*      H      
+exam-pattern       .       H       .       .       H      
+syllabus           .       .       .       .       .      
+faqs               .       .       .       .       .      
+admit-card         .       .       .       .       .      
+result             .       .       .       .       .      
+cut-off            .       .       .       H       .      
+counselling        .       H       .       H       H      
+news               .*      .*      .*      .*      .*     
+vacancy-details    H       H       H       .       H      
+salary             H       H       H       .       H      
+age-limit          H       H       H       .       H      
+selection-process  .       H       .       .       H      
+documents-required H       H       H       .       H      
+reservation        H       H       H       .       H      
+date-sheet         H       .       H       H       .      
+revaluation        H       H       H       H       .      
+practical-exams    H       .       H       H       .      
+* = slug holds stored content_modules data for that entity type (guard-protected, never hidden).
+
+ [32mΓ£ô[39m src/components/content-modules/moduleHideReport.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/providerCall.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/vacancy/vacancyNoticeFields.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/dates/normalizeLabel.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/jsonModeRetry.test.ts [2m([22m[2m35 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils/indianDateParser.s22.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/corsWiring.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/verification.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/vacancy/vacancySlug.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/r05r06SingleSave.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/editing/draftBackup.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticePipelineProvenance.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeProvenance.batch15.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2monly a transient or read-only 
+failure is retryable
+[22m[39m[getErrorMessage] PG 23505: 
+duplicate { code: [32m'23505'[39m, 
+message: [32m'duplicate'[39m, 
+details: [1mnull[22m, hint: 
+[1mnull[22m }
+
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2mno branch ever claims the 
+editor's work is lost
+[22m[39m[getErrorMessage] PG 23505 
+(exams_slug_key): duplicate key value 
+violates unique constraint 
+"exams_slug_key" {
+  code: [32m'23505'[39m,
+  message: [32m'duplicate key value 
+violates unique constraint 
+"exams_slug_key"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+[getErrorMessage] PG 23505 
+(uq_exam_edition_year_session): 
+duplicate key value violates unique 
+constraint 
+"uq_exam_edition_year_session" {
+  code: [32m'23505'[39m,
+  message: [32m'duplicate key value 
+violates unique constraint 
+"uq_exam_edition_year_session"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+[getErrorMessage] PG 23503: insert or 
+update on table 
+"exam_syllabus_subjects" violates 
+foreign key constraint {
+  code: [32m'23503'[39m,
+  message: [32m'insert or update on 
+table "exam_syllabus_subjects" 
+violates foreign key constraint'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+[getErrorMessage] PG 23514 
+(important_dates): new row violates 
+check constraint "important_dates" {
+  code: [32m'23514'[39m,
+  message: [32m'new row violates 
+check constraint 
+"important_dates"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2msays RELOAD only where the 
+screen may be stale
+[22m[39m[getErrorMessage] PG 23503: 
+foreign key { code: [32m'23503'[39m, 
+message: [32m'foreign key'[39m, 
+details: [1mnull[22m, hint: 
+[1mnull[22m }
+
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2mreuses 
+lib/utils#getErrorMessage's wording 
+instead of writing a second one
+[22m[39m[getErrorMessage] PG 23505 
+(uq_exam_edition_year_session): 
+duplicate key value violates unique 
+constraint 
+"uq_exam_edition_year_session" {
+  code: [32m'23505'[39m,
+  message: [32m'duplicate key value 
+violates unique constraint 
+"uq_exam_edition_year_session"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+[getErrorMessage] PG 23514 
+(important_dates): new row violates 
+check constraint "important_dates" {
+  code: [32m'23514'[39m,
+  message: [32m'new row violates 
+check constraint 
+"important_dates"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+
+[90mstderr[2m | src/lib/editing/saveC
+onflict.test.ts[2m > 
+[22m[2mdescribeSaveConflict ΓÇö the 
+flags a UI can act on[2m > 
+[22m[2mcarries the code for the log 
+line and never shows a raw constraint 
+name
+[22m[39m[getErrorMessage] PG 23505 
+(exams_slug_key): duplicate key value 
+violates unique constraint 
+"exams_slug_key" {
+  code: [32m'23505'[39m,
+  message: [32m'duplicate key value 
+violates unique constraint 
+"exams_slug_key"'[39m,
+  details: [1mnull[22m,
+  hint: [1mnull[22m
+}
+
+ [32mΓ£ô[39m src/lib/editing/saveConflict.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/editorPathParity.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.saveSafety.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.create.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/ai-fill/sourceRule.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/bundleLayout.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeProvenance.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m src/components/settings/providerModelBadges.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/services/sarkariNaukriService.revalidation.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/verifyMode.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entity/entityService.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+[90mstderr[2m | src/services/entrance
+ExamService.atomicCreate.test.ts[2m > 
+[22m[2mcreateEntranceExam FX1.5 
+compensating delete[2m > 
+[22m[2mnames BOTH failures when the 
+compensating delete also fails
+[22m[39m[entranceExamService] 
+createEntranceExam compensating delete 
+failed for exam ex-new: { message: 
+[32m'delete boom'[39m }
+
+ [32mΓ£ô[39m src/services/entranceExamService.atomicCreate.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/providerCallParity.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeDateLines.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m src/services/moduleContentService.moduleOrder.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/editing/editorDirty.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/services/radarProposal.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticeSteps.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/featuredImage.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/bulletin-radar-collector/bundleLayout.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/services/examUpdatesService.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m src/components/workspace/inspectors/inspectorRegistry.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/upscFeedProposal.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/dates/dateRowMerge.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/updateFromNotice.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/services/moduleContentService.saveSafety.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/sourcePolicy.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/newsSectionShape.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/services/pageTrafficService.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/aiFillClient.listModels.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/testContent.wiring.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/bulletin-radar-collector/deployKit.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+[90mstderr[2m | 
+src/lib/ai/noticeMatch.test.ts[2m > 
+[22m[2mfindLikelyExamMatch ΓÇö 
+search then score[2m > [22m[2ma 
+failed search never claims "no match" 
+from empty evidence ΓÇö it scores what 
+it got (nothing) and returns null, 
+never throws
+[22m[39m[noticeMatch] search failed 
+for term: up deled
+
+ [32mΓ£ô[39m src/lib/ai/noticeMatch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/sameExamName.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/upDeled2026Phase3.golden.test.ts [2m([22m[2m14 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/services/sarkariNaukriService.verify.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils.trackingParams.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m supabase/functions/ai-fill/providerChain.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.newEdition.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/entrance-exams/dateRowState.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/noticePromptCompact.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/batch16SourceRule.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/components/content-modules/newsSingleWritePath.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/utils.pgErrors.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.ensureEdition.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m src/services/pageService.saveSafety.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/verification/needsVerification.wiring.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/edgeFunctionCors.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/editor/saveSafety.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/social/vacancyCandidate.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/modules/dataBindingService.overview.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/services/auditService.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/components/content-modules/moduleApplicabilityFlag.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/components/layout/Sidebar.navScroll.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32mΓ£ô[39m src/services/entranceExamService.deleteEdition.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/services/readerMessageService.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/services/aiProviderService.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/publicBulletinModel.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/ai/aiFillLegacyBranch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/bulletin/radar/prefill.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/queryClient.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/components/shared/FaqAnswerWarning.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/exams/evergreenName.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/config/pillarAdminLists.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/auth/internProposal.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+[90mstdout[2m | src/lib/vacancy/noticeYield.harness.test.ts[2m > [22m[2mnotice yield (H1 harness)[2m > [22m[2mreports per-field yield across the corpus
+[22m[39m
+[notice-yield] no fixtures yet ΓÇö this is expected until the owner adds real notices.
+[notice-yield] drop the notice TEXT (UTF-8, .txt) in qa/fixtures/notices/ and re-run:
+[notice-yield]   npx vitest run src/lib/vacancy/noticeYield.harness.test.ts
+[notice-yield] see qa/fixtures/notices/README.md for the rules.
+
+ [32mΓ£ô[39m src/lib/vacancy/noticeYield.harness.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/content/hindiCoverage.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32mΓ£ô[39m src/config/buildStamp.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32mΓ£ô[39m src/lib/testContent.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+
+[31mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[39m[1m[41m 
+Failed Suites 23 
+[49m[22m[31mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[39m
+
+[41m[1m FAIL [22m[49m 
+src/hooks/useModuleEditor.test.ts[2m 
+[ src/hooks/useModuleEditor.test.ts 
+][22m
+[41m[1m FAIL [22m[49m 
+src/hooks/useModulesTab.test.ts[2m [ 
+src/hooks/useModulesTab.test.ts ][22m
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/ModulesTab.test.ts
+x[2m [ src/components/entity-editor/ta
+bs/ModulesTab.test.tsx ][22m
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/TimelineTab.test.t
+sx[2m [ src/components/entity-editor/t
+abs/TimelineTab.test.tsx ][22m
+[31m[1mError[22m: Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environment. 
+Ensure the .env file at the root of 
+indianexaminfo-cms/ is populated.[39m
+[36m [2mΓ¥»[22m src/lib/supabase/cli
+ent.ts:[2m6:9[22m[39m
+    [90m  4|[39m
+    [90m  5|[39m [35mif[39m ([33m!
+[39menv[33m.[39m[33mSUPABASE_URL[3
+9m [33m||[39m [33m![39menv[33m.[3
+9m[33mSUPABASE_ANON_KEY[39m) {
+    [90m  6|[39m   [35mthrow[39m 
+[35mnew[39m [33mError[39m(
+    [90m   |[39m         [31m^[39m
+    [90m  7|[39m     "Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environmenΓÇª
+    [90m  8|[39m     "Ensure the 
+.env file at the root of 
+indianexaminfo-cms/ is populaΓÇª
+[90m [2mΓ¥»[22m src/services/entity/
+entityService.ts:[2m5:1[22m[39m
+[90m [2mΓ¥»[22m src/hooks/useEntityQ
+uery.ts:[2m15:1[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[1/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/component
+s/shared/CaptionPreview.test.tsx[2m [ 
+src/components/shared/CaptionPreview.te
+st.tsx ][22m
+[41m[1m FAIL [22m[49m src/lib/socia
+l/captionPreview.test.ts[2m [ 
+src/lib/social/captionPreview.test.ts 
+][22m
+[31m[1mError[22m: Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environment. 
+Ensure the .env file at the root of 
+indianexaminfo-cms/ is populated.[39m
+[36m [2mΓ¥»[22m src/lib/supabase/cli
+ent.ts:[2m6:9[22m[39m
+    [90m  4|[39m
+    [90m  5|[39m [35mif[39m ([33m!
+[39menv[33m.[39m[33mSUPABASE_URL[3
+9m [33m||[39m [33m![39menv[33m.[3
+9m[33mSUPABASE_ANON_KEY[39m) {
+    [90m  6|[39m   [35mthrow[39m 
+[35mnew[39m [33mError[39m(
+    [90m   |[39m         [31m^[39m
+    [90m  7|[39m     "Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environmenΓÇª
+    [90m  8|[39m     "Ensure the 
+.env file at the root of 
+indianexaminfo-cms/ is populaΓÇª
+[90m [2mΓ¥»[22m src/lib/utils/vacanc
+yBulkOps.ts:[2m28:1[22m[39m
+[90m [2mΓ¥»[22m src/lib/social/capti
+onPreview.ts:[2m28:1[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[2/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/component
+s/shared/VacancyBulkFill.test.tsx[2m 
+[ src/components/shared/VacancyBulkFill
+.test.tsx ][22m
+[31m[1mError[22m: [vitest] There 
+was an error when mocking a module. If 
+you are using "vi.mock" factory, make 
+sure there are no top level variables 
+inside, since this call is hoisted to 
+top of the file. Read more: https://vit
+est.dev/api/vi.html#vi-mock[39m
+[36m [2mΓ¥»[22m src/components/share
+d/VacancyBulkFill.tsx:[2m21:1[22m[39
+m
+    [90m 19|[39m import { Download, 
+Upload, Loader2, TableProperties } 
+from "lucide-reaΓÇª
+    [90m 20|[39m [35mimport[39m { 
+[33mALLOWED_EXTENSIONS[39m } 
+[35mfrom[39m [32m"@/lib/utils/spread
+sheetUpload"[39m[33m;[39m
+    [90m 21|[39m [35mimport[39m {
+    [90m   |[39m [31m^[39m
+    [90m 22|[39m   
+exportVacanciesForFill[33m,[39m 
+fetchVacancyCurrentByIds[33m,[39m 
+readVacancySheet[33m,[39m
+    [90m 23|[39m   
+planVacancyRows[33m,[39m 
+applyVacancyPlans[33m,[39m type 
+[33mVacancyRowPlan[39m[33m,[39m
+
+[31m[1mCaused by: Error[22m: 
+Missing VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environment. 
+Ensure the .env file at the root of 
+indianexaminfo-cms/ is populated.[39m
+[36m [2mΓ¥»[22m src/lib/supabase/cli
+ent.ts:[2m6:9[22m[39m
+[90m [2mΓ¥»[22m src/lib/utils/vacanc
+yBulkOps.ts:[2m28:1[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[3/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/ai/ex
+tractionContract.test.ts[2m [ 
+src/lib/ai/extractionContract.test.ts 
+][22m
+[31m[1mError[22m: Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environment. 
+Ensure the .env file at the root of 
+indianexaminfo-cms/ is populated.[39m
+[36m [2mΓ¥»[22m src/lib/supabase/cli
+ent.ts:[2m6:9[22m[39m
+    [90m  4|[39m
+    [90m  5|[39m [35mif[39m ([33m!
+[39menv[33m.[39m[33mSUPABASE_URL[3
+9m [33m||[39m [33m![39menv[33m.[3
+9m[33mSUPABASE_ANON_KEY[39m) {
+    [90m  6|[39m   [35mthrow[39m 
+[35mnew[39m [33mError[39m(
+    [90m   |[39m         [31m^[39m
+    [90m  7|[39m     "Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environmenΓÇª
+    [90m  8|[39m     "Ensure the 
+.env file at the root of 
+indianexaminfo-cms/ is populaΓÇª
+[90m [2mΓ¥»[22m src/services/categor
+yService.ts:[2m1:1[22m[39m
+[90m [2mΓ¥»[22m src/lib/ai/allowedOp
+tions.ts:[2m21:1[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[4/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/utils
+/excelBulkOps.publish.test.ts[2m [ src
+/lib/utils/excelBulkOps.publish.test.ts
+ ][22m
+[31m[1mError[22m: Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environment. 
+Ensure the .env file at the root of 
+indianexaminfo-cms/ is populated.[39m
+[36m [2mΓ¥»[22m src/lib/supabase/cli
+ent.ts:[2m6:9[22m[39m
+    [90m  4|[39m
+    [90m  5|[39m [35mif[39m ([33m!
+[39menv[33m.[39m[33mSUPABASE_URL[3
+9m [33m||[39m [33m![39menv[33m.[3
+9m[33mSUPABASE_ANON_KEY[39m) {
+    [90m  6|[39m   [35mthrow[39m 
+[35mnew[39m [33mError[39m(
+    [90m   |[39m         [31m^[39m
+    [90m  7|[39m     "Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environmenΓÇª
+    [90m  8|[39m     "Ensure the 
+.env file at the root of 
+indianexaminfo-cms/ is populaΓÇª
+[90m [2mΓ¥»[22m src/lib/utils/excelB
+ulkOps.ts:[2m10:1[22m[39m
+[90m [2mΓ¥»[22m src/lib/utils/excelB
+ulkOps.publish.test.ts:[2m8:1[22m[39
+m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[5/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/utils
+/excelBulkOps.roundtrip.test.ts[2m [ s
+rc/lib/utils/excelBulkOps.roundtrip.tes
+t.ts ][22m
+[31m[1mError[22m: Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environment. 
+Ensure the .env file at the root of 
+indianexaminfo-cms/ is populated.[39m
+[36m [2mΓ¥»[22m src/lib/supabase/cli
+ent.ts:[2m6:9[22m[39m
+    [90m  4|[39m
+    [90m  5|[39m [35mif[39m ([33m!
+[39menv[33m.[39m[33mSUPABASE_URL[3
+9m [33m||[39m [33m![39menv[33m.[3
+9m[33mSUPABASE_ANON_KEY[39m) {
+    [90m  6|[39m   [35mthrow[39m 
+[35mnew[39m [33mError[39m(
+    [90m   |[39m         [31m^[39m
+    [90m  7|[39m     "Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environmenΓÇª
+    [90m  8|[39m     "Ensure the 
+.env file at the root of 
+indianexaminfo-cms/ is populaΓÇª
+[90m [2mΓ¥»[22m src/lib/utils/excelB
+ulkOps.ts:[2m10:1[22m[39m
+[90m [2mΓ¥»[22m src/lib/utils/excelB
+ulkOps.roundtrip.test.ts:[2m15:1[22m
+[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[6/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/vacan
+cy/jobPostingGaps.test.ts[2m [ 
+src/lib/vacancy/jobPostingGaps.test.ts 
+][22m
+[31m[1mError[22m: Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environment. 
+Ensure the .env file at the root of 
+indianexaminfo-cms/ is populated.[39m
+[36m [2mΓ¥»[22m src/lib/supabase/cli
+ent.ts:[2m6:9[22m[39m
+    [90m  4|[39m
+    [90m  5|[39m [35mif[39m ([33m!
+[39menv[33m.[39m[33mSUPABASE_URL[3
+9m [33m||[39m [33m![39menv[33m.[3
+9m[33mSUPABASE_ANON_KEY[39m) {
+    [90m  6|[39m   [35mthrow[39m 
+[35mnew[39m [33mError[39m(
+    [90m   |[39m         [31m^[39m
+    [90m  7|[39m     "Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environmenΓÇª
+    [90m  8|[39m     "Ensure the 
+.env file at the root of 
+indianexaminfo-cms/ is populaΓÇª
+[90m [2mΓ¥»[22m src/lib/utils/vacanc
+yBulkOps.ts:[2m28:1[22m[39m
+[90m [2mΓ¥»[22m src/lib/vacancy/jobP
+ostingGaps.ts:[2m20:1[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[7/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/pages/bul
+letin/RadarInbox.test.tsx[2m [ 
+src/pages/bulletin/RadarInbox.test.tsx 
+][22m
+[31m[1mError[22m: Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environment. 
+Ensure the .env file at the root of 
+indianexaminfo-cms/ is populated.[39m
+[36m [2mΓ¥»[22m src/lib/supabase/cli
+ent.ts:[2m6:9[22m[39m
+    [90m  4|[39m
+    [90m  5|[39m [35mif[39m ([33m!
+[39menv[33m.[39m[33mSUPABASE_URL[3
+9m [33m||[39m [33m![39menv[33m.[3
+9m[33mSUPABASE_ANON_KEY[39m) {
+    [90m  6|[39m   [35mthrow[39m 
+[35mnew[39m [33mError[39m(
+    [90m   |[39m         [31m^[39m
+    [90m  7|[39m     "Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environmenΓÇª
+    [90m  8|[39m     "Ensure the 
+.env file at the root of 
+indianexaminfo-cms/ is populaΓÇª
+[90m [2mΓ¥»[22m src/services/radarSe
+rvice.ts:[2m1:1[22m[39m
+[90m [2mΓ¥»[22m src/pages/bulletin/B
+ulletinRadarPage.tsx:[2m8:1[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[8/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/pages/ent
+rance-exams/aiFillKeepsTimeKeys.test.ts
+[2m [ src/pages/entrance-exams/aiFillK
+eepsTimeKeys.test.ts ][22m
+[41m[1m FAIL [22m[49m src/pages/ent
+rance-exams/dateRowKindPassThrough.test
+.ts[2m [ src/pages/entrance-exams/date
+RowKindPassThrough.test.ts ][22m
+[41m[1m FAIL [22m[49m src/pages/ent
+rance-exams/pickDraft.test.ts[2m [ src
+/pages/entrance-exams/pickDraft.test.ts
+ ][22m
+[41m[1m FAIL [22m[49m src/pages/ent
+rance-exams/serializeDateRows.test.ts[
+2m [ src/pages/entrance-exams/serialize
+DateRows.test.ts ][22m
+[31m[1mError[22m: Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environment. 
+Ensure the .env file at the root of 
+indianexaminfo-cms/ is populated.[39m
+[36m [2mΓ¥»[22m src/lib/supabase/cli
+ent.ts:[2m6:9[22m[39m
+    [90m  4|[39m
+    [90m  5|[39m [35mif[39m ([33m!
+[39menv[33m.[39m[33mSUPABASE_URL[3
+9m [33m||[39m [33m![39menv[33m.[3
+9m[33mSUPABASE_ANON_KEY[39m) {
+    [90m  6|[39m   [35mthrow[39m 
+[35mnew[39m [33mError[39m(
+    [90m   |[39m         [31m^[39m
+    [90m  7|[39m     "Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environmenΓÇª
+    [90m  8|[39m     "Ensure the 
+.env file at the root of 
+indianexaminfo-cms/ is populaΓÇª
+[90m [2mΓ¥»[22m src/services/entranc
+eExamService.ts:[2m11:1[22m[39m
+[90m [2mΓ¥»[22m src/pages/entrance-e
+xams/EntranceExamEditorPage.tsx:[2m9:1
+[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+[9/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/pages/sar
+kari-naukri/SarkariNaukriEditPage.saveA
+ndVerify.test.tsx[2m [ src/pages/sarka
+ri-naukri/SarkariNaukriEditPage.saveAnd
+Verify.test.tsx ][22m
+[41m[1m FAIL [22m[49m src/pages/sar
+kari-naukri/SarkariNaukriEditPage.windo
+w.test.tsx[2m [ src/pages/sarkari-nauk
+ri/SarkariNaukriEditPage.window.test.ts
+x ][22m
+[31m[1mError[22m: [vitest] There 
+was an error when mocking a module. If 
+you are using "vi.mock" factory, make 
+sure there are no top level variables 
+inside, since this call is hoisted to 
+top of the file. Read more: https://vit
+est.dev/api/vi.html#vi-mock[39m
+[36m [2mΓ¥»[22m src/pages/sarkari-na
+ukri/SarkariNaukriEditPage.tsx:[2m6:1
+[22m[39m
+    [90m  4|[39m [35mimport[39m { 
+useAuth } [35mfrom[39m 
+[32m"@/hooks/useAuth"[39m[33m;[39m
+    [90m  5|[39m [35mimport[39m { 
+toast } [35mfrom[39m 
+[32m"sonner"[39m[33m;[39m
+    [90m  6|[39m [35mimport[39m {
+    [90m   |[39m [31m^[39m
+    [90m  7|[39m   
+getSarkariNaukriById[33m,[39m 
+createSarkariNaukri[33m,[39m 
+updateSarkariNaukri[33m,[39m
+    [90m  8|[39m   
+deleteSarkariNaukri, 
+verifySarkariNaukri, type 
+SarkariNaukri, type SΓÇª
+
+[31m[1mCaused by: Error[22m: 
+Missing VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environment. 
+Ensure the .env file at the root of 
+indianexaminfo-cms/ is populated.[39m
+[36m [2mΓ¥»[22m src/lib/supabase/cli
+ent.ts:[2m6:9[22m[39m
+[90m [2mΓ¥»[22m src/services/sarkari
+NaukriService.ts:[2m6:1[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[10
+/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/pages/sar
+kari-naukri/VacancyQuickAddPage.test.ts
+x[2m [ src/pages/sarkari-naukri/Vacanc
+yQuickAddPage.test.tsx ][22m
+[31m[1mError[22m: [vitest] There 
+was an error when mocking a module. If 
+you are using "vi.mock" factory, make 
+sure there are no top level variables 
+inside, since this call is hoisted to 
+top of the file. Read more: https://vit
+est.dev/api/vi.html#vi-mock[39m
+[36m [2mΓ¥»[22m src/pages/sarkari-na
+ukri/VacancyQuickAddPage.tsx:[2m29:1[
+22m[39m
+    [90m 27|[39m [35mimport[39m { 
+useAuth } [35mfrom[39m 
+[32m"@/hooks/useAuth"[39m[33m;[39m
+    [90m 28|[39m [35mimport[39m { 
+getRegions[33m,[39m type 
+[33mRegion[39m } [35mfrom[39m [32m
+"@/services/regionService"[39m[33m;[
+39m
+    [90m 29|[39m [35mimport[39m {
+    [90m   |[39m [31m^[39m
+    [90m 30|[39m   
+createSarkariNaukri[33m,[39m
+    [90m 31|[39m   
+findVacancyDuplicates[33m,[39m
+
+[31m[1mCaused by: Error[22m: 
+Missing VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environment. 
+Ensure the .env file at the root of 
+indianexaminfo-cms/ is populated.[39m
+[36m [2mΓ¥»[22m src/lib/supabase/cli
+ent.ts:[2m6:9[22m[39m
+[90m [2mΓ¥»[22m src/services/sarkari
+NaukriService.ts:[2m6:1[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[11
+/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/services/
+entity/timelineService.lifecycleRules.t
+est.ts[2m [ src/services/entity/timeli
+neService.lifecycleRules.test.ts ][22m
+[31m[1mError[22m: Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environment. 
+Ensure the .env file at the root of 
+indianexaminfo-cms/ is populated.[39m
+[36m [2mΓ¥»[22m src/lib/supabase/cli
+ent.ts:[2m6:9[22m[39m
+    [90m  4|[39m
+    [90m  5|[39m [35mif[39m ([33m!
+[39menv[33m.[39m[33mSUPABASE_URL[3
+9m [33m||[39m [33m![39menv[33m.[3
+9m[33mSUPABASE_ANON_KEY[39m) {
+    [90m  6|[39m   [35mthrow[39m 
+[35mnew[39m [33mError[39m(
+    [90m   |[39m         [31m^[39m
+    [90m  7|[39m     "Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environmenΓÇª
+    [90m  8|[39m     "Ensure the 
+.env file at the root of 
+indianexaminfo-cms/ is populaΓÇª
+[90m [2mΓ¥»[22m src/services/entity/
+timelineService.ts:[2m8:1[22m[39m
+[90m [2mΓ¥»[22m src/services/entity/
+timelineService.lifecycleRules.test.ts:
+[2m8:1[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[12
+/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.draftBa
+ckup.test.tsx[2m [ src/components/enti
+ty-editor/tabs/GeneralTab.draftBackup.t
+est.tsx ][22m
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.focusBu
+g.test.tsx[2m [ src/components/entity-
+editor/tabs/GeneralTab.focusBug.test.ts
+x ][22m
+[31m[1mError[22m: Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environment. 
+Ensure the .env file at the root of 
+indianexaminfo-cms/ is populated.[39m
+[36m [2mΓ¥»[22m src/lib/supabase/cli
+ent.ts:[2m6:9[22m[39m
+    [90m  4|[39m
+    [90m  5|[39m [35mif[39m ([33m!
+[39menv[33m.[39m[33mSUPABASE_URL[3
+9m [33m||[39m [33m![39menv[33m.[3
+9m[33mSUPABASE_ANON_KEY[39m) {
+    [90m  6|[39m   [35mthrow[39m 
+[35mnew[39m [33mError[39m(
+    [90m   |[39m         [31m^[39m
+    [90m  7|[39m     "Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environmenΓÇª
+    [90m  8|[39m     "Ensure the 
+.env file at the root of 
+indianexaminfo-cms/ is populaΓÇª
+[90m [2mΓ¥»[22m src/services/entity/
+conductingBodyService.ts:[2m5:1[22m[
+39m
+[90m [2mΓ¥»[22m src/hooks/useConduct
+ingBodies.ts:[2m7:1[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[13
+/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/component
+s/entity-editor/tabs/GeneralTab.test.ts
+x[2m [ src/components/entity-editor/ta
+bs/GeneralTab.test.tsx ][22m
+[31m[1mError[22m: Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environment. 
+Ensure the .env file at the root of 
+indianexaminfo-cms/ is populated.[39m
+[36m [2mΓ¥»[22m src/lib/supabase/cli
+ent.ts:[2m6:9[22m[39m
+    [90m  4|[39m
+    [90m  5|[39m [35mif[39m ([33m!
+[39menv[33m.[39m[33mSUPABASE_URL[3
+9m [33m||[39m [33m![39menv[33m.[3
+9m[33mSUPABASE_ANON_KEY[39m) {
+    [90m  6|[39m   [35mthrow[39m 
+[35mnew[39m [33mError[39m(
+    [90m   |[39m         [31m^[39m
+    [90m  7|[39m     "Missing 
+VITE_SUPABASE_URL or 
+VITE_SUPABASE_ANON_KEY in environmenΓÇª
+    [90m  8|[39m     "Ensure the 
+.env file at the root of 
+indianexaminfo-cms/ is populaΓÇª
+[90m [2mΓ¥»[22m src/services/entity/
+entityService.ts:[2m5:1[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[14
+/54]ΓÄ»[22m[39m
+
+
+[31mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[39m[1m[41m 
+Failed Tests 31 [49m[22m[31mΓÄ»ΓÄ»ΓÄ
+»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[39m
+
+[41m[1m FAIL [22m[49m 
+src/contexts/AuthContext.test.tsx[2m 
+> [22mAuthProvider ΓÇö guarded 
+session init[2m > [22msilent 
+refresh: a live, server-validated 
+session hydrates the user with no 
+expiry flag
+[41m[1m FAIL [22m[49m 
+src/contexts/AuthContext.test.tsx[2m 
+> [22mAuthProvider ΓÇö guarded 
+session init[2m > [22mexpired + no 
+usable refresh token: user cleared, 
+authExpired true, spinner stops
+[41m[1m FAIL [22m[49m 
+src/contexts/AuthContext.test.tsx[2m 
+> [22mAuthProvider ΓÇö guarded 
+session init[2m > [22ma hung 
+getSession() (the deadlock) is broken 
+by the 8s timeout, and the spinner 
+ALWAYS stops
+[41m[1m FAIL [22m[49m 
+src/contexts/AuthContext.test.tsx[2m 
+> [22mAuthProvider ΓÇö guarded 
+session init[2m > [22mnever signed 
+in (no stored session, empty 
+getSession): plain login, no expiry 
+warning
+[31m[1mTypeError[22m: Cannot read 
+properties of undefined (reading 
+'clear')[39m
+[36m [2mΓ¥»[22m src/contexts/AuthCon
+text.test.tsx:[2m75:16[22m[39m
+    [90m 73|[39m   auth[33m.[39msig
+nOut[33m.[39m[34mmockClear[39m()[3
+3m;[39m
+    [90m 74|[39m   auth.onAuthStateCh
+ange.mockReturnValue({ data: { 
+subscription: { unsΓÇª
+    [90m 75|[39m   localStorage[33m.
+[39m[34mclear[39m()[33m;[39m
+    [90m   |[39m                
+[31m^[39m
+    [90m 76|[39m })[33m;[39m
+    [90m 77|[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[15
+/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/component
+s/content-modules/ModuleContentEditor.d
+raft.test.tsx[2m > [22mmodule 
+autosave browser recovery[2m > 
+[22moffers a draft and restores it 
+through the existing autosave path
+[41m[1m FAIL [22m[49m src/component
+s/content-modules/ModuleContentEditor.d
+raft.test.tsx[2m > [22mmodule 
+autosave browser recovery[2m > 
+[22mwarns when the stored module 
+changed after the draft
+[41m[1m FAIL [22m[49m src/component
+s/content-modules/ModuleContentEditor.d
+raft.test.tsx[2m > [22mmodule 
+autosave browser recovery[2m > 
+[22mpersists a pending autosave 
+before the debounce writes to the 
+database
+[31m[1mTypeError[22m: Cannot read 
+properties of undefined (reading 
+'clear')[39m
+[36m [2mΓ¥»[22m src/components/conte
+nt-modules/ModuleContentEditor.draft.te
+st.tsx:[2m28:16[22m[39m
+    [90m 26|[39m
+    [90m 27|[39m 
+[34mbeforeEach[39m(() [33m=>[39m {
+    [90m 28|[39m   localStorage[33m.
+[39m[34mclear[39m()[33m;[39m
+    [90m   |[39m                
+[31m^[39m
+    [90m 29|[39m   vi[33m.[39m[34m
+clearAllMocks[39m()[33m;[39m
+    [90m 30|[39m   
+mocks[33m.[39mpending [33m=[39m 
+[35mfalse[39m[33m;[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[16
+/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/edito
+r/draftStorage.test.tsx[2m > 
+[22mbrowser editor drafts[2m > 
+[22moffers a recovered draft without 
+overwriting it before a decision
+[31m[1mAssertionError[22m: expected 
+undefined to be 'Recovered' // 
+Object.is equality
+
+Ignored nodes: comments, script, style
+[36m<html>[31m
+  [36m<head />[31m
+  [36m<body>[31m
+    [36m<div />[31m
+  [36m</body>[31m
+[36m</html>[31m[39m
+
+[32m- Expected:[39m
+"Recovered"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2mΓ¥»[22m src/lib/editor/draft
+Storage.test.tsx:[2m48:70[22m[39m
+    [90m 46|[39m       
+key[33m,[39m enabled[33m:[39m 
+[35mtrue[39m[33m,[39m 
+dirty[33m:[39m 
+[35mfalse[39m[33m,[39m 
+value[33m:[39m { title[33m:[39m 
+[32m"Server"[39m }[33m,[39m
+    [90m 47|[39m     }))[33m;[39m
+    [90m 48|[39m     await 
+waitFor(() => expect(result.current.rec
+overed?.data.title).tΓÇª
+    [90m   |[39m                     
+                                       
+          [31m^[39m
+    [90m 49|[39m     
+expect(readEditorDraft<{ title: string 
+}>(storage, key)?.data.titlΓÇª
+    [90m 50|[39m     
+[34mact[39m(() [33m=>[39m { 
+[35mvoid[39m result[33m.[39mcurrent
+[33m.[39m[34macceptRecovery[39m()[
+33m;[39m })[33m;[39m
+[90m [2mΓ¥»[22m runWithExpensiveErro
+rDiagnosticsDisabled node_modules/@test
+ing-library/dom/dist/config.js:[2m47:1
+2[22m[39m
+[90m [2mΓ¥»[22m checkCallback node_m
+odules/@testing-library/dom/dist/wait-f
+or.js:[2m124:77[22m[39m
+[90m [2mΓ¥»[22m 
+Timeout.checkRealTimersCallback node_mo
+dules/@testing-library/dom/dist/wait-fo
+r.js:[2m118:16[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[17
+/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/edito
+r/draftStorage.test.tsx[2m > 
+[22mbrowser editor drafts[2m > 
+[22mpersists dirty work immediately 
+and clears it after a clean save
+[31m[1mAssertionError[22m: expected 
+undefined to be 'Typed' // Object.is 
+equality
+
+Ignored nodes: comments, script, style
+[36m<html>[31m
+  [36m<head />[31m
+  [36m<body>[31m
+    [36m<div />[31m
+  [36m</body>[31m
+[36m</html>[31m[39m
+
+[32m- Expected:[39m
+"Typed"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2mΓ¥»[22m src/lib/editor/draft
+Storage.test.tsx:[2m60:94[22m[39m
+    [90m 58|[39m       { 
+initialProps[33m:[39m { 
+dirty[33m:[39m 
+[35mtrue[39m[33m,[39m 
+value[33m:[39m { title[33m:[39m 
+[32m"Typed"[39m } } }[33m,[39m
+    [90m 59|[39m     )[33m;[39m
+    [90m 60|[39m     await 
+waitFor(() => expect(readEditorDraft<{ 
+title: string }>(storΓÇª
+    [90m   |[39m                     
+                                       
+                                  
+[31m^[39m
+    [90m 61|[39m     
+[34mrerender[39m({ dirty[33m:[39m 
+[35mfalse[39m[33m,[39m 
+value[33m:[39m { title[33m:[39m 
+[32m"Typed"[39m } })[33m;[39m
+    [90m 62|[39m     await 
+waitFor(() => 
+expect(readEditorDraft(storage, 
+key)).toBeNullΓÇª
+[90m [2mΓ¥»[22m runWithExpensiveErro
+rDiagnosticsDisabled node_modules/@test
+ing-library/dom/dist/config.js:[2m47:1
+2[22m[39m
+[90m [2mΓ¥»[22m checkCallback node_m
+odules/@testing-library/dom/dist/wait-f
+or.js:[2m124:77[22m[39m
+[90m [2mΓ¥»[22m 
+Timeout.checkRealTimersCallback node_mo
+dules/@testing-library/dom/dist/wait-fo
+r.js:[2m118:16[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[18
+/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/edito
+r/draftStorage.test.tsx[2m > 
+[22mbrowser editor drafts[2m > 
+[22mdiscards a recovered draft only 
+after the editor chooses discard
+[31m[1mAssertionError[22m: expected 
+null not to be null
+
+Ignored nodes: comments, script, style
+[36m<html>[31m
+  [36m<head />[31m
+  [36m<body>[31m
+    [36m<div />[31m
+  [36m</body>[31m
+[36m</html>[31m[39m
+[36m [2mΓ¥»[22m src/lib/editor/draft
+Storage.test.tsx:[2m71:62[22m[39m
+    [90m 69|[39m       
+key[33m,[39m enabled[33m:[39m 
+[35mtrue[39m[33m,[39m 
+dirty[33m:[39m 
+[35mfalse[39m[33m,[39m 
+value[33m:[39m { title[33m:[39m 
+[32m"Server"[39m }[33m,[39m
+    [90m 70|[39m     }))[33m;[39m
+    [90m 71|[39m     await 
+waitFor(() => expect(result.current.rec
+overed).not.toBeNull(ΓÇª
+    [90m   |[39m                     
+                                       
+  [31m^[39m
+    [90m 72|[39m     
+[34mact[39m(() [33m=>[39m result[3
+3m.[39mcurrent[33m.[39m[34mdiscardR
+ecovery[39m())[33m;[39m
+    [90m 73|[39m     [34mexpect[39m
+([34mreadEditorDraft[39m(storage[33m
+,[39m key))[33m.[39m[34mtoBeNull[3
+9m()[33m;[39m
+[90m [2mΓ¥»[22m runWithExpensiveErro
+rDiagnosticsDisabled node_modules/@test
+ing-library/dom/dist/config.js:[2m47:1
+2[22m[39m
+[90m [2mΓ¥»[22m checkCallback node_m
+odules/@testing-library/dom/dist/wait-f
+or.js:[2m124:77[22m[39m
+[90m [2mΓ¥»[22m 
+Timeout.checkRealTimersCallback node_mo
+dules/@testing-library/dom/dist/wait-fo
+r.js:[2m118:16[22m[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[19
+/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö counts and 
+columns[2m > [22mshows the 
+per-status counts above the grid
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö counts and 
+columns[2m > [22mrenders the full 
+spec column set as rows, not cards
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö counts and 
+columns[2m > [22mlinks the page 
+column to the reported page
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö server-side 
+sort and pagination[2m > [22masks 
+the server for created_at desc by 
+default, 50 per page
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö server-side 
+sort and pagination[2m > 
+[22mre-queries with the clicked sort 
+column
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö server-side 
+sort and pagination[2m > [22mpages 
+with offset 50 on Next
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö inline and 
+bulk edits[2m > [22medits status 
+inline through the service (which 
+writes the event)
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö inline and 
+bulk edits[2m > [22medits assignee 
+inline
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö inline and 
+bulk edits[2m > [22mmulti-selects 
+rows and marks them spam in one bulk 
+action
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö inline and 
+bulk edits[2m > [22mbulk-assigns the 
+selection
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö filters and 
+deep links[2m > [22msends the global 
+search to the server
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö filters and 
+deep links[2m > [22mfilters by 
+category, source and date range
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö filters and 
+deep links[2m > [22mhonours the 
+editor deep-link: entity_id + 
+status=open
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö filters and 
+deep links[2m > [22mhonours the 
+bulletin deep-link: ?ref= pre-fills 
+the search
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö export 
+gate[2m > [22mshows both download 
+buttons only for manage_settings 
+holders
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö export 
+gate[2m > [22mexports the current 
+filtered + sorted view without the 
+page window
+[41m[1m FAIL [22m[49m src/pages/mes
+sages/MessagesListPage.test.tsx[2m > 
+[22mMessagesListPage ΓÇö row click 
+opens the panel[2m > [22mopens the 
+detail drawer with the reply template 
+and editor link
+[31m[1mTypeError[22m: Cannot read 
+properties of undefined (reading 
+'clear')[39m
+[36m [2mΓ¥»[22m src/pages/messages/M
+essagesListPage.test.tsx:[2m93:16[22m
+[39m
+    [90m 91|[39m   svc[33m.[39mexpo
+rtReaderMessagesCsv[33m.[39m[34mmock
+ResolvedValue[39m(undefined)
+    [90m 92|[39m   svc[33m.[39mexpo
+rtReaderMessagesXlsx[33m.[39m[34mmoc
+kResolvedValue[39m(undefined)
+    [90m 93|[39m   localStorage[33m.
+[39m[34mclear[39m()
+    [90m   |[39m                
+[31m^[39m
+    [90m 94|[39m })
+    [90m 95|[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[20
+/54]ΓÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m src/pages/pag
+es/PageEditPage.saveSafety.test.tsx[2m
+ > [22mPageEditPage save safety[2m > 
+[22mrestores unsaved work after a 
+refresh instead of silently discarding 
+it
+[41m[1m FAIL [22m[49m src/pages/pag
+es/PageEditPage.saveSafety.test.tsx[2m
+ > [22mPageEditPage save safety[2m > 
+[22mpasses the loaded timestamp and 
+shows a conflict error id
+[41m[1m FAIL [22m[49m src/pages/pag
+es/PageEditPage.saveSafety.test.tsx[2m
+ > [22mPageEditPage save safety[2m > 
+[22mkeeps a failed save in the 
+browser and reports a network error id
+[41m[1m FAIL [22m[49m src/pages/pag
+es/PageEditPage.saveSafety.test.tsx[2m
+ > [22mPageEditPage save safety[2m > 
+[22mclears the browser draft after a 
+successful save
+[31m[1mTypeError[22m: Cannot read 
+properties of undefined (reading 
+'clear')[39m
+[36m [2mΓ¥»[22m src/pages/pages/Page
+EditPage.saveSafety.test.tsx:[2m42:16
+[22m[39m
+    [90m 40|[39m
+    [90m 41|[39m 
+[34mbeforeEach[39m(() [33m=>[39m {
+    [90m 42|[39m   localStorage[33m.
+[39m[34mclear[39m()[33m;[39m
+    [90m   |[39m                
+[31m^[39m
+    [90m 43|[39m   vi[33m.[39m[34m
+clearAllMocks[39m()[33m;[39m
+    [90m 44|[39m   mocks[33m.[39mge
+tPageById[33m.[39m[34mmockResolvedVa
+lue[39m(page)[33m;[39m
+
+[31m[2mΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[21
+/54]ΓÄ»[22m[39m
+
+
+[2m Test Files [22m [1m[31m28 failed[39m[22m[2m | [22m[1m[32m146 passed[39m[22m[90m (174)[39m
+[2m      Tests [22m [1m[31m31 failed[39m[22m[2m | [22m[1m[32m1785 passed[39m[22m[2m | [22m[33m3 skipped[39m[90m (1819)[39m
+[2m   Start at [22m 10:56:14
+[2m   Duration [22m 178.84s[2m (transform 23.24s, setup 171.16s, import 28.78s, tests 76.63s, environment 817.16s)[22m
+
