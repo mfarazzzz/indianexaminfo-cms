@@ -1,6 +1,13 @@
 # Bulletin radar collector — owner-run CLI deploy kit
 
-Status: **PREPARATION ONLY. Nothing was deployed.** The owner must run the CLI on the owner's machine. No MCP deployment or manual transcription is part of this kit.
+Status: **PREPARATION ONLY. Nothing was deployed from this kit.** The owner must run the CLI on the owner's machine. No MCP deployment or manual transcription is part of this kit.
+
+> **LIVE STATE 2026-12-31**: this kit was written 2026-11-29 when the function was absent and expected
+> to land as **v1**. It is now deployed as **v2** (`updated_at` 2026-12-30 20:33 UTC, `verify_jwt=true`,
+> ACTIVE) `[MCP list_edge_functions]`. On-disk source still matches all 9 pins below, so v2 is a
+> redeploy of the same bytes or an out-of-band edit — the read-back §4 resolves which. Treat every
+> "expect v1" in this kit as "expect v2, ACTIVE, verify_jwt=true"; do not re-deploy without the owner's
+> approval.
 
 Project: `cwbhhcqsrbuoybeaondk`  
 Function: `bulletin-radar-collector`  

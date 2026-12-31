@@ -4,6 +4,11 @@ These rules are binding for every agent session on this repository. They survive
 context resets. After any context reset, re-read this file and the open prompt
 before acting.
 
+FIRST READ: docs/PROJECT_CONTEXT.md — the single source of truth (history, owner
+decisions, applied vs proposed migrations, status map, known conflicts). Do not
+guess what was already refactored or applied; look it up there and re-verify any
+DB claim with a fresh timestamped SELECT.
+
 - never run any CLI command that writes to the remote DB (supabase db push,
   migration up/repair, db reset --linked); migrations reach the remote only via
   MCP apply_migration after the owner's explicit approval; every applied file

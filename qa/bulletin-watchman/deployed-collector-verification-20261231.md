@@ -1,5 +1,17 @@
 # Deployed collector verification — 2026-12-31 (batch 21, item 1)
 
+> **UPDATE 2026-12-31 (MCP session) — the deployed function is now v2, not v1.**
+> `list_edge_functions` shows `bulletin-radar-collector` `version=2`, `status=ACTIVE`,
+> `verify_jwt=true`, `created_at≈2026-11-30`, `updated_at=1798662794964` (**2026-12-30 20:33 UTC**),
+> `entrypoint_path=file:///app/supabase/functions/bulletin-radar-collector/index.ts` (a repo-path form,
+> unlike the other functions' `/tmp/user_fn_...` bundles). The on-disk source is **unchanged** — all 9
+> deploy-kit pins still match exactly (re-hashed 2026-12-31), and the function directory was last
+> touched by commit `d834320` (2026-11-29). So v2 is either a redeploy of identical bytes (Supabase
+> bumps the version on every deploy) or an out-of-band/dashboard edit; **this cannot be proven from
+> the repo alone**. The owner-run CLI download + byte comparison (§C, `deploy-kit.md §4`) is still the
+> only way to close it. Everything below written on 2026-12-31 referring to "v1" describes the disk
+> lineage, not the live version. **Radar stays OFF**: no dry run, `RADAR_LIVE` unchanged.
+
 Read-only checks. The collector was **not invoked** (no authenticated dry-run/collect was
 sent). `set-cookie: __cf_bm=…` lines trimmed from transcripts below; every other line is verbatim.
 
@@ -65,19 +77,23 @@ The 401s come from the Supabase gateway (`sb-gateway-version: 1`), before any ha
 code — proving the function is registered with JWT enforcement and is live
 (the OPTIONS 200 carries a real `x-deno-execution-id`, i.e. the Deno runtime served it).
 
-## C. BLOCKED — needs the owner's machine (no CLI, no dashboard session here)
+## C. Owner CLI byte read-back — STILL OPEN; table-state SELECTs now DONE via MCP
 
-These kit steps cannot be run from this workstation (no `supabase` CLI installed; the
-browser dashboard has no login session — navigating to the project functions page
-redirects to sign-in). They are listed with exact commands in
-`docs/design/bulletin-radar-next-live-steps.md` §0:
+The deployed-**bundle** read-back (`supabase functions download` into an empty timestamped folder,
+then SHA-256-compare `index.ts`/`collector.mjs`/`core.mjs` against §A) still needs the owner's
+machine — no `supabase` CLI here. Exact commands: `docs/design/bulletin-radar-deploy-kit.md` §4
+(recompute pins §2, deploy §3, read-back §4, 401 §5, OPTIONS §6, rollback §7). Expected now: **v2**,
+ACTIVE, `verify_jwt=true` — not v1.
 
-- `supabase functions list --remote=cwbhhcqsrbuoybeaondk` → confirm v1 / ACTIVE / verify_jwt=true.
-- Deployed-bundle read-back: download and byte-compare against section A hashes.
-- Table-state SELECTs: `radar_settings` (`collection_enabled=false, dry_run=true,
-  kill_switch=false`), `SELECT count(*) FROM radar_sources WHERE enabled;` → expect 0,
-  `cron.job` → no collector entry.
+The **table-state** checks below were completed read-only via MCP on 2026-12-31:
+- `radar_settings`: `collection_enabled=false, dry_run=true, kill_switch=false,
+  baseline_completed_at=NULL, updated_at=2026-11-29 07:04:07 UTC` `[SQL @2026-12-31]`.
+- `radar_sources`: total **20**, `enabled=true` **0** `[SQL @2026-12-31]`.
+- `radar_runs`=**0**, `radar_items`=**0**, `radar_page_snapshots`=**0** `[SQL @2026-12-31]`.
 
-Honest status: disk-side verification is COMPLETE; remote verification of the *deployed*
-bytes and the *table state* is BLOCKED on owner access. The probes in B are strong
-indirect evidence (JWT-enforced gateway, live Deno runtime) but are not a byte read-back.
+So the DB side is confirmed OFF/closed; only the deployed-bundle byte comparison remains.
+
+Honest status: disk-side verification is COMPLETE; the **table-state** checks are now DONE via MCP
+(§C — all OFF/zero as expected). Remote verification of the *deployed bundle bytes* is still BLOCKED
+on owner CLI access. The probes in B are strong indirect evidence (JWT-enforced gateway, live Deno
+runtime) but are not a byte read-back; and the live version is **v2**, which disk alone cannot explain.
