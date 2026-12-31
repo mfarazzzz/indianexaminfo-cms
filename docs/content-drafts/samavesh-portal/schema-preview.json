@@ -1,0 +1,102 @@
+{
+  "note": "Emitted by app/(public)/blog/[section]/[slug]/page.tsx via buildArticleSchema + buildFAQSchema. The blog page emits NO BreadcrumbList JSON-LD (visible breadcrumb component only) and HowTo is a removed stub. inLanguage is hardcoded 'en-IN' by the site code even for Hindi posts (owner decision logged).",
+  "Article": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "समावेश पोर्टल (SAMAVESH Portal): DoSJE का AI-सक्षम एकीकृत गेटवे — 22 भाषाएं, E-अनुदान 2.0",
+    "description": "समावेश पोर्टल: भारत सरकार के DoSJE का AI-सक्षम एकीकृत डिजिटल गेटवे — 20+ पोर्टल, 22 भाषाओं में चैटबॉट, कॉमन लॉगिन व ई-अनुदान 2.0 की आसान हिंदी गाइड।",
+    "image": null,
+    "datePublished": "2026-12-31T12:00:00+00:00",
+    "dateModified": "2026-12-31T12:00:00+00:00",
+    "author": {
+      "@type": "Person",
+      "name": "IndianExamInfo Editorial Team",
+      "jobTitle": "Senior Education Analyst",
+      "url": "https://www.indianexaminfo.com/blog/author/indianexaminfo-editorial"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "IndianExamInfo",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.indianexaminfo.com/icons/logo.png"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://www.indianexaminfo.com/blog/career-guidance/samavesh-portal"
+    },
+    "inLanguage": "en-IN",
+    "wordCount": 984
+  },
+  "FAQPage": {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "समावेश (SAMAVESH) पोर्टल क्या है?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "समावेश का पूरा नाम Single Access Mechanism for All Verticals of Empowerment and Social Harmony है। यह भारत सरकार के सामाजिक न्याय और अधिकारिता विभाग (DoSJE) का एक AI-सक्षम, एकीकृत डिजिटल गेटवे है, जो 20 से अधिक विभागीय पोर्टलों को एक ही नागरिक-केंद्रित इंटरफेस पर जोड़ता है, ताकि अलग-अलग वेबसाइटों पर जाने की जरूरत खत्म हो।"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "समावेश पोर्टल को किसने और कब लॉन्च किया?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "इसका शुभारंभ 25 नवंबर 2026 को नई दिल्ली के डॉ. अंबेडकर इंटरनेशनल सेंटर में केंद्रीय सामाजिक न्याय और अधिकारिता मंत्री डॉ. वीरेंद्र कुमार ने किया; राज्य मंत्री बी. एल. वर्मा भी उपस्थित रहे। इसी अवसर पर नया ई-अनुदान 2.0 (e-Anudaan 2.0) पोर्टल भी लॉन्च किया गया।"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "समावेश पोर्टल की प्रमुख विशेषताएं क्या हैं?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "कॉमन लॉगिन (Single Sign-On) से एक ही लॉगिन में कई योजना पोर्टल, भाषिनी (BHASHINI) से जुड़ा 22 भाषाओं वाला AI चैटबॉट 'सामाजिक सहायक', लाभार्थी डैशबोर्ड (आवेदन स्थिति की ट्रैकिंग), डिजिलॉकर (DigiLocker) एकीकरण से पेपरलेस दस्तावेज सत्यापन, और PFMS एकीकरण से DBT भुगतान की पारदर्शी, रियल-टाइम जानकारी मिलती है।"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "सामाजिक सहायक (AI Chatbot) क्या है?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "यह समावेश पोर्टल में मौजूद भाषिनी (BHASHINI) से जुड़ा एक AI-आधारित वर्चुअल असिस्टेंट है, जो 22 भारतीय क्षेत्रीय भाषाओं में कल्याणकारी योजनाओं, पात्रता और सेवाओं से जुड़े सवालों के जवाब देता है। इससे ग्रामीण और गैर-अंग्रेजी भाषी नागरिक भी खुद जानकारी खोज और पात्रता जांच सकते हैं।"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "ई-अनुदान 2.0 (e-Anudaan 2.0) पोर्टल किन योजनाओं के लिए है?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "यह चार प्रमुख योजनाओं के अंतर्गत NGO, स्वैच्छिक संगठनों और कार्यान्वयन संस्थानों के अनुदान (Grant-in-Aid) की प्रक्रिया को सरल बनाता है — NAPDDR (नशा मांग में कमी), SMILE (ट्रांसजेंडर व भिक्षावृत्ति में लगे व्यक्तियों की आजीविका), AVYAY/अटल वयो अभ्युदय (वरिष्ठ नागरिकों का कल्याण) और SHRESHTA (SC समुदाय के मेधावी छात्रों की आवासीय शिक्षा)।"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "समावेश पोर्टल किन लोगों के लिए बनाया गया है?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "इनके लक्षित लाभार्थी वरिष्ठ नागरिक, अनुसूचित जाति (SC), अन्य पिछड़ा वर्ग (OBC), ट्रांसजेंडर व्यक्ति, भिक्षावृत्ति में लगे व्यक्ति, एनजीओ/स्वैच्छिक संगठन और देशभर के जमीनी स्तर के लाभार्थी हैं।"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "समावेश पोर्टल पर आवेदन कैसे करें?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "आधिकारिक पोर्टल dosje.gov.in खोलें, अपनी भाषा चुनें (या सामाजिक सहायक AI चैटबॉट से पूछें), कॉमन लॉगिन से साइन इन करें, डिजिलॉकर से आय/जाति/पहचान जैसे सत्यापित दस्तावेज लिंक करें, और आवेदन पूरा कर फाइनल लॉक करें।"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "आवेदन की स्थिति और भुगतान कैसे ट्रैक करें?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "लाभार्थी डैशबोर्ड (Beneficiary Dashboard) पर योजना की प्रगति और आवेदन की स्थिति एक जगह दिखती है, और PFMS एकीकरण के जरिए डायरेक्ट बेनिफिट ट्रांसफर (DBT) सहित वित्तीय भुगतान की स्थिति रियल-टाइम में जांची जा सकती है।"
+        }
+      }
+    ]
+  }
+}
