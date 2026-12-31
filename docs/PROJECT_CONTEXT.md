@@ -1,7 +1,9 @@
 # PROJECT_CONTEXT.md — single source of truth
 
-Last verified: **2026-12-31 ~11:41 UTC** against CMS commit **9a35881** (HEAD, 2 commits ahead of
-origin/main **4771c09**) and frontend commit **12a5178** (HEAD == origin/main). Every claim below
+Last verified: **2026-12-31** — pass 1 (DB/live) ~11:41 UTC against CMS commit **9a35881** (HEAD, 2
+commits ahead of origin/main **4771c09**) and frontend **12a5178**; pass 2 (2026-12-31, this edit) added
+the JSON-LD/discovery audits, CI facts, approval ledger, radar v2 + footer/radar label corrections and
+the Article.image frontend fix. All DB figures below are the 11:40:53 UTC snapshot `[SQL @2026-12-31]`.
 carries an evidence tag: `[commit]`, `[file]`, `[migration]`, `[SQL @time]`, `[MCP]`, or
 `owner-stated (no repo evidence)`, or **UNKNOWN**. If evidence was missing, it says so — it is not
 guessed. Update this file at the end of every batch (see "How to keep this file current").
@@ -36,19 +38,32 @@ guessed. Update this file at the end of every batch (see "How to keep this file 
   committed `next.config.ts` and make the tree DIRTY. No `.env` is committed (only `.env.example`);
   required vars `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` via `config/env.ts`.
   `[verified project note — frontend deploy]` `owner-stated for the failed-build-keeps-previous behaviour`.
-- **Supabase GitHub integration applies `supabase/migrations/` to production on push-to-main** —
-  every file in that directory, version taken from the filename, `created_by` NULL. Confirmed
-  2026-09-27. `[file: AGENTS.md L11-15]` — this is why un-pushed migration files were NOT applied by
-  a push; the three 2026-12-31 article migrations went live via **MCP `apply_migration`**, not push.
-- **CI**: both repos have `.github/workflows/ci.yml`. Exact trigger/step content **UNKNOWN** (not
-  read this batch).
+- **Does a push-to-main run `supabase/migrations/`?** `UNKNOWN from repo evidence — claim
+  WITHDRAWN as a stated fact.` The only source is the owner's `AGENTS.md` L16-20 assertion ("Confirmed
+  2026-09-27: the Supabase GitHub integration applies supabase/migrations/ to production on push") —
+  that integration is a **hosted dashboard setting with no artifact in either repo**. No repo file
+  proves it: the CMS/FE `ci.yml` do **not** deploy or migrate (see next bullet), there is no repo
+  script calling `supabase db push`, and the standing rule explicitly forbids the agent from running
+  one. What IS proven: the three 2026-12-31 article migrations reached the live DB via **MCP
+  `apply_migration`** (each `published_at` equals its version timestamp `[SQL @2026-12-31]`). Treat
+  "push applies migrations" as an unverified owner assertion; keep proposals in `supabase/proposed/`
+  regardless (the rule is safe under either truth).
+- **CI (both `.github/workflows/ci.yml`, read 2026-12-31)** — quality gate ONLY, no deploy, no
+  migration step. Triggers: `push` + `pull_request` on branches `["**"]`. Both use Node **20**,
+  `actions/checkout@v4`, `setup-node@v4` (npm cache), `npm ci`.
+  - CMS `[file: .github/workflows/ci.yml]`: Lint → Typecheck (`npm run typecheck`) → Tests
+    (`npm run test:coverage`) → upload coverage → Production build (`npm run build`). Test/build run
+    with **placeholder** `VITE_SUPABASE_URL=https://placeholder.supabase.co` + placeholder anon key,
+    so CI never connects to the real DB.
+  - Frontend `[file: .github/workflows/ci.yml]`: Lint → Typecheck (`npx tsc --noEmit`) → Tests
+    (`npm run test`). No build step in CI. **Neither workflow deploys or touches Supabase.**
 - **Edge functions live right now** `[MCP list_edge_functions @2026-12-31]`:
   ai-fill v17, revalidate-frontend v10, admin-set-temp-password v9, submit-message v4,
   social-candidate v6, social-publish v6, bulletin-radar-collector **v2** (see §F / PART 4a).
 
 ## C. STANDING RULES (verbatim; cross-checked against supabase/migrations/README.md and AGENTS.md)
 
-1. **Never push.** The owner pushes (via GitHub Desktop). `[file: AGENTS.md L17]`
+1. **Never push.** The owner pushes (via GitHub Desktop). `[file: AGENTS.md L22]`
 2. **Never ask for, read, print or store tokens/keys** (Supabase PAT, service-role, Telegram bot
    token); **never touch `mcp.json`**. `owner-stated` + consistent with AGENTS.md intent.
 3. **Migrations and deletions only on the owner's EXACT approval words**, with live preflight counts
@@ -63,10 +78,10 @@ guessed. Update this file at the end of every batch (see "How to keep this file 
    (default privileges can re-grant anon).
 5. **Never write to the `auth` schema** via SQL; test accounts only through Supabase Auth itself
    (`qa+<purpose>@indianexaminfo.com`), deleted after the proof. **No CLI command that writes the
-   remote DB** (`db push`, `migration up/repair`, `db reset --linked`). `[file: AGENTS.md L7-10, L21-27]`
+   remote DB** (`db push`, `migration up/repair`, `db reset --linked`). `[file: AGENTS.md L12-15, L26-32]`
 6. **Do not drive the owner's logged-in CMS session or UI**; `.auth/cms.json` is read-only (screens
    / checks). Any write "as the owner" needs explicit approval in the prompt that uses it.
-   `[file: AGENTS.md L31-33]`
+   `[file: AGENTS.md L36-38]`
 7. **Do not touch the live PET record or `ai_providers`.** `social_config` stays `kill_switch=true`,
    `dry_run=true` until the owner flips them. Verified live this batch: `kill_switch=true,
    dry_run=true, telegram_daily_cap=20, updated_at=2026-10-28 17:11:23 UTC` `[SQL @2026-12-31]`.
@@ -77,10 +92,18 @@ guessed. Update this file at the end of every batch (see "How to keep this file 
    "AI draft - not from the source". `[commit CMS 7b796d1 "Require AI source quotes and provider fallback"]`,
    `[file: docs/security/batch16-ai-source-rule.md]`
 10. **Real repo paths only; quote real output, never memory; state UNKNOWN instead of guessing.**
-    `[file: AGENTS.md L19 "one fact, one place; no silent fallbacks"]`
+    `[file: AGENTS.md L24 "one fact, one place; no silent fallbacks"]`
+11. **Every migration file header must quote the owner's approval words verbatim and the date.**
+    A data/schema migration is not considered approved until its on-disk file (in
+    `supabase/migrations/`) opens with a comment block containing the owner's exact approval sentence
+    and the date it was given. This closes the gap found in §F (the 2026-12-31 article migrations
+    shipped without a quoted approval string, only a commit-subject "(owner-approved)" tag).
+    `new rule — added 2026-12-31`
 
-**Rule-vs-repo conflicts**: none between rules 1-10 and the repo. See §F for two **doc-vs-database
-conflicts** (footer gov-jobs and radar "NOT applied" labels that the DB contradicts).
+**Rule-vs-repo conflicts**: none between rules 1-11 and the repo, EXCEPT rule 3/rule 11 vs the three
+2026-12-31 article migrations, which were applied without a verbatim approval string on record (see
+§F approval ledger). See §F for two **doc-vs-database label conflicts** (footer gov-jobs and the
+radar "NOT applied" comment) — both corrected 2026-12-31.
 
 ## D. OWNER DECISIONS (cumulative)
 
@@ -130,6 +153,14 @@ Legend: **shipped** = merged & live; **partial** = built, gated/not fully applie
 - **R2.5 one-Save editor = FROZEN** `[84ba560 (NOT built)]`.
 - Error ids / reader reports: report-an-error + submit-message CORS fix `[8092ce3 — needs owner
   redeploy; status UNKNOWN whether redeployed]`.
+- Article-creation bug fix: unlinked article save (NULL into NOT NULL pillar/exam_entity_name) fixed by
+  `[commit 02deb62]` + regression test `src/services/unifiedContentService.createArticle.test.ts`.
+  `git branch -r --contains 02deb62` → **present in origin/main** `[git @2026-12-31]` (so a main-deploy
+  pipeline would include it). Whether the **live** CMS build was cut from it: **UNKNOWN from here** —
+  `admincms1.indianexaminfo.com` did not resolve on this workstation. Verifiable method (public, no
+  token): the CMS build stamps the commit into `<meta name="build">` (`<sha> <sync> <iso-time>`, via
+  the Vite `build-stamp` plugin / `src/config/buildStamp.ts`) — view-source the live admin and check that
+  sha is `02deb62` or a descendant.
 
 ### 3. RBAC & security
 - Roles/permissions: RBAC permission slugs, `current_user_has_permission()`. Staff-read RLS applied:
@@ -165,7 +196,7 @@ Legend: **shipped** = merged & live; **partial** = built, gated/not fully applie
   shown `[frontend 0af7158]`; D-P1 exam-update columns `[migration 20261013125113]`. **shipped**.
 - **Bulletin Radar "watchman"** (collector/inbox/leads/baseline/importer/sources): guarded schema applied
   `[migration 20261129070407 bulletin_radar]` + anon revoke `[migration 20261129093630]`; collector Edge
-  **deployed v2** `[MCP]`; **RADAR_LIVE=false** `[file: featureFlags.ts L36]`; **OFF**: enabled_sources=0,
+  **deployed v2** `[MCP]`; **RADAR_LIVE=false** `[file: src/config/featureFlags.ts RADAR_LIVE]`; **OFF**: enabled_sources=0,
   runs=0, items=0, snapshots=0, collection_enabled=false, dry_run=true `[SQL @2026-12-31]`. Why OFF:
   owner has not approved a dry run / RADAR_LIVE flip; aggregators are leads-only (§D).
 
@@ -176,11 +207,28 @@ Legend: **shipped** = merged & live; **partial** = built, gated/not fully applie
   ALL CHECKS PASSED `[file: qa/article-*/check-report.txt]`.
 - Featured images: all three have `featured_image=NULL` `[SQL @2026-12-31]`; worklist `[commit CMS d9793e8]`
   — **to-do: 12 real featured images with alt text.**
+- **JSON-LD audit 2026-12-31 (live, 3 URLs)** `[HTTP GET]`: each article renders **5 JSON-LD blocks**,
+  no duplicate @type — site-wide **Organization** + **WebSite** (`app/layout.tsx` L174-175),
+  article-specific **Article** + **FAQPage** (`blog/[section]/[slug]/page.tsx` L88-89) +
+  **BreadcrumbList** (`components/layout/Breadcrumb.tsx` L35). Checks all PASS: one H1; title
+  79/76/77 ch; meta 163/167/153 ch; self-canonical correct; datePublished==dateModified (publish time);
+  not-official-site disclaimer + visible "Last reviewed:" date present; **FAQPage 8/8 questions exact-match
+  the visible FAQ text on all three** (parity by construction via `meaningfulFaqs`). One real defect:
+  **`Article.image` was empty** (featured_image NULL → `image: undefined`). **Fixed in CODE** — frontend
+  commit adds a `/api/og?…&type=blog` fallback when no featured image, with a test
+  (`lib/seo/structured-data.test.ts`; tsc clean, 30/30 tests pass). The real featured images remain an
+  owner data to-do (do NOT invent image URLs).
+- **Discovery audit 2026-12-31** `[HTTP GET]`: all 3 are in `/sitemap.xml` with correct full URLs; each
+  is linked from its section listing (`/blog/career-guidance` shows CM-KAMAL + SAMAVESH; `/blog/scholarship`
+  shows UP-RTE); the main `/blog` hub showed CM-KAMAL + UP-RTE (not SAMAVESH — hub lists a recent subset),
+  but every article still has ≥1 inbound link, so none is an orphan. No ISR-timing bug — all present in
+  the live sitemap.
 - **Approval-record gap (2026-12-31)**: the 3 article rows are live and `published`, and each
   `published_at` equals its migration version timestamp (07:35:32=20261231073532, 09:01:23=20261231090123,
   09:02:12=20261231090212) `[SQL @2026-12-31]` — proof they were applied via MCP. Pre-publish checks are
   recorded (`qa/article-*/check-report.txt` ALL CHECKS PASSED; `docs/content-drafts/up-rte.../README.md`
-  live preflight) and all 3 live URLs return 200 with correct self-canonical + 10 JSON-LD blocks
+  live preflight) and all 3 live URLs return 200 with correct self-canonical + **5 JSON-LD blocks**
+  (Organization, WebSite, Article, FAQPage, BreadcrumbList)
   `[HTTP GET @2026-12-31]`. **But no repo file quotes the owner's actual approval words** — the only
   on-record approval is the commit-subject tag "(owner-approved)" `[commits b3160ce, 9a35881]`. Per §C
   rule 3 the exact approval string should be on record; it is **MISSING** in the repo. (Reviewer was
@@ -207,14 +255,50 @@ Legend: **shipped** = merged & live; **partial** = built, gated/not fully applie
 20261022031508 exam_verify_publish_gate · 20261020092758 enable_rls_faq_cleanup_backups.
 (Full history is in `supabase/migrations/` — ~197 files.)
 
-### Doc-vs-database CONFLICTS (report, do not silently fix)
-1. **footer_gov_jobs_urls** — commit **1d009db** labels it "NOT APPLIED", but migration
+### Doc-vs-database CONFLICTS (report; label/comment fixes only, no data change)
+1. **footer_gov_jobs_urls** — commit **1d009db** subject labels it "NOT APPLIED", but migration
    **20261108051517 footer_gov_jobs_urls is present in `schema_migrations` (APPLIED)** `[SQL @2026-12-31]`.
-   → Either it was applied later under that version, or the commit label is stale. Do not re-apply.
-2. **bulletin_radar** — `featureFlags.ts` L33 comment says "Live radar tables … are not
-   approved/applied yet", yet **20261129070407 bulletin_radar is APPLIED** (radar_* tables exist,
-   20 sources `[SQL @2026-12-31]`). The comment is **stale**; the tables are applied but all switches
-   are OFF (collection_enabled=false, enabled=0), so behaviour matches "off", not the wording.
+   A commit message cannot change DB history; the label is stale. Resolution: **accept as APPLIED**,
+   do not re-apply. (Commit message left as-is — history is immutable; this note is the correction.)
+2. **bulletin_radar** — the `featureFlags.ts` RADAR_LIVE comment said "Live radar tables … are not
+   approved/applied yet", yet **20261129070407 bulletin_radar is APPLIED** (radar_* tables + 20 sources
+   exist) `[SQL @2026-12-31]`. **Fixed 2026-12-31**: the comment now states the schema is applied and the
+   collector is deployed v2 while all controls remain OFF. No behaviour change (`RADAR_LIVE` stays false).
+
+### Approval ledger — every DB write applied (schema_migrations order) `[SQL @2026-12-31]`
+`who approved` = owner unless noted. `approval words on record` = where the verbatim owner approval is
+stored in the repo (rule 11 requires this; historical rows mostly lack it).
+
+| Migration version | What it did | Who approved | Approval words recorded where |
+|---|---|---|---|
+| 20261231090212 article_samavesh_portal | insert 1 published blog_post (SAMAVESH) | owner (claimed) | **owner confirmation pending** — only commit-subject "(owner-approved)" `[9a35881]`; file header has none |
+| 20261231090123 article_up_rte_admission_2027_28 | insert 1 published blog_post (UP RTE) | owner (claimed) | **owner confirmation pending** — only commit-subject "(owner-approved)" `[9a35881]`; file header has none |
+| 20261231073532 article_up_cm_kamal | insert 1 published blog_post (CM-KAMAL) | owner | quoted in owner's task message: "I approve inserting and publishing exactly ONE article row for the UP CM-KAMAL Yojana article, through a guarded, idempotent data migration…" — **but not yet in the file header** (backfill under rule 11) |
+| 20261129093630 bulletin_radar_anon_revoke | REVOKE anon EXECUTE on radar RPCs | owner | `[commit b08fb55]`; words not quoted in header |
+| 20261129070407 bulletin_radar | create radar_* schema (guarded) | owner | `[commit c8082c3 "record applied bulletin radar migration"]`; header lacks verbatim words |
+| 20261108051517 footer_gov_jobs_urls | footer Gov Jobs URLs | owner | commit 1d009db mislabels "NOT APPLIED" (see conflict 1) |
+| 20261106090649 retire_duplicate_exams_carry_over_and_archive | retire dup exams | owner | `[commits]`; header not checked this batch |
+| 20261029030406 revoke_trigger_fn_execute | REVOKE EXECUTE on trigger fns | owner | `[commit 74c5805 batch 5 Q]` |
+| 20261028171123 social_queue | 5 social tables + policies | owner | `[commit e14fb44 / featureFlags L6-7]` |
+| 20261028165448 sitemap_content_types_view | security_invoker sitemap view | owner | `[commit d1c1db1 lineage]` |
+| 20261028145655 advisors_safe | security/perf advisor fixes | owner | applied via MCP |
+| 20261022185921 exams_staff_read_rbac | exams staff-read RLS | owner | `[commit e706f5d "owner-approved"]` |
+| 20261022084512 pages_staff_read | pages staff-read RLS | owner | `[commit 54c839c "owner-approved 22 Oct"]` |
+| 20261022031508 exam_verify_publish_gate | verify columns gated on publish_exam | owner | `[commit a765fbf "owner-approved"]` |
+| 20261020092758 enable_rls_faq_cleanup_backups | RLS on backup tables | owner | `[commit de5fb35]` |
+
+Older applied migrations (~180 more in `supabase/migrations/`) are **not individually audited for an
+approval-string header here**; per rule 11 they are **UNKNOWN** until each header is checked. The
+three 2026-12-31 article migrations are the confirmed rule-11 gap.
+
+**CM-KAMAL approval (quoted, from the owner's task message):**
+> "I approve inserting and publishing exactly ONE article row for the UP CM-KAMAL Yojana article,
+> through a guarded, idempotent data migration…"
+
+**UP RTE / SAMAVESH approval:** **owner confirmation pending** — no repo file and no task message
+in this session quotes the owner's approval words for these two; the only marker is the
+"(owner-approved)" commit-subject tag. Owner must state where/when they were approved.
+
 
 ### Proposed, NOT applied (`supabase/proposed/` — 48 files; SHA-256 first 16 hex `[file hash @2026-12-31]`)
 Owner-relevant pending proposals:

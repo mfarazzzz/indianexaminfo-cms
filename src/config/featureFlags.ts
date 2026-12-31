@@ -30,8 +30,14 @@ export const FEATURE_FLAGS: Record<"SOCIAL_QUEUE" | "VERIFY_MODE" | "RADAR_LIVE"
    */
   VERIFY_MODE: false,
   /**
-   * Live radar tables and the collector are not approved/applied yet. OFF keeps the
-   * Bulletin radar route on saved fixtures; no database or Edge call is made.
+   * CORRECTED 2026-12-31 (was: "Live radar tables and the collector are not
+   * approved/applied yet" — stale). The radar schema IS applied (migration
+   * 20261129070407 bulletin_radar, live per supabase_migrations.schema_migrations) and the
+   * collector Edge function IS deployed (v2, verify_jwt=true, per list_edge_functions).
+   * But every collection control is OFF — radar_settings collection_enabled=false, dry_run=true;
+   * radar_sources enabled=0; radar_runs=0 (verified 2026-12-31). RADAR_LIVE=false therefore keeps
+   * the Bulletin radar route on saved fixtures: no radar table read and no collector call happens.
+   * Flipping this to true is the owner's separate approval; do not do it in a docs pass.
    */
   RADAR_LIVE: false,
 };
