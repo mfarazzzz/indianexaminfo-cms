@@ -21,6 +21,12 @@ DB claim with a fresh timestamped SELECT.
 - report before any destructive step, with live counts; no stale numbers
 - never push; the owner pushes
 - typecheck both repos and run tests after every change; local commits only
+- gate runs must mimic CI: Node 20 (or Node 26 with --no-experimental-webstorage,
+  since Node 22+ shadows jsdom's localStorage with a broken experimental global)
+  plus the ci.yml placeholder VITE_* env (placeholder.supabase.co / placeholder-anon-key /
+  indianexaminfo.com). On that basis the CMS full suite is expected
+  175 files / 2036 passed / 3 skipped; never "fix" such environmental failures by
+  weakening a gate. See docs/PROJECT_CONTEXT.md rule 12.
 - one fact, one place; no silent fallbacks; enforce at the DB, not only in forms
 - no decorative icons or emoji
 - never write to the auth schema with SQL (auth.users, auth.identities, sessions,

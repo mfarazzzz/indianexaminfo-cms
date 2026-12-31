@@ -99,8 +99,20 @@ guessed. Update this file at the end of every batch (see "How to keep this file 
     and the date it was given. This closes the gap found in §F (the 2026-12-31 article migrations
     shipped without a quoted approval string, only a commit-subject "(owner-approved)" tag).
     `new rule — added 2026-12-31`
+12. **Gate runs must mimic CI.** Node **20** (the version pinned in both `.github/workflows/ci.yml`),
+    or Node 26+ run with `--no-experimental-webstorage` — Node 22+ exposes an experimental global
+    `localStorage` that shadows jsdom's and breaks the CMS DOM suites (`Cannot read properties of
+    undefined (reading 'clear')`). Tests must also run with the `ci.yml` placeholder env
+    (`VITE_SUPABASE_URL=https://placeholder.supabase.co`, `VITE_SUPABASE_ANON_KEY=placeholder-anon-key`,
+    `VITE_FRONTEND_URL=https://indianexaminfo.com`) because `src/config/env.ts` throws without it.
+    On that basis the **CMS full suite is expected 175 files / 2036 passed / 3 skipped** — matched
+    exactly `[vitest run @2026-12-31]`, same numbers as `qa/vitest-after-fix-20261231.txt`. A raw
+    Node-26 shell run shows ~31 environmental failures instead; classify them as environmental and
+    never weaken a gate to silence them. Frontend: `next build` is not a CI step; offline it only
+    completes through the CI-only, build-phase-gated `BUILD_DB_DEGRADE=1`.
+    `new rule — added 2026-12-31 (owner-approved after the gates evidence pass)`
 
-**Rule-vs-repo conflicts**: none between rules 1-11 and the repo, EXCEPT rule 3/rule 11 vs the three
+**Rule-vs-repo conflicts**: none between rules 1-12 and the repo, EXCEPT rule 3/rule 11 vs the three
 2026-12-31 article migrations, which were applied without a verbatim approval string on record (see
 §F approval ledger). See §F for two **doc-vs-database label conflicts** (footer gov-jobs and the
 radar "NOT applied" comment) — both corrected 2026-12-31.
