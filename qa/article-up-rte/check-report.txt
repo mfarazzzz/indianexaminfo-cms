@@ -1,0 +1,30 @@
+﻿PASS  no <h1> in body (page supplies exactly one H1)
+PASS  body starts with h2  [αñ»αÑéαñ¬αÑÇ αñåαñ░αñƒαÑÇαñê (RTE) αñ¬αÑìαñ░αñ╡αÑçαñ╢ 2027-28 αñòαÑìαñ»αñ╛ αñ╣αÑê?]
+PASS  heading order never skips a level
+PASS  every heading has an id
+PASS  heading ids unique
+PASS  only sanitizer-allowed tags used
+PASS  no <img> in body (no invented images)
+PASS  internal links point to real section pages  [/blog/scholarship /blog/education-news]
+PASS  no invented external links  [https://rte25.upsdc.gov.in]
+PASS  primary keyword (Hindi) in title
+PASS  primary keyword (English spelling) in title
+PASS  session year in title
+PASS  brand suffix exactly once in seo_title
+PASS  honest non-government line present
+PASS  official portal named in disclaimer
+PASS  no guaranteed-language
+PASS  seo_title length 63-83  [76]
+PASS  seo_description length 150-175  [167]
+PASS  excerpt length 140-170  [152]
+PASS  FAQ count within 6-8  [8]
+PASS  all FAQs meaningful (site parity rule)
+PASS  FAQ questions unique
+PASS  no test content markers
+PASS  no personal mobile numbers
+PASS  no email addresses
+PASS  all owner-fact spot tokens present
+
+word_count=1253  reading_time=6min  headings=19  faqs=8  toc=19
+seo_title_len=76  seo_description_len=167  excerpt_len=152
+ALL CHECKS PASSED
