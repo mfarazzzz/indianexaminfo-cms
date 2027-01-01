@@ -40,3 +40,73 @@ DELETE FROM public.exams
 -- Verify (expect all zeros) before committing:
 --   SELECT count(*) FROM public.exams WHERE slug LIKE 'zz-test-%';
 COMMIT;
+
+-- ============================================================================
+-- PREFLIGHT REFRESH — 2027-01-01, read-only, nothing executed. This is what the
+-- DELETE above would touch, measured today rather than at seed time.
+--
+-- The five rows (all published, created 2026-10-22):
+--   zz-test-entrance-exam    11111111-1111-4111-8111-111111111111  entrance-exam
+--   zz-test-government-exam  44444444-4444-4444-8444-444444444444  government-exam
+--   zz-test-govt-vacancy     77777777-7777-7777-8777-777777777777  govt-vacancy
+--   zz-test-board-exam       cccccccc-cccc-4ccc-8ccc-cccccccccccc  board-exam
+--   zz-test-university-exam  aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee  university-exam
+--
+-- Children, by the real FK graph (pg_constraint, confdeltype):
+--   table                     on delete   rows today
+--   exam_editions             CASCADE         10    (2 each)  ← destroyed by the DELETE
+--   exam_resources            CASCADE          0
+--   exam_syllabus             CASCADE          0
+--   exam_syllabus_subjects    CASCADE          0
+--   content_posts             SET NULL        29    (27 published + 2 draft: 3 / 11 / 8 / 4 / 3)
+--   menu_items                SET NULL          0
+--   taxonomy_nodes            SET NULL         0
+--   (exam_derived_status, exam_content_types_with_data are VIEWS, not rows.)
+--   Reference point: content_posts ALREADY holds 112 rows with exam_id NULL, so a bare
+--   DELETE of the exams would quietly add 29 more orphans. Step 1 of this file deletes the
+--   posts first, which is why the order matters and must not be reordered.
+--
+-- Inbound links / indexing:
+--   content_posts whose BODY mentions zz-test and whose slug is not a zz-test post ... 0
+--   blog_posts mentioning zz-test ..................................................... 0
+--   pages mentioning zz-test .......................................................... 0
+--   sitemap (<loc> entries containing zz-test) ........................................ 0  (measured live 2026-12-31;
+--     app/sitemap.ts excludes them by the TEST_SLUG_PREFIX rule, not by luck)
+--   BUT all five category-shaped URLs still answer 200 with `index, follow` and a
+--   self-canonical (measured live 2026-12-31):
+--     /admission/management/zz-test-entrance-exam
+--     /sarkari-naukri/central-government-jobs/zz-test-government-exam
+--     /sarkari-naukri/agriculture-recruitment/zz-test-govt-vacancy
+--     /board-exam/state/up-board/zz-test-board-exam
+--     /university-exam/state-university/zz-test-university-exam
+--   Nothing on the site links to them (no nav item, no related-vacancy card — every
+--   production surface filters the prefix out), so the only fallout is in Google's index
+--   if a crawler found them anyway. Check Search Analytics for these five paths before
+--   and after; a 404 is the intended answer, and no redirect is being added for them.
+--
+-- Code that breaks (it navigates to those URLs; it is QA tooling, not the product):
+--   indianexaminfo-frontend/qa/parity/live-check.mjs       (8 refs)
+--   indianexaminfo-frontend/qa/parity/shots-test-pages.mjs (7 refs)
+--   indianexaminfo-frontend/qa/parity/crawl-test-tabs.mjs  (6 refs)
+--   indianexaminfo-frontend/qa/parity/heading-audit.mjs    (5 refs)
+-- Every OTHER zz-test reference (54 matches / 18 files on the frontend, 45 / 17 on the CMS)
+-- is an EXCLUSION — lib/testContent.ts TEST_SLUG_PREFIX, app/sitemap.ts,
+-- lib/sarkari/relatedVacancies.ts, the social-pipeline guards, and tests that invent their
+-- own in-memory `zz-test-` rows. None of them reads these five database rows, so deleting
+-- the rows cannot break a unit test.
+--
+-- ARCHIVE instead of DELETE (the reversible option, and what to expect from it):
+--   UPDATE public.exams SET workflow_status = 'archived' WHERE slug LIKE 'zz-test-%';
+--   The trigger derive_is_published_from_workflow() sets is_published = (workflow_status =
+--   'published'), so the flip to 'archived' writes is_published = false. The anon SELECT
+--   policy `public_read_published_exams` is `is_published = true`, which is the ONLY reason a
+--   draft stops rendering — no route checks isPublished itself. So archiving makes
+--   getExamBySlug return null and each of the five pages 404, keeps every child row, and is
+--   one UPDATE to undo. It does NOT remove the records from the CMS for staff (the
+--   staff_read_exams_rbac policy still shows them), and the 29 posts keep their exam_id.
+--   DELETE is permanent for the 10 editions; ARCHIVE is not.
+--
+-- OWNER'S WORD REQUIRED: "REMOVE TEST PAGES". Say "archive the test pages" instead if the
+-- reversible path above is what you want.
+-- ============================================================================
+
