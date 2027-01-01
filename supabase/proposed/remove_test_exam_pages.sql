@@ -106,6 +106,49 @@ COMMIT;
 --   staff_read_exams_rbac policy still shows them), and the 29 posts keep their exam_id.
 --   DELETE is permanent for the 10 editions; ARCHIVE is not.
 --
+-- WHAT ARCHIVING ALONE LEAVES PUBLIC (code-read 2027-01-01, frontend).
+--   No public content_posts read joins the parent exam's published flag. All twelve
+--   queries in services/contentPostService.ts filter `content_posts.status = 'published'`
+--   on the post itself; the exam appears only as a PostgREST embed
+--   (EXAM_EMBED, line 21-22 — slug/pillar/is_verified/category, never is_published).
+--   What that means per surface:
+--     * Home ticker + home bulletin cells — HIDDEN. mapRow leaves examSlug/examPillar null
+--       when the embedded exam disappears under RLS, and lib/exam/updateFeed.ts#isLinkable
+--       requires both, so tickerPool (B3) drops the row. Caveat: a post with
+--       section='bulletin' AND a sourceLink/relatedVacancySlug passes isPublicBulletin without
+--       an exam, so it would still show. Whether any of these 29 is such a bulletin:
+--       UNKNOWN from repo — preflight it:
+--         SELECT count(*) FROM public.content_posts
+--          WHERE (slug LIKE 'zz-test-%' OR exam_id IN (SELECT id FROM public.exams WHERE slug LIKE 'zz-test-%'))
+--            AND section = 'bulletin' AND status = 'published';
+--     * The exam's own module tabs (getContentPostsByExam) — UNREACHABLE, because every one of
+--       those URLs is nested under the exam page, which now 404s.
+--     * Nav, hubs, search, related vacancies, /api/feed (RSS), /sitemap.xml,
+--       /news-sitemap.xml — HIDDEN. Eight of the twelve getters wrap the result in
+--       excludeTest() and the nav/sitemap/news-sitemap/RSS readers apply the same
+--       `zz-test-` rule (lib/testContent.ts is the one definition; seeded posts all carry it,
+--       see the note at the top of this file).
+--     * /news/[slug] — **STILL 200**. app/(public)/news/[section]/page.tsx:147 calls
+--       getContentPostBySlug, which applies no test-slug rule and no exam check, and renders the
+--       post inline. That is the one public surface archiving does not close. It is noindex
+--       (lib/seo/metadata.ts keys off isTestSlug) and unlinked, but it is served.
+--       Mechanism proven by public GET on an unrelated post 2027-01-01:
+--       `curl -s https://www.indianexaminfo.com/news/samavesh-portal` -> 200 and the article body
+--       renders, while its <title> is the site default (that branch does not build per-post
+--       metadata — separate, report-only observation).
+--   Smallest complete change, IF archive is chosen — one extra statement (it is NOT part of the
+--   DELETE below, which already removes the posts by the same WHERE):
+--     UPDATE public.content_posts SET status = 'draft'
+--      WHERE slug LIKE 'zz-test-%'
+--         OR exam_id IN (SELECT id FROM public.exams WHERE slug LIKE 'zz-test-%');
+--   Preflight first and expect 29 rows / 27 of them published `[SQL @2027-01-01]`:
+--     SELECT count(*), count(*) FILTER (WHERE status = 'published') FROM public.content_posts
+--      WHERE slug LIKE 'zz-test-%'
+--         OR exam_id IN (SELECT id FROM public.exams WHERE slug LIKE 'zz-test-%');
+--   Do NOT instead add an isTestSlug() 404 to getContentPostBySlug: lib/testContent.ts states the
+--   rule deliberately — reference pages stay reachable by direct URL for the owner, excluded from
+--   every aggregate. The rows should stop being published, not gain a new special case.
+--
 -- OWNER'S WORD REQUIRED: "REMOVE TEST PAGES". Say "archive the test pages" instead if the
 -- reversible path above is what you want.
 -- ============================================================================

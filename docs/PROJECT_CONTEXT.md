@@ -402,7 +402,8 @@ in this session quotes the owner's approval words for these two; the only marker
 "(owner-approved)" commit-subject tag. Owner must state where/when they were approved.
 
 
-### Proposed, NOT applied (`supabase/proposed/` — **56** files `[Get-ChildItem @2027-01-01]`, was 55; SHA-256 first 16 hex `[file hash @2027-01-01]`)
+### Proposed, NOT applied (`supabase/proposed/` — **58** `.sql` files `[Get-ChildItem @2027-01-02]`; the
+batch-23 note said 56 and was a miscount; SHA-256 first 16 hex `[file hash @2027-01-02]`)
 Owner-relevant pending proposals:
 - **NEW (batch 23 item 1d):** `20270101_cucet_honesty_fixes_PROPOSAL.sql` `C79F877C4A55A752` — the five
   no-invented-facts corrections on the live CUCET row (D1 day-level dates the source never gave, all
@@ -439,14 +440,17 @@ Owner-relevant pending proposals:
   Pinned in CI by `src/lib/exams/seoTitleYearProposal.test.ts`, so editing the SQL moves the
   hash and fails the test rather than drifting silently.
 - `20261124_footer_resources_PROPOSAL.sql` `B81B7C3EA61FC4C8` — **APPLY FOOTER RESOURCES**
-- `remove_test_exam_pages.sql` `A263FED1EED51C4E` — **REMOVE TEST PAGES** (5 zz-test exams).
-  Hash moved on 2027-01-01 (`743E11FF7E817711` → this): a refreshed read-only preflight block was
-  appended (counts re-measured, FK blast radius, archive alternative). The DELETE itself is unchanged.
+- `remove_test_exam_pages.sql` `7236B2FCA41E960C` — **REMOVE TEST PAGES** (5 zz-test exams).
+  Hash moved twice on this task (`743E11FF7E817711` → `A263FED1EED51C4E` → this): first a refreshed
+  read-only preflight block (counts re-measured, FK blast radius, archive alternative), then the
+  batch-23 item-4 answer — what archiving alone leaves public, surface by surface, with the companion
+  `UPDATE content_posts SET status='draft'` statement for the `/news/[slug]` residue. **The DELETE
+  statements themselves are unchanged both times** (comments only).
 - `20261231_radar_upsc_feed_PROPOSAL.sql` `4B149EE038AEF854` — UPSC RSS (leads; nothing enabled)
 - `20261231_article_samavesh_portal.sql` `1C122E9D236BFAFE` (+ `.abort-proof.sql`) — **already applied**
   as 20261231090212; the proposed copy is the retained lineage, harmless.
-(The remaining ~43 are earlier superseded/foundation proposals; full list via
-`Get-ChildItem supabase/proposed`.)
+(The remainder are earlier superseded/foundation proposals, not individually re-hashed here; full list
+via `Get-ChildItem supabase/proposed`.)
 
 ### Parked owner tasks (with repo evidence) — **re-ordered by impact, batch 23**
 - **Decide the CMS host, then unblock the edge functions** — `admincms1.indianexaminfo.com` is NXDOMAIN
@@ -456,9 +460,15 @@ Owner-relevant pending proposals:
   social-publish and revalidate-frontend are browser-blocked in production. Fix is a secret, not a
   migration: add `https://admincms.indianexaminfo.com` to `ALLOWED_ORIGINS` on the three functions (or
   restore the DNS record). Evidence + both options: `[file: docs/DEPLOYMENT_GUIDE.md §Which host is canonical]`.
-- **Trigger the frontend deploy for `cfdf106`** — the push landed 2027-01-01 18:31 IST but the live stamp
-  was still `cfa45e0` when measured; the `/sarkari-naukri` phantom-year 308 is committed and not serving.
-  Hostinger → Web Apps → Redeploy, then re-read `<meta name="build">`. `[curl @2027-01-01]`
+- **Trigger the frontend deploy for `cfdf106`** — the push landed 2027-01-01 18:31 IST, but the live stamp
+  was still `cfa45e0 dirty 2027-01-01T11:26:57Z` when re-checked ~2.5 h later, while the CMS (pushed one
+  minute earlier) had already built `7da9fc3`. So the two hosts do not behave the same: the frontend's
+  push trigger either failed, is queued, or is not enabled at all — **UNKNOWN from here** (no access to
+  the Hostinger dashboard). Until it builds, `/sarkari-naukri/{category}/{slug}-YYYY` keeps serving the
+  base record at the phantom URL (200, self-referencing canonical) instead of 308ing; `/admission/…` is
+  already 308ing, which is how the difference was spotted. Action: Hostinger → Web Apps → the frontend →
+  Deployments (Redeploy), then re-read `curl.exe -s https://www.indianexaminfo.com/ | Select-String 'name="build"'`.
+  `[curl @2027-01-02]`
 - **APPLY CUCET HONESTY FIXES** `[proposed 20270101_cucet_honesty_fixes_PROPOSAL.sql]` — the live CUCET
   page currently prints three day-level dates nobody announced, "Once a year", and an unsourced
   nationality line. Conflict 3 itself is closed (file committed with the owner's approval wording).
