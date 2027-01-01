@@ -36,9 +36,10 @@ radar_sources 20, enabled 0 | radar_items 0 | radar_runs 0 | radar_settings fals
 cms_education_news   100 rows (table has no routed editor)
 supabase_migrations  newest 20270101061453 exam_cucet_chandigarh (see N8)
 
-[git]  CMS origin/main 4771c09, HEAD 33eed90, 13 unpushed.
-       FE origin/main 74bae7c, HEAD cfa45e0, 2 unpushed (1550934, cfa45e0).
-       this phase: e8347e0, 394e233, 33eed90 (three editor fixes) + the docs commit carrying this file.
+[git]  CMS origin/main 4771c09, HEAD b533a64, 14 unpushed.
+       FE origin/main 74bae7c, HEAD cfa45e0, 2 unpushed (1550934, cfa45e0) - both from the year-rollover
+       pass; this phase changed no frontend file.
+       this phase: e8347e0, 394e233, 33eed90 (three editor fixes) + b533a64 (these docs + proposals).
 ```
 
 ## Totals
