@@ -1,9 +1,13 @@
 # PROJECT_CONTEXT.md — single source of truth
 
-Last verified: **2026-12-31** — pass 1 (DB/live) ~11:41 UTC against CMS commit **9a35881** (HEAD, 2
-commits ahead of origin/main **4771c09**) and frontend **12a5178**; pass 2 (2026-12-31, this edit) added
-the JSON-LD/discovery audits, CI facts, approval ledger, radar v2 + footer/radar label corrections and
-the Article.image frontend fix. All DB figures below are the 11:40:53 UTC snapshot `[SQL @2026-12-31]`.
+Last verified: **2027-01-01** — pass 3 (editor workability audit, read-only) against CMS commit
+**33eed90** (HEAD, **13** commits ahead of origin/main **4771c09**) and frontend **cfa45e0** (**2**
+commits ahead of origin/main **74bae7c**). New DB figures are `[SQL @2027-01-01]`: exams 405
+(398 published), editions 413 (403×2026, 5×2027), vacancies 361, content_posts 141, blog_posts 15.
+Earlier passes: pass 1 (DB/live) 2026-12-31 ~11:41 UTC against CMS **9a35881**; pass 2 (2026-12-31)
+added the JSON-LD/discovery audits, CI facts, approval ledger, radar v2 + footer/radar label
+corrections and the Article.image frontend fix. Older §E/§F figures keep their own `[SQL @time]` tag
+and are stale where pass 3 did not re-measure them.
 carries an evidence tag: `[commit]`, `[file]`, `[migration]`, `[SQL @time]`, `[MCP]`, or
 `owner-stated (no repo evidence)`, or **UNKNOWN**. If evidence was missing, it says so — it is not
 guessed. Update this file at the end of every batch (see "How to keep this file current").
@@ -173,6 +177,18 @@ Legend: **shipped** = merged & live; **partial** = built, gated/not fully applie
   token): the CMS build stamps the commit into `<meta name="build">` (`<sha> <sync> <iso-time>`, via
   the Vite `build-stamp` plugin / `src/config/buildStamp.ts`) — view-source the live admin and check that
   sha is `02deb62` or a descendant.
+- **Editor workability audit (batch 22, 2027-01-01)** — every editor enumerated and graded
+  PASS/CODE/UNTESTED/MISSING, not by reading alone:
+  `[file: docs/status/batch22-editor-workability-matrix.md]` (31 editors × 8 capabilities),
+  `[file: qa/EDITOR_SMOKE_CHECKLIST.md]` (12 timed owner checks),
+  `[file: docs/design/editor-modes.md]` (the three-mode toggle design; **design only, not built** —
+  the owner has not said `BUILD EDITOR MODES`). Three silent breaks found and fixed, one test each,
+  all local/unpushed: `[commit e8347e0]` the resource library offered kinds the CHECK rejects
+  (`examResourcesService.kindConstraint.test.ts`, 7 tests); `[commit 394e233]` saving a menu deleted it
+  instead of updating it (`menuService.saveOrder.test.ts`, 6); `[commit 33eed90]` the legacy `/exams`
+  create path always failed because its default pillar violated `exams_pillar_entity_type_valid`
+  (`examPillarConstraint.test.ts`, 12). Report-only findings R-1…R-6 in the matrix — R-1 (publish gated
+  on INSERT but not UPDATE) has a trigger proposal, not a policy, because RLS cannot see the old row.
 
 ### 3. RBAC & security
 - Roles/permissions: RBAC permission slugs, `current_user_has_permission()`. Staff-read RLS applied:
@@ -205,11 +221,21 @@ Legend: **shipped** = merged & live; **partial** = built, gated/not fully applie
 
 ### 7. Bulletin — two distinct things
 - **Public /bulletins feature** (`content_posts` based): editorial workflow `[dd0907c]`; authored date
-  shown `[frontend 0af7158]`; D-P1 exam-update columns `[migration 20261013125113]`. **shipped**.
+  shown `[frontend 0af7158]`; D-P1 exam-update columns `[migration 20261013125113]`. **shipped** — but
+  `[SQL @2027-01-01]` shows **0 rows** carrying a `bulletin` block in `content_type_data` (a bulletin is
+  stored as `content_type='news'`; the enum has no `bulletin` label), i.e. proven by tests, never used
+  against the real schema.
+- **`/bulletin` work queue — NO STORAGE (finding R-6, batch 22)**: `src/services/bulletinService.ts`
+  reads/writes `bulletin_signals` + `bulletin_editor_state`; neither table exists in the live DB
+  `[SQL @2027-01-01]` and no file in `supabase/migrations/` mentions them — they are only
+  `supabase/proposed/bulletin_rules_and_signals.sql` + `bulletin_editor_state.sql`. Reads degrade to
+  `schemaPending` by design; `saveBulletinEditorState` throws. `BulletinPage.test.tsx` mocks the whole
+  service, so the suite cannot catch this. **V29 was downgraded done → partial** for this reason.
 - **Bulletin Radar "watchman"** (collector/inbox/leads/baseline/importer/sources): guarded schema applied
   `[migration 20261129070407 bulletin_radar]` + anon revoke `[migration 20261129093630]`; collector Edge
   **deployed v2** `[MCP]`; **RADAR_LIVE=false** `[file: src/config/featureFlags.ts RADAR_LIVE]`; **OFF**: enabled_sources=0,
-  runs=0, items=0, snapshots=0, collection_enabled=false, dry_run=true `[SQL @2026-12-31]`. Why OFF:
+  runs=0, items=0, snapshots=0, collection_enabled=false, dry_run=true `[SQL @2027-01-01, re-measured:
+  20 sources / 0 enabled / 0 items / 0 runs / false-true-false]`. Why OFF:
   owner has not approved a dry run / RADAR_LIVE flip; aggregators are leads-only (§D).
 
 ### 8. Content work
@@ -246,26 +272,42 @@ Legend: **shipped** = merged & live; **partial** = built, gated/not fully applie
   rule 3 the exact approval string should be on record; it is **MISSING** in the repo. (Reviewer was
   not shown 9a35881/f26755b before this task; they are 2 unpushed commits, not yet reviewed by owner push.)
 
-### 9. Data state (live, read-only, `[SQL @2026-12-31 11:40:53 UTC]`)
-- exams: total **404**, published **397**, verified **5**, with official link **401**.
+### 9. Data state (live, read-only; **re-measured `[SQL @2027-01-01]`**, previous `[SQL @2026-12-31 11:40:53 UTC]`)
+- exams: total **405** (was 404), published **398** (was 397), verified **5 — and all 5 are `zz-test-*`**,
+  so **0 real records are verified**. The +1 is the CUCET 2027 row (see §F conflict 3).
+- exam_editions: total **413**; `year=2026` **403**, `year=2027` **5** (the reviewer's "400 / 4" is wrong).
 - sarkari_naukri (vacancies): total **361**, `workflow_status='published'` **361** (300 completed /
-  56 result-declared / 5 application-open), verified **0**, official_notification_url **0**.
-- blog_posts: total **15**, published **15**. content_posts: total **141**, published **139**.
-- zz-test exams (slug LIKE 'zz-test%'): **5** — the "REMOVE TEST PAGES" target.
+  56 result-declared / **5 application-open** — and those 5 carry **no dates and no links at all**),
+  verified **0**, official_notification_url **0**, application_url **0**, notification/start/end date **0**.
+- Thin content: published exams with `<3` FAQs **370 of 398**; published editions with `<2` important
+  dates **312**.
+- blog_posts: total **15**, published **15**, published **without** a featured image **15**.
+  content_posts: total **141**, published **139**, `content_type='notification'` 23, bulletin blocks **0**;
+  `exam_id` set on **29** rows, `related_exam_slugs` non-empty on **12**; `title_hindi` non-empty **100**,
+  `content_hindi` non-empty **0**.
+- Lookup tables: `regions` **37** (1 national / 28 state / 8 UT), `categories` **56**, `media` **0**,
+  `conducting_body` **0**, `audit_log` **0**, `entity` **3**, `pages` **6**, `menu_items` **168**,
+  `blog_authors` **5**, `exam_resources` **2** (both the closed kind `previous-paper`),
+  `cms_education_news` **100** (no routed editor).
+- Roles: **7** (ad-manager, admin, content-intern, editor, super-admin, viewer, writer); `user_profiles`
+  **3** rows across **2** roles; **content-intern users 0**.
+- zz-test exams (slug LIKE 'zz-test%'): **5** — the "REMOVE TEST PAGES" target, and coincidentally the
+  entire verified set.
 
 **Open items / owner to-dos per area** are collected in §F (parked owner tasks).
 
 ## F. Applied vs proposed-not-applied
 
-### Applied (in `supabase_migrations.schema_migrations`, most recent 15 `[SQL @2026-12-31]`)
-20261231090212 article_samavesh_portal · 20261231090123 article_up_rte_admission_2027_28 ·
+### Applied (in `supabase_migrations.schema_migrations`, most recent 16 `[SQL @2027-01-01]`)
+**20270101061453 exam_cucet_chandigarh** (see conflict 3) · 20261231090212 article_samavesh_portal ·
+20261231090123 article_up_rte_admission_2027_28 ·
 20261231073532 article_up_cm_kamal · 20261129093630 bulletin_radar_anon_revoke ·
 20261129070407 bulletin_radar · 20261108051517 footer_gov_jobs_urls ·
 20261106090649 retire_duplicate_exams_carry_over_and_archive · 20261029030406 revoke_trigger_fn_execute ·
 20261028171123 social_queue · 20261028165448 sitemap_content_types_view · 20261028145655 advisors_safe ·
 20261022185921 exams_staff_read_rbac · 20261022084512 pages_staff_read ·
 20261022031508 exam_verify_publish_gate · 20261020092758 enable_rls_faq_cleanup_backups.
-(Full history is in `supabase/migrations/` — ~197 files.)
+(Full history is in `supabase/migrations/` — ~198 files.)
 
 ### Doc-vs-database CONFLICTS (report; label/comment fixes only, no data change)
 1. **footer_gov_jobs_urls** — commit **1d009db** subject labels it "NOT APPLIED", but migration
@@ -276,6 +318,18 @@ Legend: **shipped** = merged & live; **partial** = built, gated/not fully applie
    approved/applied yet", yet **20261129070407 bulletin_radar is APPLIED** (radar_* tables + 20 sources
    exist) `[SQL @2026-12-31]`. **Fixed 2026-12-31**: the comment now states the schema is applied and the
    collector is deployed v2 while all controls remain OFF. No behaviour change (`RADAR_LIVE` stays false).
+3. **exam_cucet_chandigarh — the live DB is ahead of the repo (batch 22, unresolved).**
+   `[SQL @2027-01-01]` `supabase_migrations.schema_migrations` contains version
+   **20270101061453 exam_cucet_chandigarh**, and the row is live (`exams` 1 CUCET row, published, with
+   1 edition for 2027). But the file `supabase/migrations/20270101061453_exam_cucet_chandigarh.sql` is
+   **untracked in git** `[git status @2027-01-01]`, and its **own header line 8 says
+   "Status: DRAFT — NOT yet approved for publish; owner's explicit word required"** — plus it carries no
+   rule-11 approval quote. This phase did not apply it (its DB scope was SELECT-only), and
+   `git log --all -S 20270101061453` returns **0 commits** while `git grep -i cucet HEAD` returns **0
+   tracked files** `[git @2027-01-01]` — the string appears nowhere in committed history, so who applied
+   it and when is **UNKNOWN from repo evidence**. **Owner must
+   choose:** commit the file with a real approval header, or retire the row. Leaving it is the worst
+   option: the next clean checkout will not contain the migration the production DB has.
 
 ### Approval ledger — every DB write applied (schema_migrations order) `[SQL @2026-12-31]`
 `who approved` = owner unless noted. `approval words on record` = where the verbatim owner approval is
@@ -283,6 +337,7 @@ stored in the repo (rule 11 requires this; historical rows mostly lack it).
 
 | Migration version | What it did | Who approved | Approval words recorded where |
 |---|---|---|---|
+| 20270101061453 exam_cucet_chandigarh | insert 1 published entrance exam (CUCET 2027) + 1 edition | **UNKNOWN — see conflict 3** | nowhere; the file is untracked and its header says DRAFT (rule 11 gap) |
 | 20261231090212 article_samavesh_portal | insert 1 published blog_post (SAMAVESH) | owner (claimed) | **owner confirmation pending** — only commit-subject "(owner-approved)" `[9a35881]`; file header has none |
 | 20261231090123 article_up_rte_admission_2027_28 | insert 1 published blog_post (UP RTE) | owner (claimed) | **owner confirmation pending** — only commit-subject "(owner-approved)" `[9a35881]`; file header has none |
 | 20261231073532 article_up_cm_kamal | insert 1 published blog_post (CM-KAMAL) | owner | quoted in owner's task message: "I approve inserting and publishing exactly ONE article row for the UP CM-KAMAL Yojana article, through a guarded, idempotent data migration…" — **but not yet in the file header** (backfill under rule 11) |
@@ -312,8 +367,23 @@ in this session quotes the owner's approval words for these two; the only marker
 "(owner-approved)" commit-subject tag. Owner must state where/when they were approved.
 
 
-### Proposed, NOT applied (`supabase/proposed/` — 49 files; SHA-256 first 16 hex `[file hash @2027-01-01]`)
+### Proposed, NOT applied (`supabase/proposed/` — **55** files `[Get-ChildItem @2027-01-01]`, was 49; SHA-256 first 16 hex `[file hash @2027-01-01]`)
 Owner-relevant pending proposals:
+- **NEW (batch 22, editor-modes design — none applied, every file ends in `ROLLBACK;`):**
+  - `20270101_publish_gate_on_update_PROPOSAL.sql` `ED8E63D384AE724E` — finding **R-1**: a `BEFORE UPDATE`
+    trigger (`assert_publish_transition`) gating the draft→published transition on `publish_post` /
+    `publish_exam`, for `content_posts`, `sarkari_naukri`, `exams`. A policy cannot express it (RLS sees
+    only the NEW row). Approval word suggested: **APPLY PUBLISH GATE ON UPDATE**.
+  - `20270101_vacancy_exam_link_PROPOSAL.sql` `7B1868DEACDC3C8C` — **P-1**: `vacancy_exam_links`
+    join table (PK `(vacancy_id, exam_id)`, kind IN recruits-for/admit-card-for/result-for, RLS, no
+    UPDATE policy). Only UI that depends on it: the vacancy Guided "link to exam" picker (§10).
+  - `20270101_user_preferences_PROPOSAL.sql` `7255E46431F15A1D` — **P-3**: `user_profiles.preferences jsonb`.
+    **The design does not need it** (toggle uses localStorage); it is the documented upgrade path.
+  - `20270101_distinct_lookup_PROPOSAL.sql` `FF1886B69004BE7B` — **P-2**: `cms_distinct_values(tbl,col)`,
+    SECURITY **INVOKER**, fixed whitelist, because PostgREST cannot return DISTINCT. Optional; the
+    fallback is the existing list endpoints + client-side dedupe.
+  - `20270101_exam_cucet_chandigarh.sql` + `.abort-proof.sql` (untracked) — the retained proposed copies
+    of what conflict 3 says is already live.
 - `20261201_content_intern_scope_PROPOSAL.sql` `7F8A8745BF9F4125` (+ `_PROBE.sql` `F2964CECF7208C61`) — intern role
 - `20261128_audit_trail_PROPOSAL.sql` `59C96AA4EFD5E659` (+ `au1_audit_triggers.sql` `5F8DC4DBE9021C0F`) — audit trail
 - `20261108_nda_dates_PROPOSAL.sql` `7E085FB34C11DCF7` — **APPLY NDA DATES**
@@ -334,28 +404,58 @@ Owner-relevant pending proposals:
 - `20261231_radar_upsc_feed_PROPOSAL.sql` `4B149EE038AEF854` — UPSC RSS (leads; nothing enabled)
 - `20261231_article_samavesh_portal.sql` `1C122E9D236BFAFE` (+ `.abort-proof.sql`) — **already applied**
   as 20261231090212; the proposed copy is the retained lineage, harmless.
-(The remaining ~39 are earlier superseded/foundation proposals; full list via
+(The remaining ~43 are earlier superseded/foundation proposals; full list via
 `Get-ChildItem supabase/proposed`.)
 
-### Parked owner tasks (with repo evidence)
+### Parked owner tasks (with repo evidence) — **re-ordered by impact, batch 22**
+- **Resolve conflict 3** — commit `20270101061453_exam_cucet_chandigarh.sql` with a real approval header,
+  or retire the live row. The production DB currently holds a migration the repo has never committed.
+- **R-1 publish gate** — `APPLY PUBLISH GATE ON UPDATE` `[proposed 20270101_publish_gate_on_update]`, or
+  accept that any role with `edit_any_post` (including the planned content-intern) can publish a draft it
+  did not create. `[SQL pg_policies @2027-01-01]` proves publish is gated on INSERT only.
+- **`BUILD EDITOR MODES`** — the toggle design is complete and R2.5-independent
+  `[file: docs/design/editor-modes.md]`; step 0 (payload extraction, Detailed only) cannot change behaviour.
+- **Content to-dos that no code can fix:** top-20 vacancy dates + official links (0 of 361 have any
+  `[SQL @2027-01-01]`); 15 real featured images with alt (`media` table is **empty**); FAQ/date depth on
+  the 370 thin exam pages. `[commit CMS d9793e8 worklist]`.
+- **Radar go-live** — enable sources, flip `collection_enabled`/`dry_run`, decide on a scheduler (pg_cron is
+  not installed). Everything is read-only-verified as OFF `[SQL @2027-01-01]`, `[file: docs/design/bulletin-radar-next-live-steps.md]`.
+- **R-6 / `APPLY BULLETIN TABLES`** — the `/bulletin` work queue cannot persist until
+  `bulletin_signals` + `bulletin_editor_state` are applied.
+- **V26 / V28** — retire or surface the four orphan routes (`/exams`, `/entities`, `/taxonomy`,
+  `/sarkari-bharti`); `/exams` now actually works, which makes the decision due.
+- **R-3** — authorise the frontend allowlist-sanitiser sweep (22 raw `dangerouslySetInnerHTML` sites);
+  Mode-3 images depend on it.
 - One real vacancy via Quick add then Save + Verify — **owner action** (UI), evidence of capability
-  `[commit CMS d55f24f Quick add, 79156c7 triage]`.
+  `[commit CMS d55f24f Quick add, 79156c7 triage]`. Run `qa/EDITOR_SMOKE_CHECKLIST.md` after the push.
 - Real notice `.txt` files in `qa/fixtures/notices/` — **owner to supply**.
-- NDA dates → **APPLY NDA DATES** `[proposed 20261108_nda_dates]`.
-- Top-20 vacancy dates + official links — **owner** (currently 0 official links `[SQL @2026-12-31]`).
-- **APPLY EVERGREEN** (121 rows) `[proposed 20261201_evergreen_names]`.
-- NDA 2027 holder edition `[proposed 20261120_nda_2027_edition]`.
-- 12 real featured images with alt text `[commit CMS d9793e8 worklist]`.
-- **REMOVE TEST PAGES** (5 zz-test exams) `[proposed remove_test_exam_pages.sql]`.
+- NDA dates → **APPLY NDA DATES** `[proposed 20261108_nda_dates]`; NDA 2027 holder edition
+  `[proposed 20261120_nda_2027_edition]`.
+- **APPLY EVERGREEN** (121 rows) `[proposed 20261201_evergreen_names]`; **APPLY SEO TITLE FIXES**
+  (5 rows) `[proposed 20270101_seo_title_year_mismatch]`; **REMOVE TEST PAGES** (5 zz-test exams — which
+  are also the only "verified" exams) `[proposed remove_test_exam_pages.sql]`.
 - Search Console import `[commit CMS d2016eb guard/confirm imports]` — owner to run.
 
 ### Owner approval words (exact strings expected; none to be said without the owner saying them)
 `APPLY FOOTER RESOURCES`, `APPLY NDA DATES`, `APPLY EVERGREEN`, `REMOVE TEST PAGES`, `R2.5 APPROVED`,
 `APPLY SEO TITLE FIXES`.
+**Added by batch 22 (do not say them unless you mean the file above them):**
+`APPLY PUBLISH GATE ON UPDATE` (R-1), `APPLY VACANCY-EXAM LINK` (P-1), `APPLY LOOKUP RPC` (P-2),
+`APPLY USER PREFERENCES` (P-3, not needed for v1), `APPLY BULLETIN TABLES` (R-6),
+`BUILD EDITOR MODES` (starts phase 2 of the editor-modes task — a build word, not a DB word).
 `APPLY INTERN ROLE` is **NOT to be said yet** (no intern exists; §D). Cross-check: R2.5 proposal is
 still `NOT built` `[84ba560]`, so `R2.5 APPROVED` would unfreeze a frozen decision — confirm with owner.
+The editor-modes design **does not depend on R2.5** `[file: docs/design/editor-modes.md §12]`.
 
 ## G. Known gaps & risks (from the last live checks)
+- **The content/blog editor is the weakest link (batch 22, matrix row 9)** — `unifiedContentService.updateUnifiedContent`
+  has **no** `expectedUpdatedAt` (stale overwrite possible), `UnifiedContentEditorPage` has **no**
+  required-field guard and **no** draft recovery, and its free `status` select offers `published` with no
+  in-page permission check. Every other save path in the CMS has these three; this is the one the owner
+  uses daily. `[file: docs/status/batch22-editor-workability-matrix.md]`.
+- **R-3 sanitisation** — 22 `dangerouslySetInnerHTML` sites in the frontend render CMS HTML unsanitised;
+  `lib/sanitize.ts` declares an allowlist it never uses; `components/exam/sectionRenderers.tsx:307` has a
+  local `safeHtml()` that sanitises nothing. `[file: indianexaminfo-frontend/lib/sanitize.ts]`.
 - **Mobile LCP ≈ 3 s (lab)** — frontend `[file: docs/status … batch 13/17 notes, e981077 Lighthouse baseline]`;
   exact current number **UNKNOWN** (not re-run this batch).
 - **2 orphans** remain after the MoreVacancies fix `[frontend 6b8abcc]`.
