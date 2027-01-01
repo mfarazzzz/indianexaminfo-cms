@@ -87,6 +87,65 @@ export function resolveEntityType(pillar: string, chosen?: string | null): Entit
     : "exam";
 }
 
+/**
+ * The pillars the `exams` table actually ACCEPTS. Mirrored from the applied CHECK
+ * constraint `exams_pillar_entity_type_valid`
+ * (supabase/migrations/20260926023410_exams_pillar_entity_type_check.sql), which
+ * pins each pillar to its legal entity_type. The `pillar_type` ENUM carries more
+ * labels than this — `sarkari-naukri`, `sarkari-bharti`, `board-university`,
+ * `university-admission`, `news`, `government-jobs`… — so a write can pass the
+ * enum and still die with 23514 on the CHECK. Pinned by
+ * src/config/examPillarConstraint.test.ts, which reads the migration file.
+ */
+export const EXAM_PILLARS: ExamPillarName[] = [
+  "government-exam",
+  "govt-vacancy",
+  "entrance-exam",
+  "board-exam",
+  "university-exam",
+];
+export type ExamPillarName =
+  | "government-exam"
+  | "govt-vacancy"
+  | "entrance-exam"
+  | "board-exam"
+  | "university-exam";
+
+/** Labels for the pillar picker when the DB pillar list cannot be loaded. */
+export const EXAM_PILLAR_OPTIONS: { value: ExamPillarName; label: string }[] = [
+  { value: "government-exam", label: "Govt Exam" },
+  { value: "govt-vacancy", label: "Govt Vacancy" },
+  { value: "entrance-exam", label: "Entrance Exam" },
+  { value: "board-exam", label: "Board Exam" },
+  { value: "university-exam", label: "University Exam" },
+];
+
+/** Legacy/vocabulary label → the canonical pillar the CHECK accepts. */
+const EXAM_PILLAR_ALIASES: Record<string, ExamPillarName> = {
+  "sarkari-naukri": "government-exam",   // old name of the recruitment pillar
+  "sarkari-bharti": "govt-vacancy",      // old name of the vacancy pillar
+  "board-university": "board-exam",      // split in two in Sep 2026
+  "government-jobs": "government-exam",
+  "university-admission": "university-exam",
+};
+
+export function isExamPillar(value: string): value is ExamPillarName {
+  return (EXAM_PILLARS as string[]).includes(value);
+}
+
+/**
+ * Canonicalize a pillar for an `exams` write: legal pillar → itself, known legacy
+ * alias → its replacement, anything else → null. Callers must DROP a null rather
+ * than write the raw value — an unvalidated pillar is a guaranteed constraint
+ * error, and the save then looks like a database failure to the editor.
+ */
+export function canonicalExamPillar(value?: string | null): ExamPillarName | null {
+  if (!value) return null;
+  const v = String(value).trim();
+  if (isExamPillar(v)) return v;
+  return EXAM_PILLAR_ALIASES[v] ?? null;
+}
+
 // Axis 3 — the LEVEL a module's data lives at. Every module must declare one so it's
 // unambiguous where its content belongs and how it survives an edition rollover:
 //   exam-identity     — stable across cycles, lives on the exam (e.g. syllabus, eligibility rules)

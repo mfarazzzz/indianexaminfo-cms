@@ -15,6 +15,7 @@ import { generateText } from "@/lib/ai/aiFillClient";
 import { loadAllowedOptions, formatOptionsForPrompt } from "@/lib/ai/allowedOptions";
 import { enforceOptionsOnDraft } from "@/lib/ai/extractionContract";
 import { hasReviewableAiDraft, withAiDraftMeta } from "@/lib/ai/sourcePolicy";
+import { EXAM_PILLARS } from "@/config/moduleRegistry";
 
 const SOURCE_QUOTE_RULES = `SOURCE RULE (fail closed): every factual value (dates, fees, vacancy counts, age limits, links, eligibility numbers and similar facts) MUST carry a verbatim sourceQuote from the supplied text. For a scalar/object field, place sourceQuote inside the object or in a sibling named <field>SourceQuote. Every date/link array item needs its own sourceQuote. Never infer a URL or a number. Anything without a valid quote will be dropped. Open text may be written only as a draft for human review.`;
 
@@ -170,7 +171,7 @@ ${formatOptionsForPrompt(allowed)}
 
 CRITICAL RULES:
 1. Dates must be in YYYY-MM-DD format
-2. pillar MUST be one of: "sarkari-naukri" | "entrance-exam" | "board-university"
+2. pillar MUST be one of: ${EXAM_PILLARS.map((p) => `"${p}"`).join(" | ")} — the legacy labels sarkari-naukri / sarkari-bharti / board-university are still enum values but the exams table CHECK rejects them, so the save would fail
 3. status MUST be one of: "upcoming" | "active" | "registration-open" | "registration-closed" | "result-declared" | "completed" | "ongoing"
 5. Generate 6-8 high-quality FAQs — each answer MUST contain specific verifiable data (exact numbers, dates, fees, percentages). Do NOT write generic answers like "check official website".
 6. Set ALL boolean flags (hasNotification, hasApplication, etc.) to true if the exam logically has those resources
@@ -190,7 +191,7 @@ COMPLETE JSON SCHEMA (fill every field possible):
   "name": "Full Exam Name with Year",
   "shortName": "ABBREVIATION YEAR",
   "slug": "exam-name-year",
-  "pillar": "entrance-exam|sarkari-naukri|board-university",
+  "pillar": "${EXAM_PILLARS.join("|")}",
   "categorySlug": "MUST be one of the ALLOWED OPTIONS above — never invent a slug",
   "entityType": "MUST be one of the ALLOWED OPTIONS above",
   "selectionModel": "MUST be one of the ALLOWED OPTIONS above",

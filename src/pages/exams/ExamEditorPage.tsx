@@ -34,7 +34,7 @@ import {
   getEntityProfile, getModulesForEntityType,
   getEssentialFields, getAdvancedFields, isModuleRequired,
   MODULE_CATEGORY_LABELS,
-  entityTypeForPillar, resolveEntityType, ENTRANCE_EXAM_ENTITY_CHOICES,
+  entityTypeForPillar, resolveEntityType, ENTRANCE_EXAM_ENTITY_CHOICES, canonicalExamPillar, EXAM_PILLAR_OPTIONS,
   type FieldDef, type ModuleDefinition, type EntityTypeProfile,
 } from "@/config/moduleRegistry";
 import { usePillars } from "@/hooks/usePillars";
@@ -182,7 +182,11 @@ export function ExamEditorPage() {
   const form = useForm<ExamFormData>({
     resolver: zodResolver(examSchema),
     defaultValues: {
-      name: radarPrefill.title, slug: "", shortName: "", pillar: radarPrefill.pillar ?? "sarkari-naukri",
+      // The default must be a pillar the DB CHECK accepts. "sarkari-naukri" is the
+      // legacy label: it is still a pillar_type enum value, but
+      // exams_pillar_entity_type_valid rejects it, so a create that never touched
+      // this dropdown died on a raw 23514 while the select displayed "Govt Exam".
+      name: radarPrefill.title, slug: "", shortName: "", pillar: canonicalExamPillar(radarPrefill.pillar) ?? "government-exam",
       // NO region default — the picker starts on "— Select —" so a value must be
       // chosen. Zod's min(1) blocks save until it is.
       region: "",
@@ -384,8 +388,11 @@ export function ExamEditorPage() {
           if (g.name) form.setValue("name", g.name, opts);
           if (g.shortName) form.setValue("shortName", g.shortName, opts);
           if (g.slug) form.setValue("slug", g.slug, opts);
-          const pillar = g.pillar ?? d.pillar;
-          if (pillar && pillar.length > 0) form.setValue("pillar", pillar, opts);
+          const pillar = canonicalExamPillar(g.pillar ?? d.pillar);
+          // The AI's pillar is a proposal, like the region below: a value that is
+          // neither a legal pillar nor a known legacy alias is DROPPED, never
+          // written — writing it raw meant the next save died on the DB CHECK.
+          if (pillar) form.setValue("pillar", pillar, opts);
           // AI PROPOSES a region; the editor confirms. Only accept it if it maps
           // to a real regions-table value (slug or label match) — never write an
           // unvalidated string. If it doesn't match, leave the field for the
@@ -621,7 +628,7 @@ function GeneralTab({ form, pillars, regions, categories, subcategories, watched
         <div className="md:col-span-2"><label className="block text-sm font-medium text-slate-700 mb-1">Slug *</label><input {...form.register("slug")} placeholder="ibps-po-2025" className={cn(cls, "font-mono")} />{form.formState.errors.slug && <p className="text-xs text-red-500 mt-1">{form.formState.errors.slug.message}</p>}</div>
         <div><label className="block text-sm font-medium text-slate-700 mb-1">Short Name</label><input {...form.register("shortName")} placeholder="IBPS PO" className={cls} /></div>
         <div><label className="block text-sm font-medium text-slate-700 mb-1">Entity Type</label>{pillarIsFixed ? (<><input type="text" readOnly value={ENTITY_TYPE_LABELS[currentEntityType] ?? currentEntityType} className={cn(cls, "bg-slate-50 text-slate-500 cursor-not-allowed")} /><p className="text-xs text-slate-400 mt-0.5">Set by the pillar — change the pillar to change the type</p></>) : (<><select {...form.register("entityType")} className={cls}><option value="exam">📝 Entrance Exam</option><option value="university-admission">🎓 University Admission</option></select><p className="text-xs text-slate-400 mt-0.5">Entrance exams only: choose an entrance exam or a university admission</p></>)}</div>
-        <div><label className="block text-sm font-medium text-slate-700 mb-1">Pillar *</label><select {...form.register("pillar")} className={cls}>{pillars.map((p) => <option key={p.slug} value={p.slug}>{p.label}</option>)}{pillars.length === 0 && <><option value="sarkari-naukri">Sarkari Naukri</option><option value="entrance-exam">Entrance Exam</option><option value="board-university">Board & University</option></>}</select></div>
+        <div><label className="block text-sm font-medium text-slate-700 mb-1">Pillar *</label><select {...form.register("pillar")} className={cls}>{pillars.map((p) => <option key={p.slug} value={p.slug}>{p.label}</option>)}{pillars.length === 0 && EXAM_PILLAR_OPTIONS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></div>
         <div><label className="block text-sm font-medium text-slate-700 mb-1">Region *</label><select {...form.register("region")} className={cls}><option value="">— Select —</option>{regions.filter((r) => r.kind === "national").map((r) => <option key={r.slug} value={r.slug}>{r.label}</option>)}{regions.some((r) => r.kind === "state") && <optgroup label="States">{regions.filter((r) => r.kind === "state").map((r) => <option key={r.slug} value={r.slug}>{r.label}</option>)}</optgroup>}{regions.some((r) => r.kind === "ut") && <optgroup label="Union Territories">{regions.filter((r) => r.kind === "ut").map((r) => <option key={r.slug} value={r.slug}>{r.label}</option>)}</optgroup>}</select>{form.formState.errors.region && <p className="text-xs text-red-500 mt-1">{form.formState.errors.region.message}</p>}<p className="text-xs text-slate-400 mt-0.5">Which state page this appears on. Choose All India for national exams.</p></div>
         <div><label className="block text-sm font-medium text-slate-700 mb-1">Category</label><select {...form.register("categoryId")} className={cls}><option value="">— Select —</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
         <div><label className="block text-sm font-medium text-slate-700 mb-1">Subcategory</label><select {...form.register("subcategoryId")} disabled={!watchedCategoryId} className={cn(cls, "disabled:opacity-50")}><option value="">— Select —</option>{filteredSubcats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
