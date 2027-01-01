@@ -42,23 +42,27 @@
 --   Zero overlap, and it is structural, not coincidental: the evergreen UPDATE requires
 --   `e.name ~ '(20[0-9]{2})$'` and none of these five names ends in a year (checked per
 --   row below), so the evergreen proposal never matches them; and the evergreen proposal
---   writes exams.name ONLY — "Nothing in this file touches: slug, short_name, seo_title,
---   seo_description …" (20261201_evergreen_names_PROPOSAL.sql:121-123). The two proposals
+--   writes exams.name ONLY — its own scope note reads "Nothing in this file touches: slug,
+--   short_name, seo_title, seo_description, canonical_url, …". The two proposals
 --   are therefore independent; either may be applied first.
 --
 -- WHAT EACH AFTER-VALUE DOES (and does not) claim
 --   * up-deled-entrance, up-board-class-10, rrb-alp, rrb-je: the year token is swapped and
 --     EVERY OTHER BYTE of the string is preserved. For up-deled-entrance the old year is
 --     pure rot — the record has exactly one edition, 2027, so no page exists for 2026.
---   * rrb-ntpc: the year would be 2027, but "11,558 Vacancies" is the 2027=empty figure
---     copied from the 2026 edition (exam_editions.vacancy: 11558 for 2026, NULL for the
---     current 2027 row). Pairing 2027 with 11,558 would invent a fact, so the count is
---     replaced by the neutral word "Vacancy". Length 58 chars, still under 60.
+--   * rrb-ntpc: the year would become 2027, but "11,558 Vacancies" belongs to the 2026
+--     edition (exam_editions.vacancy: 11558 for 2026, NULL for the current 2027 row). Pairing
+--     2027 with 11,558 would invent a fact, so the count is replaced by the neutral word
+--     "Vacancy". Length 58 chars, still under 60.
 --   * rrb-alp / rrb-je keep the phrase "Apply Online" untouched. NOTE FOR THE OWNER: the
 --     2026 editions behind them have has_application = false and (rrb-alp) no notification
 --     date, so that phrase was already an unverified claim before this file; the year swap
 --     neither creates nor fixes it. Drop those two lines from the VALUES list to apply only
 --     the three rollovers.
+--   * MEASURED, pre-existing: rrb-alp and rrb-je are 71 characters in BOTH the before- and the
+--     after-value, i.e. already past the ~60-char SERP display cut-off. The year swap keeps
+--     the length byte-for-byte; shortening them is a separate editorial decision and is
+--     deliberately NOT done here.
 --   * The historical edition pages are unaffected: rrb-ntpc's and up-board-class-10's 2026
 --     editions keep their own exam_editions.seo_title, which is what serves /2026 URLs.
 --   * NOT in scope here, but measured: all five rows ALSO carry the stale year in
@@ -79,8 +83,11 @@
 --   sorted by slug (659 bytes, computed with pgcrypto in the live database on 2027-01-01):
 --     336f6299b80df55fff1d68751e3e7052b9c50b3a2eb5c0877deab11a039329f5
 --   STEP 0 recomputes it and refuses if the file and the table have drifted apart.
---   The SHA-256 of this FILE is carried in the commit message that introduces it
+--   The SHA-256 of this FILE is carried in docs/PROJECT_CONTEXT.md (proposals ledger) and in
+--   the commit message that introduces it
 --   (Get-FileHash -Algorithm SHA256 supabase/proposed/20270101_seo_title_year_mismatch_PROPOSAL.sql).
+--   src/lib/exams/seoTitleYearProposal.test.ts re-checks the manifest, both fingerprints, the
+--   guards and the proof block in CI, so an edit to this file cannot drift silently.
 -- ============================================================================
 
 

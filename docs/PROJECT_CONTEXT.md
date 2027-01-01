@@ -322,9 +322,11 @@ Owner-relevant pending proposals:
   Hash moved on 2027-01-01 (`678F5625933CF2B0` → this): STEP B0 adds a real backup table
   `evergreen_names_backup_20261201` and the rollback now restores stored before-images
   instead of re-deriving the year from `exam_editions.year`. Still NOT applied.
-- `20270101_seo_title_year_mismatch_PROPOSAL.sql` `038531EF1B704F1A` — **APPLY SEO TITLE FIXES**
+- `20270101_seo_title_year_mismatch_PROPOSAL.sql` `B6ED58B4120798B9` — **APPLY SEO TITLE FIXES**
   (5 published rows whose stored `seo_title` advertises a year that is not the current edition
   year; 0 overlap with the evergreen population, preflight + guard + forced-abort proof inside).
+  Pinned in CI by `src/lib/exams/seoTitleYearProposal.test.ts`, so editing the SQL moves the
+  hash and fails the test rather than drifting silently.
 - `20261124_footer_resources_PROPOSAL.sql` `B81B7C3EA61FC4C8` — **APPLY FOOTER RESOURCES**
 - `remove_test_exam_pages.sql` `A263FED1EED51C4E` — **REMOVE TEST PAGES** (5 zz-test exams).
   Hash moved on 2027-01-01 (`743E11FF7E817711` → this): a refreshed read-only preflight block was
