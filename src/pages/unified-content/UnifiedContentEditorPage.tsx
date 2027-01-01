@@ -9,8 +9,8 @@ import {
   getUnifiedContentById,
   createUnifiedContent,
   updateUnifiedContent,
+  EXAM_CONTENT_TYPES,
   type UnifiedContentType,
-  type UnifiedContentStatus,
 } from "@/services/unifiedContentService";
 import { searchExams } from "@/services/examService";
 import { getAuthors } from "@/services/blogService";
@@ -19,47 +19,37 @@ import { autoFillContentPost } from "@/lib/ai/autofill";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { SlugInput } from "@/components/shared/SlugInput";
 import { FaqAnswerWarning } from "@/components/shared/FaqAnswerWarning";
-import { cn, getErrorMessage, slugify } from "@/lib/utils";
+import { UnsavedChangesDialog } from "@/components/shared/UnsavedChangesDialog";
+import { EditorDraftRecovery } from "@/components/shared/EditorDraftRecovery";
+import { useLocalDraft } from "@/hooks/useLocalDraft";
+import { editorDraftKey } from "@/lib/editor/draftStorage";
+import { formatSaveFailure, isSaveConflict } from "@/lib/editor/saveSafety";
+import { contentGateIssues, type ContentGateIssue } from "@/lib/editor/contentRules";
+import { EditorModeProvider, useEditorModeState } from "@/components/editor/mode/EditorModeContext";
+import { ModeSwitch } from "@/components/editor/mode/ModeSwitch";
+import { cn, getErrorMessage } from "@/lib/utils";
 import { BLOG_SECTIONS, POST_TYPES } from "@/config/site";
 import { AI_DRAFT_LABEL } from "@/lib/ai/sourcePolicy";
+import { CONTENT_DEFAULT_VALUES, buildContentPostPayload, type ContentFormData } from "./contentPayload";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
-interface FormData {
-  slug: string;
-  title: string;
-  excerpt: string;
-  content: string;
-  contentType: UnifiedContentType;
-  section: string;
-  postType: string;
-  pillar: string;
-  status: UnifiedContentStatus;
-  examId: string;
-  examEntityName: string;
-  authorId: string;
-  authorName: string;
-  tags: string;
-  seoTitle: string;
-  seoDescription: string;
-  isFeatured: boolean;
-  isBreaking: boolean;
-  isPinned: boolean;
-  publishedAt: string;
-  source: string;
-  sourceLink: string;
-  titleHindi: string;
-  contentHindi: string;
-  quickLinks: { label: string; url: string; isPDF: boolean; isOfficial: boolean }[];
-  importantDates: { label: string; date: string; isUrgent: boolean }[];
-  faqs: { question: string; answer: string }[];
-}
+/**
+ * The form state and its payload builder live in ./contentPayload (Phase 2 step 0, design rule
+ * M-3). One builder means a mode can change which inputs are RENDERED without ever changing what
+ * a save WRITES — a field a mode hides is still in the state, so it is still in the payload.
+ */
+type FormData = ContentFormData;
 
-const EXAM_CONTENT_TYPES: UnifiedContentType[] = [
-  "notification", "application", "admit-card", "date-sheet",
-  "syllabus", "answer-key", "result", "cutoff",
-  "previous-papers", "mock-test", "study-material", "books",
-];
+/**
+ * What the browser remembers between visits (step 1b, draft recovery): the form state plus the
+ * `updated_at` the row had when this copy was taken. The second half is what lets the restore
+ * prompt say "the record moved after this draft was made" instead of offering to overwrite it.
+ */
+interface ContentDraft {
+  values: FormData;
+  baseUpdatedAt: string | null;
+}
 
 const ALL_CONTENT_TYPES: { value: UnifiedContentType; label: string }[] = [
   { value: "notification", label: "Notification" },
@@ -81,36 +71,6 @@ const ALL_CONTENT_TYPES: { value: UnifiedContentType; label: string }[] = [
   { value: "blog", label: "Blog" },
 ];
 
-const DEFAULT_VALUES: FormData = {
-  slug: "",
-  title: "",
-  excerpt: "",
-  content: "",
-  contentType: "article",
-  section: "",
-  postType: "",
-  pillar: "",
-  status: "draft",
-  examId: "",
-  examEntityName: "",
-  authorId: "",
-  authorName: "",
-  tags: "",
-  seoTitle: "",
-  seoDescription: "",
-  isFeatured: false,
-  isBreaking: false,
-  isPinned: false,
-  publishedAt: "",
-  source: "",
-  sourceLink: "",
-  titleHindi: "",
-  contentHindi: "",
-  quickLinks: [],
-  importantDates: [],
-  faqs: [],
-};
-
 type EditorTab = "content" | "seo" | "settings";
 
 export function UnifiedContentEditorPage() {
@@ -128,8 +88,23 @@ export function UnifiedContentEditorPage() {
   const autoSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [hasSavedOnce, setHasSavedOnce] = useState(false);
 
-  const form = useForm<FormData>({ defaultValues: DEFAULT_VALUES });
-  const { register, control, watch, setValue, handleSubmit, reset, formState: { isDirty } } = form;
+  // ── Step 1b, the three safety affordances ────────────────────────────────────
+  /** The `updated_at` this screen last saw. Sent as `expectedUpdatedAt` on every update, and
+   *  replaced by the server's value after each successful write (the house stale-write guard). */
+  const [baseUpdatedAt, setBaseUpdatedAt] = useState<string | null>(null);
+  /** A refused or failed write, kept on screen rather than only in a toast. */
+  const [saveError, setSaveError] = useState<string | null>(null);
+  /** Why the required-field gate refused the last attempt (empty = nothing pending). */
+  const [gateIssues, setGateIssues] = useState<ContentGateIssue[]>([]);
+  /** Once the row has moved under us, autosave must stop retrying the same losing write. */
+  const [paused, setPaused] = useState(false);
+  /** A mode switch held by the unsaved-changes blocker, waiting for the dialog's answer. */
+  const [pendingMode, setPendingMode] = useState<{ apply: () => void } | null>(null);
+  /** True while the dialog's "Save & continue" write is in flight (disables its buttons). */
+  const [guardSaving, setGuardSaving] = useState(false);
+
+  const form = useForm<FormData>({ defaultValues: CONTENT_DEFAULT_VALUES });
+  const { register, control, watch, setValue, handleSubmit, reset, getValues, formState: { isDirty } } = form;
 
   const { fields: qlFields, append: addQL, remove: removeQL } = useFieldArray({ control, name: "quickLinks" });
   const { fields: dateFields, append: addDate, remove: removeDate } = useFieldArray({ control, name: "importantDates" });
@@ -140,6 +115,40 @@ export function UnifiedContentEditorPage() {
   const watchedStatus = watch("status");
 
   const isExamContent = EXAM_CONTENT_TYPES.includes(watchedContentType);
+
+  /* ── Editor mode (step 0 shell) ─────────────────────────────────────────────────
+   * Presentation only. The switch is guarded by the same unsaved-changes blocker the exam
+   * editor uses for a tab switch (owner's instruction, 2027-01-01): if the form is dirty the
+   * request waits for UnsavedChangesDialog instead of happening silently.
+   * `available` is ["detailed"] until step 1 builds Guided, so nothing renders yet — see
+   * ModeSwitch, which shows no control when there is only one mode to pick.               */
+  const editorMode = useEditorModeState({
+    editorId: "content",
+    guardSwitch: (_next, apply) => {
+      if (!isDirty) { apply(); return; }
+      setPendingMode({ apply });
+    },
+  });
+
+  /* ── Draft recovery (step 1b) ───────────────────────────────────────────────────
+   * The shared per-editor hook, same shape as the vacancy editor: while the form is dirty the
+   * current values are mirrored into localStorage under `iei:cms:draft:content:<id>`, and on the
+   * next visit the author is OFFERED the copy — never silently given it. It writes nothing to the
+   * database and a blocked storage API costs only the safety net, never the editor.           */
+  const localDraft = useLocalDraft<ContentDraft>({
+    key: editorDraftKey("content", id ?? "new"),
+    enabled: !loading,
+    dirty: isDirty,
+    value: { values: getValues(), baseUpdatedAt },
+  });
+  const restoreDraft = () => {
+    const recovered = localDraft.acceptRecovery();
+    if (!recovered) return;
+    reset(recovered.data.values);
+    setBaseUpdatedAt(recovered.data.baseUpdatedAt);
+    setPaused(false);
+    setSaveError(null);
+  };
 
   // Load authors on mount
   useEffect(() => {
@@ -183,6 +192,9 @@ export function UnifiedContentEditorPage() {
         importantDates: post.importantDates ?? [],
         faqs: post.faqs ?? [],
       });
+      // The stale guard needs the row's own timestamp, and only the server has it.
+      setBaseUpdatedAt(post.updatedAt || null);
+      setPaused(false);
       setHasSavedOnce(true);
     }).finally(() => setLoading(false));
   }, [id, isNew, navigate, reset]);
@@ -198,15 +210,16 @@ export function UnifiedContentEditorPage() {
     return () => clearTimeout(t);
   }, [examSearch]);
 
-  // Auto-save draft (debounced)
+  // Auto-save draft (debounced). Paused after a conflict: re-sending the same stale row is how
+  // the other editor's work is lost, so the screen waits for a reload instead of retrying.
   useEffect(() => {
-    if (!hasSavedOnce || !isDirty || watchedStatus !== "draft") return;
+    if (!hasSavedOnce || !isDirty || watchedStatus !== "draft" || paused) return;
     if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
     autoSaveTimer.current = setTimeout(() => {
       handleSubmit(onSubmit)();
     }, 5000);
     return () => { if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current); };
-  }, [watchedTitle, isDirty, hasSavedOnce, watchedStatus]);
+  }, [watchedTitle, isDirty, hasSavedOnce, watchedStatus, paused]);
 
   const selectExam = (exam: { id: string; name: string; slug: string; pillar: string }) => {
     setValue("examId", exam.id, { shouldDirty: true });
@@ -236,61 +249,88 @@ export function UnifiedContentEditorPage() {
     }
   };
 
-  const onSubmit = async (data: FormData) => {
-    setSaving(true);
-    try {
-      const tags = data.tags
-        .split(",")
-        .map((t) => t.trim())
-        .filter(Boolean);
+  /**
+   * The save path (step 1b). Three things happen before anything is written, in this order:
+   *
+   *  1. the required-field gate (`lib/editor/contentRules.ts`) — the refusals the service and the
+   *     constraints would raise anyway, said before the click instead of after the failed write;
+   *  2. the payload comes from `buildContentPostPayload`, the one builder (design rule M-3), so no
+   *     editor mode can ever produce a different row;
+   *  3. `expectedUpdatedAt` goes to the service (rule M-6), so a row that moved while this screen
+   *     was open is refused rather than quietly overwritten.
+   *
+   * A refusal leaves the form exactly as it was — the gate never trims, clears or "fixes" a field.
+   * It reports success as a boolean so the unsaved-changes dialog can decide whether to release the
+   * held action; the submit path itself goes through `onSubmit`, which ignores it.
+   */
+  const persist = async (data: FormData): Promise<boolean> => {
+    const issues = contentGateIssues(data);
+    if (issues.length) {
+      setGateIssues(issues);
+      setActiveTab(issues[0].tab);
+      const message = issues[0].message;
+      setSaveError(message);
+      toast.error(message);
+      return false;
+    }
+    setGateIssues([]);
 
-      const payload = {
-        // SlugInput's auto-slug is ASCII-only, so a Devanagari title leaves the
-        // field empty; fall back to slugifying the title here and let the
-        // service raise a readable error if nothing usable remains.
-        slug: (data.slug || slugify(data.title)).trim(),
-        title: data.title,
-        excerpt: data.excerpt || undefined,
-        content: data.content || undefined,
-        contentType: data.contentType,
-        section: data.section || undefined,
-        postType: data.postType || undefined,
-        pillar: data.pillar || undefined,
-        status: data.status,
-        examId: data.examId || undefined,
-        examEntityName: data.examEntityName || undefined,
-        authorId: data.authorId || undefined,
-        authorName: data.authorName || undefined,
-        tags,
-        seoTitle: data.seoTitle || undefined,
-        seoDescription: data.seoDescription || undefined,
-        isFeatured: data.isFeatured,
-        isBreaking: data.isBreaking,
-        isPinned: data.isPinned,
-        publishedAt: data.publishedAt || undefined,
-        source: data.source || undefined,
-        sourceLink: data.sourceLink || undefined,
-        titleHindi: data.titleHindi || undefined,
-        contentHindi: data.contentHindi || undefined,
-        quickLinks: data.quickLinks,
-        importantDates: data.importantDates,
-        faqs: data.faqs,
-      };
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const payload = buildContentPostPayload(data);
 
       if (isNew) {
         const post = await createUnifiedContent(payload);
         toast.success("Content created!");
         setHasSavedOnce(true);
+        setBaseUpdatedAt(post.updatedAt || null);
+        localDraft.clearDraft();
         navigate(`/content/${post.id}`, { replace: true });
       } else {
-        await updateUnifiedContent(id!, payload);
+        const saved = await updateUnifiedContent(id!, payload, baseUpdatedAt ?? undefined);
         toast.success("Content saved!");
         setHasSavedOnce(true);
+        setBaseUpdatedAt(saved.updatedAt || null);
+        localDraft.clearDraft();
       }
+      return true;
     } catch (err) {
-      toast.error("Save failed: " + getErrorMessage(err));
+      // Same formatter as the vacancy/exam/pages editors, so one SQLSTATE reads the same words
+      // everywhere (lib/utils rule). A conflict also pauses the autosave loop — see `paused`.
+      const failure = formatSaveFailure(err, "CONTENT-SAVE");
+      if (isSaveConflict(err)) setPaused(true);
+      setSaveError(failure.message);
+      toast.error(failure.message);
+      return false;
     } finally {
       setSaving(false);
+    }
+  };
+
+  const onSubmit = (data: FormData) => {
+    void persist(data);
+  };
+
+  /**
+   * The mode switch asks the same question the exam editor asks before a tab switch, using the same
+   * dialog (owner's instruction, 2027-01-01). "Save & continue" writes and releases the held switch
+   * only if the write survived; "Discard changes" releases it without writing; "Cancel" drops it.
+   * No answer loses a value — rule M-2 (no `shouldUnregister` anywhere) means a field a mode stops
+   * rendering keeps its state — so what a switch can cost is an unsaved edit, which is exactly what
+   * this dialog is for. Dormant in step 0: with one available mode `requestMode` never reaches the
+   * guard, so nothing here is reachable until step 1 adds a second mode to render.
+   */
+  const resolveModeGuard = async (answer: "save" | "discard") => {
+    const held = pendingMode;
+    setPendingMode(null);
+    if (!held) return;
+    if (answer === "discard") { held.apply(); return; }
+    setGuardSaving(true);
+    try {
+      if (await persist(getValues())) held.apply();
+    } finally {
+      setGuardSaving(false);
     }
   };
 
@@ -306,6 +346,8 @@ export function UnifiedContentEditorPage() {
   const seoDescLen = (watch("seoDescription") ?? "").length;
 
   return (
+    /* The provider publishes the page's mode state to nested panels; it holds no state of its own. */
+    <EditorModeProvider value={editorMode}>
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -323,6 +365,8 @@ export function UnifiedContentEditorPage() {
           </div>
         </div>
         <div className="flex items-center gap-3">
+          {/* Step 0 shell: renders nothing while this editor has one mode (see ModeSwitch). */}
+          <ModeSwitch state={editorMode} />
           <StatusBadge status={watchedStatus} />
           <button
             type="button"
@@ -343,6 +387,44 @@ export function UnifiedContentEditorPage() {
           </button>
         </div>
       </div>
+
+      {/* ── Step 1b: the three safety affordances, on screen ───────────────────────
+          A refused write and a refused save are shown here, not only in a toast that expires.
+          The draft banner is the browser copy from an earlier visit, offered never applied. */}
+      {saveError && (
+        <p role="alert" data-testid="content-save-error"
+          className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+          {saveError}
+        </p>
+      )}
+      {gateIssues.length > 0 && (
+        <div data-testid="content-gate-issues"
+          className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="font-medium">
+            {gateIssues.length === 1 ? "One thing to fix before this can be saved:" : `${gateIssues.length} things to fix before this can be saved:`}
+          </p>
+          <ul className="mt-1 list-disc space-y-1 pl-5">
+            {gateIssues.map((issue) => (
+              <li key={`${issue.tab}:${issue.field}`}>
+                <button type="button" className="text-left underline decoration-amber-400 underline-offset-2 hover:decoration-amber-700"
+                  onClick={() => setActiveTab(issue.tab)}>
+                  {issue.message}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {localDraft.recovered && (
+        <div data-testid="content-draft-recovery">
+          <EditorDraftRecovery
+            draft={localDraft.recovered}
+            stale={localDraft.recovered.data.baseUpdatedAt !== baseUpdatedAt}
+            onRestore={restoreDraft}
+            onDiscard={localDraft.discardRecovery}
+          />
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex gap-1 border-b border-slate-200">
@@ -716,6 +798,16 @@ export function UnifiedContentEditorPage() {
           </section>
         </div>
       )}
+      {pendingMode && (
+        <UnsavedChangesDialog
+          where="this article"
+          saving={guardSaving}
+          onSaveAndContinue={() => void resolveModeGuard("save")}
+          onDiscard={() => void resolveModeGuard("discard")}
+          onCancel={() => setPendingMode(null)}
+        />
+      )}
     </form>
+    </EditorModeProvider>
   );
 }

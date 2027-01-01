@@ -22,7 +22,7 @@ IndianExamInfo CMS is a **React SPA** (Single Page Application) that manages edu
 | Drag & Drop | @dnd-kit |
 | Backend | Supabase (PostgreSQL + Auth + Storage + RLS) |
 | AI | Google Gemini 1.5 Flash |
-| Deployment | PM2 + Nginx (static SPA serving) |
+| Deployment | Hostinger auto-deploy on push to `main` (the host builds and serves the static SPA) — no operator-managed pm2/Nginx. See `DEPLOYMENT_GUIDE.md` §1b; §4 there is obsolete history. |
 | CI/CD | GitHub Actions |
 
 ### Core Design Principles
@@ -455,4 +455,9 @@ The frontend application uses separate search indexing (not covered here).
 4. **Input sanitization** — AI prompts strip injection keywords; media filenames are randomized
 5. **Path traversal prevention** — Media uploads use an allowlist of folder names
 6. **File validation** — Upload size and MIME type are validated client-side
-7. **Security headers** — Nginx adds X-Frame-Options, X-Content-Type-Options, Referrer-Policy
+7. **Security headers** — served by the hosting layer, not by a repo-managed Nginx. Verified 2027-01-01
+   on the public site `[HTTP GET https://www.indianexaminfo.com/]`: `x-frame-options: SAMEORIGIN`,
+   `x-content-type-options: nosniff`, `referrer-policy: strict-origin-when-cross-origin`, an enforced
+   `content-security-policy`, HSTS, and `server: hcdn` (Hostinger CDN). The repo's `nginx.conf` is
+   **not** applied by the live deploy — see `DEPLOYMENT_GUIDE.md` §4. Whether `admincms1` returns the
+   same set is **UNKNOWN from this workstation** (the host did not resolve, `ENOTFOUND` 2027-01-01).

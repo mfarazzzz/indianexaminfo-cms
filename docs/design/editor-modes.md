@@ -368,6 +368,14 @@ narrow screens it moves to a sticky bar above the Save button, never behind a ha
    `EntranceExamEditorPage` (`useBlocker` + `UnsavedChangesDialog` + `beforeunload`, L910-931) and
    `PageEditPage.tsx:97-101`. Other editors have no such guard (matrix finding); adding it is step-1
    work that reuses the existing dialog — it is not mode-specific.
+   **AMENDED by the owner (2027-01-01, step-0 instruction: "guard the switch with the existing
+   unsaved-changes blocker").** A mode switch on a dirty form DOES prompt, through the existing
+   `UnsavedChangesDialog` — no new prompt component. The owner's reasoning overrides this item's:
+   a mode changes what the author sees, and an author mid-edit who switches layout and finds the
+   work unsaved is confused even though no value was lost (M-2 holds it). "Save & continue" writes
+   and only releases the switch if the write survived; "Discard" switches without writing; "Cancel"
+   does nothing. The rest of item 4 is unchanged: the switch itself never rewrites, trims or drops a
+   field, and the guard lives in the page (`guardSwitch`), not in the mode layer.
 5. Draft keys are mode-free (M-5), so a draft captured in one mode restores in another.
 
 ### 6.5 Keyboard, mobile, accessibility
@@ -547,6 +555,30 @@ Each step ships on its own and cannot break an earlier one, because the only sha
 
 **Deliberately not in this plan:** legacy `/exams`, ELMS `/entities`, `/taxonomy`, and the three
 unrouted editors — they need a keep/delete decision first (matrix rows 24-26, 29-31).
+
+### 9.1 Status — steps 0 and 1b built on 2027-01-01 (owner: "BUILD EDITOR MODES, STEPS 0 AND 1b ONLY")
+
+| step | landed | where |
+|---|---|---|
+| 0 | `buildContentPostPayload` extracted from `onSubmit` verbatim (golden-pinned), `editorMode.ts`, `EditorModeContext.tsx`, `ModeSwitch.tsx`, Detailed only | `src/pages/unified-content/contentPayload.ts`, `src/components/editor/mode/` |
+| 1b | `updateUnifiedContent(id, input, expectedUpdatedAt)` + the page's guard, `contentGateIssues` (title/slug/exam link always; FAQ meaning, image alt, exam-name drift on publish), `useLocalDraft` recovery banner | `src/services/unifiedContentService.ts`, `src/lib/editor/contentRules.ts`, `UnifiedContentEditorPage.tsx` |
+
+Scope notes, stated so a later step does not read them as an oversight:
+
+* **Payload extraction covered the article editor only.** The owner paired step 0 with step 1b on
+  `/content/:id`, and the vacancy editor has nothing to extract — its state object *is* the payload.
+  The exam and pages editors still carry inline payloads; their extraction belongs to steps 1-4, 6.
+* **`ModeSwitch` renders nothing today**, because `IMPLEMENTED_MODES` is `["detailed"]` and a
+  one-option toggle is decoration. The unsaved-changes guard around the switch is therefore wired but
+  dormant; step 1 makes it reachable by adding `"guided"` to that array.
+* **Step 1b used the LIVE safety vocabulary, not the R2.5 modules.** `lib/editing/saveConflict.ts`,
+  `draftBackup.ts` and `editorDirty.ts` each declare themselves inert until R2.5 is approved, and the
+  owner froze R2.5 for this build — so the guard reuses `lib/editor/saveSafety.ts` +
+  `lib/editor/draftStorage.ts` + `hooks/useLocalDraft.ts`, the same set the routed editors use today.
+* **One known wart, deliberately left:** a successful save does not clear react-hook-form's `isDirty`
+  (nothing here calls `reset`), so the guard can prompt twice for the same edits. Every editor in the
+  repo behaves this way already; fixing it once, centrally, belongs with the step that adds the
+  missing guards elsewhere — not as a one-editor patch that makes the editors disagree.
 
 ---
 

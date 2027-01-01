@@ -15,7 +15,7 @@
 | [CONTENT_LIFECYCLE.md](./CONTENT_LIFECYCLE.md) | Content flow from creation to publication, archival, deletion. Workflow states, revalidation, revisions. | Developer, Editor, AI Agent |
 | [AI_INTEGRATION_GUIDE.md](./AI_INTEGRATION_GUIDE.md) | Gemini integration, prompt architecture, autofill, configuration, extension points, cost optimization | Developer, AI Agent |
 | [API_REFERENCE.md](./API_REFERENCE.md) | All service methods with parameters, return types, errors, and usage | Developer, AI Agent |
-| [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) | Dev/staging/production setup, build process, PM2/Nginx config, CI/CD, release checklist | DevOps, Developer |
+| [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) | Dev/staging setup, build process, the live deploy path (Hostinger auto-deploy on push), CI/CD, release checklist. Its §4 pm2/rsync section is obsolete history, not a procedure. | DevOps, Developer |
 | [OPERATIONS_RUNBOOK.md](./OPERATIONS_RUNBOOK.md) | Incident response for outages, DB failures, AI failures, storage issues, performance degradation | DevOps, Administrator |
 | [TROUBLESHOOTING_GUIDE.md](./TROUBLESHOOTING_GUIDE.md) | Common problems and solutions: build failures, connection issues, permissions, uploads, search | Developer, DevOps |
 | [CODING_STANDARDS.md](./CODING_STANDARDS.md) | Folder structure, naming, component conventions, service patterns, TypeScript rules, testing | Developer, AI Agent |

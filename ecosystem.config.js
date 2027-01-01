@@ -1,14 +1,13 @@
 /**
- * PM2 ecosystem config for production deployment
+ * OBSOLETE — not used by any deploy. Kept only so an old checkout is recognizable.
  *
- * Usage:
- *   npm install -g pm2 serve
- *   pm2 start ecosystem.config.js
- *   pm2 save
- *   pm2 startup    # auto-start on reboot
+ * This CMS is a static `dist/` built by Hostinger's GitHub auto-deploy on push to `main`; there is
+ * no pm2 process, no global `serve` and no `/var/www/indianexaminfo-cms` on the live host. Nothing
+ * here is read by `npm run build`, CI or the host. Do not run `pm2 start` against the server — it
+ * either fails or starts a second, unserved process and makes a deploy look like it did something.
  *
- * Logs: pm2 logs indianexaminfo-cms
- * Monitor: pm2 monit
+ * Live procedure: `docs/DEPLOYMENT_GUIDE.md` §1b (push) and the Hostinger site's build log.
+ * Deleting this file is an owner decision, not a cleanup an agent should make silently.
  */
 module.exports = {
   apps: [

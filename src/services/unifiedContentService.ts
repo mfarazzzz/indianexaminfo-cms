@@ -6,6 +6,7 @@
 import { db } from "@/lib/supabase/client";
 import { sanitizeHtml } from "@/lib/utils";
 import { assertAffected } from "@/lib/auth/permissionGuard";
+import { SaveConflictError } from "@/lib/editor/saveSafety";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -300,7 +301,22 @@ export interface UnifiedContentUpdateInput {
   publishedAt?: string | null;
 }
 
-export async function updateUnifiedContent(id: string, input: UnifiedContentUpdateInput): Promise<UnifiedContent> {
+/**
+ * updateUnifiedContent — writes only the keys the caller passed (an omitted key is left alone,
+ * which is how a save from the article editor never clobbers `content_type_data`).
+ *
+ * `expectedUpdatedAt` is the stale-write guard (Phase 2 step 1b; design rule M-6). It follows the
+ * ONE shape already used by sarkariNaukriService, entranceExamService, examResourcesService,
+ * syllabusService and publicBulletinService: add `updated_at` to the WHERE clause, so a row that
+ * moved under the editor matches nothing, and report that as a SaveConflictError rather than as a
+ * permission failure. Without it, two editors on one article silently overwrite each other — the
+ * content editor was the only routed editor still missing this (batch-22 matrix row 9).
+ */
+export async function updateUnifiedContent(
+  id: string,
+  input: UnifiedContentUpdateInput,
+  expectedUpdatedAt?: string,
+): Promise<UnifiedContent> {
   const updates: Record<string, unknown> = {
     updated_at: new Date().toISOString(),
   };
@@ -369,12 +385,16 @@ export async function updateUnifiedContent(id: string, input: UnifiedContentUpda
     }
   }
 
-  const { data, error } = await db
+  let query = db
     .from("content_posts")
     .update(updates)
-    .eq("id", id)
-    .select();
+    .eq("id", id);
+  if (expectedUpdatedAt) query = query.eq("updated_at", expectedUpdatedAt);
+  const { data, error } = await query.select();
   if (error) throw error;
+  // A precondition miss is a conflict, not a permission refusal, and must be said in those words
+  // (the page formats it through lib/editor/saveSafety like every other guarded editor).
+  if (expectedUpdatedAt && (!data || data.length === 0)) throw new SaveConflictError("This content");
   // Zero rows under RLS = permission refusal (e.g. no edit_any_post and not the owner).
   assertAffected(data as unknown[] | null, "edit this content");
   return mapRow((data as Record<string, unknown>[])[0]);

@@ -1,0 +1,51 @@
+PASS  only sanitizer-allowed tags used  [a div h2 h3 li ol p strong table tbody td th thead tr ul]
+PASS  no <h1> in body (page supplies exactly one H1)
+PASS  no <img> in body (no invented images)
+PASS  no script/style/iframe/form tags
+PASS  <table> open/close balanced  [4/4]
+PASS  <thead> open/close balanced  [4/4]
+PASS  <tbody> open/close balanced  [4/4]
+PASS  <ul> open/close balanced  [5/5]
+PASS  <ol> open/close balanced  [1/1]
+PASS  <div> open/close balanced  [1/1]
+PASS  <h2> open/close balanced  [9/9]
+PASS  <h3> open/close balanced  [12/12]
+PASS  <p> open/close balanced  [20/20]
+PASS  <li> open/close balanced  [27/27]
+PASS  every heading has an id
+PASS  heading ids unique
+PASS  heading order never skips a level
+PASS  no invented external links  [https://jssc.jharkhand.gov.in]
+PASS  internal links point to real routes  [/sarkari-naukri/state/jharkhand /sarkari-naukri/forest /sarkari-naukri]
+PASS  no javascript:/data: hrefs
+PASS  honest non-government line present
+PASS  official portal named in disclaimer
+PASS  no guaranteed-language
+PASS  expected-vs-announced distinction present in body
+PASS  reader told to trust only the official PDF
+PASS  walking-test distances present
+PASS  Jharkhand sanctuary keyword set present
+PASS  previous-year-question advice present
+PASS  vacancy figure carried exactly as supplied (1,600+)
+PASS  payload touches no date/link/verification/count column  [clean]
+PASS  state is a real regions slug  [jharkhand]
+PASS  category has a display label  [forest]
+PASS  seo_title carries no brand suffix (layout template adds it)
+PASS  rendered meta title length 63-83  [79]
+PASS  seo_description length 140-180  [167]
+PASS  title (H1) length <= 80  [64]
+PASS  primary Hindi keyword in title_hindi
+PASS  primary English keyword + year in title
+PASS  keyword in seo_title
+PASS  tags are lowercase slugs
+PASS  search_keywords present  [10]
+PASS  no test content markers
+PASS  no personal mobile numbers
+PASS  no email addresses
+PASS  eligibility cell matches body
+PASS  walking test stated in both places
+
+word_count=1589  headings=21  ids=21  tables=4
+title_len=64  seo_title_rendered=79  seo_description_len=167
+external_links=1  internal_links=3  tags=8  keywords=10
+ALL CHECKS PASSED

@@ -13,7 +13,7 @@ accepted without evidence. Report only; no code or data changed to produce this 
 | W0(a): JobPosting/Event fixture tests | W0 | done-verified | commit 5bcb960; 19 tests, all pass | Low (internal) | — | — | — |
 | W0(b): sarkari JobPosting gated to window | W0 | done-verified | commit f14c6a1; DB: 0 rows emit after gate (all 361 have null dates) | High (all 361 pages were invalid) | — | — | — |
 | W0(c): nginx.conf marked as non-live | W0 | done-verified | commit 6fe8071 | Low | — | — | — |
-| W0(d): apex→www 301 in hPanel | W0 | owner-action | curl apex returns 200 (no redirect yet) | Medium (duplicate host) | — | — | Owner confirms hPanel done |
+| W0(d): apex→www redirect | W0 | done-verified | `[HTTP GET @2027-01-01]` `curl -sI https://indianexaminfo.com/` → **308**, `location: https://www.indianexaminfo.com`, `server: hcdn`. It is served by the app's own host rule (`frontend config/apexRedirect.ts`, first in `allRedirectRules()`), **not** by an hPanel setting — nothing left to configure there. | Medium (duplicate host) | — | — | — |
 | RLS on every table | A | done-verified | pg_class query: 0 tables with rls_enabled=false | Critical (base security) | — | — | — |
 | Backup tables can be dropped | A | pending | 4 tables: region_seed(404), menu_items(21), uni_merge(12), admission_move(4) — all changes proven live | Low | M | Low | — |
 | /api/revalidate: secret checked every call | A | done-verified | timingSafeCompare on x-revalidate-token against env.REVALIDATE_TOKEN; CORS narrow | Critical (cache integrity) | — | — | — |
@@ -63,7 +63,7 @@ accepted without evidence. Report only; no code or data changed to produce this 
 | FAQ schema: Google restricted to authoritative govt/health sites | H | done-verified | FAQ schema still emitted on exam pages. Google deprecation (Aug 2023) means it has no rich-result value. Not harmful; just no benefit. Do NOT invest in more FAQ entries for SEO. | Low (no negative effect) | — | — | — |
 | Sitemap lastmod: uses updatedAt, not deploy time | H | pending | Not verified this session | Medium | S | Low | — |
 | News sitemap freshness | H | pending | Not verified | Medium | S | Low | — |
-| Canonical host: apex still 200 (no redirect yet) | H | owner-action | curl confirmed; hPanel 301 being set | High (duplicate indexing) | — | — | W0(d) |
+| Canonical host: apex→www 308 live | H | done-verified | `[HTTP GET @2027-01-01]` apex `/` and apex `/sitemap.xml` both 308 to the `www` equivalent. Verify with `curl -sI https://www.indianexaminfo.com/` (canonical host) — the apex check is a one-off, `curl -sI https://indianexaminfo.com/` must show 308. | High (duplicate indexing) | — | — | W0(d) |
 | Internal linking: related exams, same body, same state | H | pending | EntityDetailPage shows related exams by pillar; conducting-body link absent | Medium | M | Low | conducting_body registry |
 | Google Indexing API for JobPosting pages | I | pending | Not designed | High (speed to crawl for vacancies) | M | Medium | H (JobPosting gate live) |
 | State pages: read both tables, strong for regional queries | I | pending | State pages exist (grep confirmed); Search Console shows regional dominance | High | M | Low | B (data completeness per state) |

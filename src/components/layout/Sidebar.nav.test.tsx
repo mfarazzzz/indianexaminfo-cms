@@ -203,3 +203,36 @@ describe("rendered rail (the same DOM serves the desktop column and the mobile d
     expect(screen.queryByRole("link", { name: /^Entrance Exams$/ })).toBeNull();
   });
 });
+
+/**
+ * R-6 (batch 22 finding, batch 23 item 7). The "Work queue" at /bulletin had no storage —
+ * bulletin_signals and bulletin_editor_state are still proposals, so the screen could only ever
+ * show an empty board whose buttons throw. The rail now points at the radar inbox instead, and
+ * /bulletin (still reachable by URL) renders a "not available yet" panel. This test is the ratchet:
+ * restoring "Work queue" here belongs with APPLY BULLETIN TABLES, not with a quiet revert.
+ */
+describe("Overview group (R-6)", () => {
+  it("offers the radar inbox, not the storage-less work queue", () => {
+    const item = group("Overview")?.items.find((i) => i.to === "/bulletin");
+    expect(item, "/bulletin must not be in the rail until its tables exist").toBeUndefined();
+    expect(labels("Overview")).toEqual(["Bulletin radar"]);
+    expect(group("Overview")?.items[0].to).toBe("/bulletin/radar");
+    // same gate as before — the swap changed the destination, not who can see it
+    expect(group("Overview")?.items[0].permissions).toEqual(["edit_own_post", "edit_any_post"]);
+  });
+
+  it("keeps the group itself, so the rail shape the other tests pin is unchanged", () => {
+    expect(NAV_GROUPS.map((g) => g.title)[0]).toBe("Overview");
+  });
+
+  it("renders the radar link and not the queue link for an editor", () => {
+    auth.permissions = ROLE.editor;
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("link", { name: /^Bulletin radar$/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Work queue$/ })).toBeNull();
+  });
+});

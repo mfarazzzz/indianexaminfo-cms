@@ -61,13 +61,16 @@ export function visibleNavGroups(permissions: string[]): NavGroup[] {
 // Exported for the nav tests; the component reads it exactly as before.
 export const NAV_GROUPS: NavGroup[] = [
   {
-    // Step 5: the bulletin is reachable but NOT the default screen yet. It
-    // becomes the home route only after bulletin_signals and
-    // bulletin_editor_state are promoted and applied (§g steps 3–4).
+    // R-6 (batch 22 finding, batch 23 item 7): the signal "Work queue" at /bulletin is
+    // NOT offered in the rail, because bulletin_signals and bulletin_editor_state do not
+    // exist in this database — the screen can only ever show an empty board whose four
+    // buttons fail on click. It stays reachable by URL and now says "not available yet"
+    // instead. The rail points at the radar inbox, which is backed by the applied
+    // radar_* tables. Restoring "Work queue" here is part of APPLY BULLETIN TABLES.
     title: "Overview",
     permissions: [P.EDIT_OWN_POST, P.EDIT_ANY_POST],
     items: [
-      { label: "Work queue", to: "/bulletin", icon: <Inbox size={ICON_SIZE} />, permissions: [P.EDIT_OWN_POST, P.EDIT_ANY_POST] },
+      { label: "Bulletin radar", to: "/bulletin/radar", icon: <Inbox size={ICON_SIZE} />, permissions: [P.EDIT_OWN_POST, P.EDIT_ANY_POST] },
     ],
   },
   {

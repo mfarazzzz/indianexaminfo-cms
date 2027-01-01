@@ -318,18 +318,25 @@ Legend: **shipped** = merged & live; **partial** = built, gated/not fully applie
    approved/applied yet", yet **20261129070407 bulletin_radar is APPLIED** (radar_* tables + 20 sources
    exist) `[SQL @2026-12-31]`. **Fixed 2026-12-31**: the comment now states the schema is applied and the
    collector is deployed v2 while all controls remain OFF. No behaviour change (`RADAR_LIVE` stays false).
-3. **exam_cucet_chandigarh — the live DB is ahead of the repo (batch 22, unresolved).**
+3. **exam_cucet_chandigarh — CLOSED 2027-01-01 (batch 23 item 1c).**
    `[SQL @2027-01-01]` `supabase_migrations.schema_migrations` contains version
    **20270101061453 exam_cucet_chandigarh**, and the row is live (`exams` 1 CUCET row, published, with
-   1 edition for 2027). But the file `supabase/migrations/20270101061453_exam_cucet_chandigarh.sql` is
-   **untracked in git** `[git status @2027-01-01]`, and its **own header line 8 says
-   "Status: DRAFT — NOT yet approved for publish; owner's explicit word required"** — plus it carries no
-   rule-11 approval quote. This phase did not apply it (its DB scope was SELECT-only), and
-   `git log --all -S 20270101061453` returns **0 commits** while `git grep -i cucet HEAD` returns **0
-   tracked files** `[git @2027-01-01]` — the string appears nowhere in committed history, so who applied
-   it and when is **UNKNOWN from repo evidence**. **Owner must
-   choose:** commit the file with a real approval header, or retire the row. Leaving it is the worst
-   option: the next clean checkout will not contain the migration the production DB has.
+   1 edition for 2027). The file `supabase/migrations/20270101061453_exam_cucet_chandigarh.sql` was
+   **untracked** and its header line 8 said "Status: DRAFT — NOT yet approved for publish", which was
+   false: the owner confirms in chat on 2027-01-01 that he asked for it (batch 23 prompt, item 1 —
+   "owner confirms he asked for it"). Resolution taken, on the owner's written instruction:
+   the header now reads **"Approved by the owner in chat on 2027-01-01 (exact words not preserved)"**
+   — no approval sentence was invented (rule 11 records the date and the channel, not words nobody
+   kept) — and the file is committed, so a fresh checkout contains the migration production has.
+   **Still UNKNOWN, and stated in the file header:** whether the applied statement is byte-identical
+   to the committed file. The MCP returned `code = 40504 message = call mcp tool timeout` for every
+   call in this session, so the applied `statements` array in
+   `supabase_migrations.schema_migrations` could not be read back. Only the file's
+   **comment lines** were edited (line 1 filename, line 8 status + 7 added note lines); the `DO $$`
+   block is byte-for-byte what was on disk before. Re-verify with one read-only SELECT when the MCP
+   answers, and re-hash: committed file SHA-256 (first 16) `0B321EAA442A6DFD`, 18,889 bytes.
+   The row also failed five no-invented-facts checks — see the guarded correction proposal
+   `20270101_cucet_honesty_fixes_PROPOSAL.sql` in the proposed list below (NOT applied).
 
 ### Approval ledger — every DB write applied (schema_migrations order) `[SQL @2026-12-31]`
 `who approved` = owner unless noted. `approval words on record` = where the verbatim owner approval is
@@ -337,7 +344,7 @@ stored in the repo (rule 11 requires this; historical rows mostly lack it).
 
 | Migration version | What it did | Who approved | Approval words recorded where |
 |---|---|---|---|
-| 20270101061453 exam_cucet_chandigarh | insert 1 published entrance exam (CUCET 2027) + 1 edition | **UNKNOWN — see conflict 3** | nowhere; the file is untracked and its header says DRAFT (rule 11 gap) |
+| 20270101061453 exam_cucet_chandigarh | insert 1 published entrance exam (CUCET 2027) + 1 edition | owner — **confirmed in chat 2027-01-01** (batch 23 prompt, item 1) | header of the committed file, worded exactly as the owner instructed: "Approved by the owner in chat on 2027-01-01 (exact words not preserved)". **The verbatim sentence is NOT on record — it was not preserved**; nobody invented one. Byte-equality of the applied statement vs the file: UNKNOWN (MCP `40504` timeout). See conflict 3. |
 | 20261231090212 article_samavesh_portal | insert 1 published blog_post (SAMAVESH) | owner (claimed) | **owner confirmation pending** — only commit-subject "(owner-approved)" `[9a35881]`; file header has none |
 | 20261231090123 article_up_rte_admission_2027_28 | insert 1 published blog_post (UP RTE) | owner (claimed) | **owner confirmation pending** — only commit-subject "(owner-approved)" `[9a35881]`; file header has none |
 | 20261231073532 article_up_cm_kamal | insert 1 published blog_post (CM-KAMAL) | owner | quoted in owner's task message: "I approve inserting and publishing exactly ONE article row for the UP CM-KAMAL Yojana article, through a guarded, idempotent data migration…" — **but not yet in the file header** (backfill under rule 11) |
@@ -367,8 +374,14 @@ in this session quotes the owner's approval words for these two; the only marker
 "(owner-approved)" commit-subject tag. Owner must state where/when they were approved.
 
 
-### Proposed, NOT applied (`supabase/proposed/` — **55** files `[Get-ChildItem @2027-01-01]`, was 49; SHA-256 first 16 hex `[file hash @2027-01-01]`)
+### Proposed, NOT applied (`supabase/proposed/` — **56** files `[Get-ChildItem @2027-01-01]`, was 55; SHA-256 first 16 hex `[file hash @2027-01-01]`)
 Owner-relevant pending proposals:
+- **NEW (batch 23 item 1d):** `20270101_cucet_honesty_fixes_PROPOSAL.sql` `C79F877C4A55A752` — the five
+  no-invented-facts corrections on the live CUCET row (D1 day-level dates the source never gave, all
+  three visible on the public page; D2 `exam-pattern.totalMarks = 0`; D3 year in `exams.name` vs the
+  evergreen rule; D4 `cycle_frequency='annual'`, which prints "Once a year" while the record describes
+  two phases; D5 the unsourced `nationality` sentence). One exam + one edition, guarded, idempotent,
+  ends in `ROLLBACK;`. Approval word suggested: **APPLY CUCET HONESTY FIXES**.
 - **NEW (batch 22, editor-modes design — none applied, every file ends in `ROLLBACK;`):**
   - `20270101_publish_gate_on_update_PROPOSAL.sql` `ED8E63D384AE724E` — finding **R-1**: a `BEFORE UPDATE`
     trigger (`assert_publish_transition`) gating the draft→published transition on `publish_post` /
@@ -407,9 +420,10 @@ Owner-relevant pending proposals:
 (The remaining ~43 are earlier superseded/foundation proposals; full list via
 `Get-ChildItem supabase/proposed`.)
 
-### Parked owner tasks (with repo evidence) — **re-ordered by impact, batch 22**
-- **Resolve conflict 3** — commit `20270101061453_exam_cucet_chandigarh.sql` with a real approval header,
-  or retire the live row. The production DB currently holds a migration the repo has never committed.
+### Parked owner tasks (with repo evidence) — **re-ordered by impact, batch 23**
+- **APPLY CUCET HONESTY FIXES** `[proposed 20270101_cucet_honesty_fixes_PROPOSAL.sql]` — the live CUCET
+  page currently prints three day-level dates nobody announced, "Once a year", and an unsourced
+  nationality line. Conflict 3 itself is closed (file committed with the owner's approval wording).
 - **R-1 publish gate** — `APPLY PUBLISH GATE ON UPDATE` `[proposed 20270101_publish_gate_on_update]`, or
   accept that any role with `edit_any_post` (including the planned content-intern) can publish a draft it
   did not create. `[SQL pg_policies @2027-01-01]` proves publish is gated on INSERT only.
@@ -442,6 +456,8 @@ Owner-relevant pending proposals:
 **Added by batch 22 (do not say them unless you mean the file above them):**
 `APPLY PUBLISH GATE ON UPDATE` (R-1), `APPLY VACANCY-EXAM LINK` (P-1), `APPLY LOOKUP RPC` (P-2),
 `APPLY USER PREFERENCES` (P-3, not needed for v1), `APPLY BULLETIN TABLES` (R-6),
+**`APPLY CUCET HONESTY FIXES`** (batch 23 item 1d — day-level dates, totalMarks 0, year in name,
+"Once a year", unsourced nationality),
 `BUILD EDITOR MODES` (starts phase 2 of the editor-modes task — a build word, not a DB word).
 `APPLY INTERN ROLE` is **NOT to be said yet** (no intern exists; §D). Cross-check: R2.5 proposal is
 still `NOT built` `[84ba560]`, so `R2.5 APPROVED` would unfreeze a frozen decision — confirm with owner.

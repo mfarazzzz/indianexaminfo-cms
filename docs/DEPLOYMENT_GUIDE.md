@@ -119,68 +119,28 @@ npm run preview
 
 ---
 
-## 4. Production Deployment (LEGACY — not used in production)
+## 4. Production Deployment (OBSOLETE — never run any of this)
 
-> **Not the live mechanism.** The real deploy is the Hostinger GitHub auto-deploy
-> in section 1b. This section (and `deploy-cms.sh`) documents the old
-> self-managed VPS path — manual `rsync`, `serve`, PM2, Nginx — kept for
-> reference only.
+> **Not the live mechanism, and not a procedure anymore.** The real deploy is the Hostinger
+> GitHub auto-deploy in section 1b: push to `main`, the host builds, the build log is the log.
+>
+> The self-managed VPS path this section used to document — global `pm2` + `serve`, `rsync` of
+> `dist/`, an `ecosystem.config.js` process, an Nginx site, and the `deploy-cms.sh` helper —
+> **does not exist on the live host**. `deploy-cms.sh` has since been deleted from the repo, and
+> `ecosystem.config.js` remains only as a stub marked obsolete. The command blocks are removed
+> deliberately: a copy-pasteable `pm2 restart` in a document invites someone to run it against a
+> server that has no pm2, and to believe a deploy succeeded because the command printed nothing.
 
-### 4.1 Server Requirements
+### 4.1 What the old server needed (history)
 
-- Linux server (Ubuntu 22.04+ recommended)
-- Node.js 20+ (for `serve` static server)
-- Nginx (reverse proxy + security headers)
-- PM2 (process management)
-- SSL certificate (Let's Encrypt)
+Ubuntu 22.04, Node 20+, Nginx with SSL, and a process manager for the `serve` static handler.
+None of these are operator-managed any more; the hosting platform owns them.
 
-### 4.2 Deployment Steps
+### 4.2 What the old sequence was (history, not instructions)
 
-```bash
-# On the server:
-
-# 1. Install global dependencies
-npm install -g pm2 serve
-
-# 2. Create deployment directory
-sudo mkdir -p /var/www/indianexaminfo-cms
-sudo chown $USER:$USER /var/www/indianexaminfo-cms
-
-# 3. Copy built files (from CI or manual build)
-rsync -avz dist/ user@server:/var/www/indianexaminfo-cms/dist/
-
-# 4. Copy PM2 config
-cp ecosystem.config.js /var/www/indianexaminfo-cms/
-
-# 5. Start with PM2
-cd /var/www/indianexaminfo-cms
-pm2 start ecosystem.config.js
-pm2 save
-pm2 startup  # Enable auto-start on reboot
-```
-
-### 4.3 PM2 Configuration
-
-```javascript
-// ecosystem.config.js
-module.exports = {
-  apps: [{
-    name: "indianexaminfo-cms",
-    script: "serve",
-    args: "dist -p 4000 -s --no-clipboard",
-    cwd: "/var/www/indianexaminfo-cms",
-    env: { NODE_ENV: "production" },
-    instances: 1,
-    autorestart: true,
-    max_restarts: 10,
-    restart_delay: 5000,
-    max_memory_restart: "256M",
-    log_date_format: "YYYY-MM-DD HH:mm:ss Z",
-    out_file: "/var/log/pm2/cms-out.log",
-    error_file: "/var/log/pm2/cms-error.log",
-  }],
-};
-```
+Build locally or in CI, `rsync` the `dist/` into `/var/www/indianexaminfo-cms/`, then start or
+reload it under pm2 and roll back with `mv dist dist-previous`. Stopped being true when the host
+took over building. To ship a change today: **push to `main`** (section 1b).
 
 ### 4.4 Nginx Configuration
 
@@ -297,8 +257,8 @@ Invoke-WebRequest https://admincms1.indianexaminfo.com/ -UseBasicParsing | Selec
 ```
 
 The sha in that tag must be the reverted commit. If it is not, the host build did not run or
-failed — read its log in the hosting panel. (§4 of this document keeps the retired VPS
-`mv dist dist-previous && pm2 restart` sequence, for reference only.)
+failed — read its log in the hosting panel. (§4 keeps the retired VPS sequence as history only; it
+has no commands to run.)
 
 ### Database Rollback
 
