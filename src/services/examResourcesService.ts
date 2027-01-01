@@ -21,9 +21,47 @@ export type ResourceKind =
   | "sample-paper"
   | "syllabus-pdf";
 
+/**
+ * The kinds the LIBRARY still accepts, and the two it no longer does.
+ *
+ * This mirrors the live database rule, it is not a preference: migration
+ * `20260920171736_close_exam_resources_to_previous_paper_and_study_material.sql` replaced
+ * `exam_resources_kind_check` with `CHECK (kind IN ('mock-test','sample-paper','syllabus-pdf'))`
+ * so that previous papers and study material have ONE home (the content-type page). The
+ * constraint is `NOT VALID`, which grandfathers rows that already existed but still rejects
+ * every NEW insert and every UPDATE that re-states a closed kind. The add-form and the
+ * edit-form used to offer the closed kinds anyway, so both failed with a raw Postgres
+ * check violation. The dropdown source is now the writable list; the closed kinds stay
+ * readable so the grandfathered rows do not disappear from the library.
+ */
 export const RESOURCE_KINDS: ResourceKind[] = [
-  "previous-paper", "study-material", "mock-test", "sample-paper", "syllabus-pdf",
+  "mock-test", "sample-paper", "syllabus-pdf",
 ];
+
+/** Read-only kinds: they exist in the table, they cannot be written any more. */
+export const LEGACY_RESOURCE_KINDS: ResourceKind[] = ["previous-paper", "study-material"];
+
+/** Every kind a stored row can carry — use this to GROUP what is already in the library. */
+export const ALL_RESOURCE_KINDS: ResourceKind[] = [...RESOURCE_KINDS, ...LEGACY_RESOURCE_KINDS];
+
+export function isWritableResourceKind(kind: ResourceKind): boolean {
+  return RESOURCE_KINDS.includes(kind);
+}
+
+/**
+ * assertWritableResourceKind — fail in the browser with a sentence an editor can act on,
+ * instead of sending a row the database will certainly reject. The message names where the
+ * content goes now, which is the whole reason the kind was closed.
+ */
+function assertWritableResourceKind(kind: ResourceKind): void {
+  if (!isWritableResourceKind(kind)) {
+    throw new Error(
+      `"${RESOURCE_KIND_LABELS[kind] ?? kind}" is no longer added to the resource library — since September 2026 ` +
+      `previous papers and study material live on the exam's content-type page, so the database rejects them here. ` +
+      `Pick one of: ${RESOURCE_KINDS.map((k) => RESOURCE_KIND_LABELS[k]).join(", ")}.`,
+    );
+  }
+}
 
 export const RESOURCE_KIND_LABELS: Record<ResourceKind, string> = {
   "previous-paper": "Previous Year Paper",
@@ -128,6 +166,8 @@ export async function listSyllabusPdfs(examId: string): Promise<ExamResource[]> 
 }
 
 export async function createResource(examId: string, input: ResourceInput): Promise<ExamResource> {
+  // Checked here so the editor gets a sentence instead of Postgres 23514.
+  assertWritableResourceKind(input.kind);
   const { data, error } = await db
     .from("exam_resources")
     .insert({
@@ -155,8 +195,24 @@ export async function createResource(examId: string, input: ResourceInput): Prom
 }
 
 export async function updateResource(id: string, input: Partial<ResourceInput>, expectedUpdatedAt?: string): Promise<ExamResource> {
+  // A closed kind only trips the database CHECK when it is (re)written. Grandfathered rows
+  // still carry one, and an editor who is only fixing that row's title or link must not be
+  // blocked by a value they did not change — so an unchanged kind is dropped from the
+  // payload, while a real change to a closed kind is refused with a clear message.
+  let kindToWrite = input.kind;
+  if (kindToWrite !== undefined && !isWritableResourceKind(kindToWrite)) {
+    const { data: stored, error: readError } = await db
+      .from("exam_resources")
+      .select("kind")
+      .eq("id", id)
+      .maybeSingle();
+    if (readError) throw readError;
+    if ((stored as { kind?: ResourceKind } | null)?.kind === kindToWrite) kindToWrite = undefined;
+    else assertWritableResourceKind(kindToWrite);
+  }
+
   const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
-  if (input.kind !== undefined) updates.kind = input.kind;
+  if (kindToWrite !== undefined) updates.kind = kindToWrite;
   if (input.year !== undefined) updates.year = input.year;
   if (input.stageLabel !== undefined) updates.stage_label = input.stageLabel;
   if (input.title !== undefined) updates.title = input.title;

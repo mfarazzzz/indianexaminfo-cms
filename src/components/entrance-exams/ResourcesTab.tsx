@@ -13,7 +13,7 @@ import { Plus, Trash2, Loader2, ExternalLink, Eye, EyeOff, Info } from "lucide-r
 import { toast } from "sonner";
 import {
   listResources, createResource, updateResource, deleteResource,
-  RESOURCE_KINDS, RESOURCE_KIND_LABELS,
+  RESOURCE_KINDS, RESOURCE_KIND_LABELS, ALL_RESOURCE_KINDS, isWritableResourceKind,
   type ExamResource, type ResourceKind, type ResourceInput,
 } from "@/services/examResourcesService";
 import { getErrorMessage } from "@/lib/utils";
@@ -27,7 +27,10 @@ interface ResourcesTabProps {
 }
 
 const EMPTY_FORM: ResourceInput = {
-  kind: "previous-paper", year: null, title: "", url: "",
+  // "mock-test", not "previous-paper": the database CHECK closed that kind in September 2026
+  // (migration 20260920171736) and the default used to be one of the rejected values, so an
+  // editor who just typed a title and a URL hit a check violation on the first save.
+  kind: "mock-test", year: null, title: "", url: "",
   language: "", stageLabel: "", paperType: "", sourceUrl: "", description: "",
   isPublished: true, displayOrder: 0,
 };
@@ -162,8 +165,9 @@ export function ResourcesTab({ examId }: ResourcesTabProps) {
     "sample-paper": "Sample Papers",
     "syllabus-pdf": "Syllabus PDFs",
   };
-  // Group by kind for display.
-  const byKind = RESOURCE_KINDS.map((k) => {
+  // Group by kind for display — ALL kinds, so a row the database grandfathers (a
+  // previous-paper added before the kind was closed) stays visible instead of vanishing.
+  const byKind = ALL_RESOURCE_KINDS.map((k) => {
     const items = resources.filter((r) => r.kind === k);
     return { kind: k, label: items.length === 1 ? RESOURCE_KIND_LABELS[k] : KIND_PLURAL[k], items };
   }).filter((g) => g.items.length > 0);
@@ -201,8 +205,21 @@ export function ResourcesTab({ examId }: ResourcesTabProps) {
               onChange={(e) => setForm({ ...form, kind: e.target.value as ResourceKind })}
               className="mt-1 w-full rounded border border-slate-300 px-2 py-1.5 text-sm"
             >
-              {RESOURCE_KINDS.map((k) => <option key={k} value={k}>{RESOURCE_KIND_LABELS[k]}</option>)}
+              {/* A grandfathered row still carries a closed kind; keep it selectable so the
+                  other fields on that row can be saved, but mark it as read-only. */}
+              {(RESOURCE_KINDS.includes(form.kind) ? RESOURCE_KINDS : [...RESOURCE_KINDS, form.kind]).map((k) => (
+                <option key={k} value={k}>
+                  {RESOURCE_KIND_LABELS[k]}{isWritableResourceKind(k as ResourceKind) ? "" : " (legacy - no longer added here)"}
+                </option>
+              ))}
             </select>
+            {!isWritableResourceKind(form.kind) && (
+              <p className="mt-1 text-xs text-amber-700">
+                Previous papers and study material moved to the exam&#39;s content-type page in
+                September 2026, so this kind cannot be newly added or switched to. Leaving it as
+                is still saves the other fields.
+              </p>
+            )}
           </label>
           <label className="text-sm">
             <span className="text-slate-600">Year (free — any year)</span>
