@@ -312,15 +312,23 @@ in this session quotes the owner's approval words for these two; the only marker
 "(owner-approved)" commit-subject tag. Owner must state where/when they were approved.
 
 
-### Proposed, NOT applied (`supabase/proposed/` — 48 files; SHA-256 first 16 hex `[file hash @2026-12-31]`)
+### Proposed, NOT applied (`supabase/proposed/` — 49 files; SHA-256 first 16 hex `[file hash @2027-01-01]`)
 Owner-relevant pending proposals:
 - `20261201_content_intern_scope_PROPOSAL.sql` `7F8A8745BF9F4125` (+ `_PROBE.sql` `F2964CECF7208C61`) — intern role
 - `20261128_audit_trail_PROPOSAL.sql` `59C96AA4EFD5E659` (+ `au1_audit_triggers.sql` `5F8DC4DBE9021C0F`) — audit trail
 - `20261108_nda_dates_PROPOSAL.sql` `7E085FB34C11DCF7` — **APPLY NDA DATES**
 - `20261120_nda_2027_edition_PROPOSAL.sql` `9BB03DCBD25EA95B` — NDA 2027 holder edition
-- `20261201_evergreen_names_PROPOSAL.sql` `678F5625933CF2B0` (+ `evergreen_names_DRYRUN.sql` `365A2E3ECB64A5F4`) — **APPLY EVERGREEN** (121 rows)
+- `20261201_evergreen_names_PROPOSAL.sql` `AC8C69F3A82986B1` (+ `evergreen_names_DRYRUN.sql` `365A2E3ECB64A5F4`) — **APPLY EVERGREEN** (121 rows).
+  Hash moved on 2027-01-01 (`678F5625933CF2B0` → this): STEP B0 adds a real backup table
+  `evergreen_names_backup_20261201` and the rollback now restores stored before-images
+  instead of re-deriving the year from `exam_editions.year`. Still NOT applied.
+- `20270101_seo_title_year_mismatch_PROPOSAL.sql` `038531EF1B704F1A` — **APPLY SEO TITLE FIXES**
+  (5 published rows whose stored `seo_title` advertises a year that is not the current edition
+  year; 0 overlap with the evergreen population, preflight + guard + forced-abort proof inside).
 - `20261124_footer_resources_PROPOSAL.sql` `B81B7C3EA61FC4C8` — **APPLY FOOTER RESOURCES**
-- `remove_test_exam_pages.sql` `743E11FF7E817711` — **REMOVE TEST PAGES** (5 zz-test exams)
+- `remove_test_exam_pages.sql` `A263FED1EED51C4E` — **REMOVE TEST PAGES** (5 zz-test exams).
+  Hash moved on 2027-01-01 (`743E11FF7E817711` → this): a refreshed read-only preflight block was
+  appended (counts re-measured, FK blast radius, archive alternative). The DELETE itself is unchanged.
 - `20261231_radar_upsc_feed_PROPOSAL.sql` `4B149EE038AEF854` — UPSC RSS (leads; nothing enabled)
 - `20261231_article_samavesh_portal.sql` `1C122E9D236BFAFE` (+ `.abort-proof.sql`) — **already applied**
   as 20261231090212; the proposed copy is the retained lineage, harmless.
@@ -340,7 +348,8 @@ Owner-relevant pending proposals:
 - Search Console import `[commit CMS d2016eb guard/confirm imports]` — owner to run.
 
 ### Owner approval words (exact strings expected; none to be said without the owner saying them)
-`APPLY FOOTER RESOURCES`, `APPLY NDA DATES`, `APPLY EVERGREEN`, `REMOVE TEST PAGES`, `R2.5 APPROVED`.
+`APPLY FOOTER RESOURCES`, `APPLY NDA DATES`, `APPLY EVERGREEN`, `REMOVE TEST PAGES`, `R2.5 APPROVED`,
+`APPLY SEO TITLE FIXES`.
 `APPLY INTERN ROLE` is **NOT to be said yet** (no intern exists; §D). Cross-check: R2.5 proposal is
 still `NOT built` `[84ba560]`, so `R2.5 APPROVED` would unfreeze a frozen decision — confirm with owner.
 
