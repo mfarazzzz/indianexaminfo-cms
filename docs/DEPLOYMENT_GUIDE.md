@@ -10,7 +10,7 @@
 |------------|-----|---------|
 | Development | `localhost:5173` | Local development with HMR |
 | Staging | `staging-cms.indianexaminfo.com` | Pre-production testing |
-| Production | `admincms1.indianexaminfo.com` | Live editorial system |
+| Production | `admincms.indianexaminfo.com` | Live editorial system. **Measured 2027-01-01:** this is the name that resolves (93.127.173.21, 88.222.243.66) and serves the current build; the `admincms1.…` name used throughout this repo's older docs does **not** resolve — see "Which host is canonical" below. |
 
 ---
 
@@ -25,11 +25,37 @@ there is no manual build/upload in normal operation.
 3. Track or re-run it on **Hostinger → Web Apps → your app → Deployments**, which
    has a **Redeploy** button.
 4. **A failed build leaves the previous successful build live** — a bad push does
-   not take `admincms1.indianexaminfo.com` down; it just does not go *current*.
+   not take the live admin (`admincms.indianexaminfo.com`) down; it just does not go *current*.
 
 **Node version and the exact build command Hostinger uses: `TODO`** — to be
 filled in from the owner's Hostinger screenshot. The `serve` / PM2 / Nginx /
 `rsync` procedure and `deploy-cms.sh` in section 4 are **legacy, not what runs**.
+
+### Which host is canonical — OWNER DECISION NEEDED
+
+The repo has always named `admincms1.indianexaminfo.com`: `src/config/site.ts` `SITE.cmsUrl`, the
+allow-list examples in `supabase/functions/ai-fill/index.ts` and `revalidate-frontend/index.ts`, and
+the sample nginx `server_name` in section 4. Measured 2027-01-01, that host is **gone at the DNS
+level** — `Resolve-DnsName admincms1.indianexaminfo.com -Server 8.8.8.8 -Type A` → *DNS name does not
+exist*, while `admincms.indianexaminfo.com` answers and serves `<meta name="build" content="7da9fc3…>`.
+
+The consequence is not cosmetic. The Edge Functions read their CORS allow-list from the
+`ALLOWED_ORIGINS` secret and **fail closed**, measured 2027-01-01 with an unauthenticated
+`OPTIONS` preflight against `functions/v1/ai-fill`:
+
+| `Origin` sent | Result |
+|---|---|
+| `https://admincms1.indianexaminfo.com` | 200 + `Access-Control-Allow-Origin` (but nobody can browser from a host with no DNS) |
+| `https://admincms.indianexaminfo.com` | **403, no `Access-Control-Allow-Origin`** |
+| `http://localhost:5177` | 200 + `Access-Control-Allow-Origin` |
+
+So AI Fill (and, by the same allow-list rule, `social-publish` and `revalidate-frontend`) is blocked
+by the browser for anyone using the live admin. Two ways out, owner's choice — **either** add
+`https://admincms.indianexaminfo.com` to `ALLOWED_ORIGINS` on the three functions (dashboard → Edge
+Functions → secrets, or `supabase secrets set`; no schema change, no migration), **or** restore the
+`admincms1` DNS record and serve the admin from it. Until one is done, do not rewrite
+`SITE.cmsUrl` to match reality: it is unused in `src/` (grep `SITE.cmsUrl` → definition only), so it
+would change nothing except the docs' claim about which host is authoritative.
 
 ### Verify what is live (no login, view-source)
 
@@ -40,7 +66,8 @@ The build injects a stamp into the served HTML head (`vite.config.ts` →
 <meta name="build" content="<sha> <clean|dirty> <iso time>" />
 ```
 
-- Open `view-source:https://admincms1.indianexaminfo.com` and search `name="build"`.
+- Open `view-source:https://admincms.indianexaminfo.com` (the resolving host, see above) and search `name="build"`.
+  From PowerShell: `curl.exe -s https://admincms.indianexaminfo.com/ | Select-String 'name="build"'`.
 - The `sha` is the commit Hostinger built; if it is not what you expect, the
   deploy is not current — check the Deployments page for a failed build.
 - `dirty` = uncommitted changes at build time; the build log also prints the
@@ -253,7 +280,7 @@ git push origin main    # the host builds and serves it
 Then confirm it landed, from outside, with no login:
 
 ```powershell
-Invoke-WebRequest https://admincms1.indianexaminfo.com/ -UseBasicParsing | Select-Object -ExpandProperty Content | Select-String -Pattern 'name="build" content="([^"]+)"'
+Invoke-WebRequest https://admincms.indianexaminfo.com/ -UseBasicParsing | Select-Object -ExpandProperty Content | Select-String -Pattern 'name="build" content="([^"]+)"'
 ```
 
 The sha in that tag must be the reverted commit. If it is not, the host build did not run or

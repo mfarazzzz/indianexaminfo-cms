@@ -1,6 +1,8 @@
 # Editor Smoke Checklist — 10 minutes, owner-run
 
-**Who runs this:** the owner, in his own logged-in CMS at `https://admincms1.indianexaminfo.com`.
+**Who runs this:** the owner, in his own logged-in CMS at `https://admincms.indianexaminfo.com`
+(the host that resolves as of 2027-01-01; `admincms1.…` is NXDOMAIN — see
+`docs/DEPLOYMENT_GUIDE.md §Which host is canonical`).
 **When:** after every push that touches `src/pages/**`, `src/services/**` or `src/components/**`.
 **Why this exists:** reading code cannot prove an editor works. Two of the three defects found in
 this audit (2026-12-31 → 2027-01-01) were invisible on screen — the menu editor looked fine right
@@ -18,7 +20,8 @@ database refuses. Both are caught in 20 seconds each by the steps below.
 4. If a step says *reload*, actually reload (F5). That is the point of several checks — the bug is
    that the screen lies until you reload.
 
-**Timing:** items 1–6 are the must-do half (≈5 min). Items 7–12 are the rest (≈5 min).
+**Timing:** items 1–6 are the must-do half (≈5 min). Items 7–12 are the rest (≈5 min). Item 13 is the
+batch-23 addition — run it whenever `/content/:id` changes.
 
 ---
 
@@ -172,6 +175,41 @@ until you reloaded.
    with a legacy name (`sarkari-naukri`, `board-university`), that was fixed 2027-01-01 — report it.
 4. Press **Cancel**, do not save the record.
 
+## 13. Article editor — phase 2 steps 0 + 1b (`/content/:id`)  ⏱ 4 min
+
+This is the only editor that changed in batch 23. Four checks, in order. Pick any existing
+article — do not create a row here.
+
+1. **Step 0 must be invisible.** Open the article. In the header action row there must be **no**
+   "Editor mode" control — step 0 ships Detailed only, so `ModeSwitch` renders nothing. In the
+   console: `Object.keys(localStorage).filter(k => k.startsWith('iei:cms:mode:'))` must be **empty**
+   (the mode is never written until a second mode exists). Then change one field and press Save —
+   the record must save exactly as it did before (payload extraction changes nothing).
+2. **The required-field gate refuses before the network.** Set **Status = Published**, type `TBD` as
+   a FAQ answer on the SEO tab, and leave one body `<img>` without `alt`. Press Save.
+   - **Must happen:** an amber panel — "2 things to fix before this can be saved:" — listing
+     *"1 FAQ answer has no fact in it — the site hides them…"* and *"1 image in the body has no alt
+     text — describe the image or remove it."* Clicking a line must jump to its tab (FAQ → SEO).
+   - **Must NOT happen:** DevTools → Network stays empty for the `content_posts` PATCH. A toast fires
+     with the first message. Switching Status back to Draft must let the same record save (the gate
+     only blocks publish-grade rules).
+3. **Stale write is refused, and auto-save stops.** Open the **same** article in a second tab.
+   Save in tab B, then change something in tab A and Save (or wait ~5 s for auto-save).
+   - **Must happen:** a red banner — "Save failed: This record changed since you opened it. Reload the
+     latest version before saving. Error id: CONTENT-SAVE-…" — and after that, tab A must **stop**
+     sending auto-save writes (watch Network for 10 s: nothing new). Reload tab A; the newer text is
+     there and a fresh Save succeeds.
+   - If tab A overwrote tab B, that is the batch-22 defect coming back — report it with the Error id.
+4. **Draft recovery offers, never applies.** Change the title, do **not** save, reload the page
+   (F5).
+   - **Must happen:** an amber box "Unsaved changes from this browser are available." with
+     **Restore draft** / **Discard** and a "Draft saved …" timestamp. **Restore draft** puts the typed
+     title back without writing; **Discard** clears it. After a real Save, a further reload must show
+     **no** box (the draft is deleted on success).
+   - If you restore a draft older than the row, the box says "This record changed after the browser
+     draft was made. Compare before restoring it." and the button reads **Restore anyway** — that is
+     the stale-draft flag working, not a bug.
+
 ---
 
 ## Clean-up (2 minutes — do not skip)
@@ -194,7 +232,7 @@ until you reloaded.
 
 For every ✗ line: **the step number, the exact toast text, and the Error id** if one is shown
 (`VACANCY-SAVE-…`, `EXAM-SAVE-…`, `PAGE-SAVE-…`, `BULLETIN-SAVE-…`, `RESOURCE-SAVE-…`,
-`SYLLABUS-UNIT-…`). **Note:** the Menu Manager, Categories and Quick add screens do **not** generate
+`SYLLABUS-UNIT-…`, and since batch 23 `CONTENT-SAVE-…` for the article editor). **Note:** the Menu Manager, Categories and Quick add screens do **not** generate
 Error ids — they show the raw message. For those, quote the whole sentence. A "no error shown but
 the data is wrong after reload" is the most important kind of report — say which screen and what you
 expected.

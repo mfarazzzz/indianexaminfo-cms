@@ -1,9 +1,18 @@
 # PROJECT_CONTEXT.md — single source of truth
 
-Last verified: **2027-01-01** — pass 3 (editor workability audit, read-only) against CMS commit
-**33eed90** (HEAD, **13** commits ahead of origin/main **4771c09**) and frontend **cfa45e0** (**2**
-commits ahead of origin/main **74bae7c**). New DB figures are `[SQL @2027-01-01]`: exams 405
-(398 published), editions 413 (403×2026, 5×2027), vacancies 361, content_posts 141, blog_posts 15.
+Last verified: **2027-01-01** — batch 23 close-out (editor modes phase 2 steps 0 + 1b built; items
+1–7 of the batch 23 prompt reported). The **owner** swept both working trees into one commit each and
+pushed: CMS **7da9fc3** ("fix", 2027-01-01 18:30:41 +0530, 41 files) and frontend **cfdf106** ("fix",
+18:31:01 +0530, 18 files) `[git @2027-01-01]`. Both repos are now clean and **0 commits ahead of
+origin/main** — nothing is left for the agent to push. Live build stamps measured the same evening:
+CMS `7da9fc3 dirty 2027-01-01T13:02:43Z` (**deployed**, at `admincms.indianexaminfo.com`) vs frontend
+`cfa45e0 dirty 2027-01-01T11:26:57Z` (**not yet redeployed** — the `/sarkari-naukri` phantom-year
+guard from cfdf106 is therefore committed, pushed and *not* live; `/sarkari-naukri/defence/nda-exam-2027`
+still answers 200 with a self-referencing canonical while `/admission/university-entrance/cucet-chandigarh-2027`
+already 308s). Previous pass 3 (editor workability audit, read-only) ran against CMS **33eed90** (13
+commits ahead of origin/main **4771c09**) and frontend **cfa45e0** (2 ahead of **74bae7c**). New DB
+figures are `[SQL @2027-01-01]`: exams 405 (398 published), editions 413 (403×2026, 5×2027),
+vacancies 361, content_posts 141, blog_posts 15.
 Earlier passes: pass 1 (DB/live) 2026-12-31 ~11:41 UTC against CMS **9a35881**; pass 2 (2026-12-31)
 added the JSON-LD/discovery audits, CI facts, approval ledger, radar v2 + footer/radar label
 corrections and the Article.image frontend fix. Older §E/§F figures keep their own `[SQL @time]` tag
@@ -31,7 +40,12 @@ guessed. Update this file at the end of every batch (see "How to keep this file 
 
 - **Public site**: `https://www.indianexaminfo.com` (apex redirects to www, 308)
   `[commit frontend 8dd9ffa]`, `[file: docs/content-drafts/up-rte-admission-2027-28/README.md]`
-- **CMS admin**: `https://admincms1.indianexaminfo.com` `[file: docs/design/bulletin-radar-deploy-kit.md §CMS origin]`
+- **CMS admin**: `https://admincms.indianexaminfo.com` — measured 2027-01-01, the only admin name that
+  resolves; `admincms1.indianexaminfo.com` (still written in `src/config/site.ts`, in the edge-function
+  `ALLOWED_ORIGINS` examples and in older docs) is **NXDOMAIN** `[DNS 8.8.8.8 @2027-01-01]`. Because the
+  functions fail closed on that allow-list, AI Fill / social-publish / revalidate-frontend are CORS-blocked
+  from the live host — `OPTIONS` preflight evidence and the two owner options are recorded once, in
+  `[file: docs/DEPLOYMENT_GUIDE.md §Which host is canonical]`.
 - **Supabase project ref**: `cwbhhcqsrbuoybeaondk`; URL `https://cwbhhcqsrbuoybeaondk.supabase.co`
   `[MCP list_edge_functions]`, `[file: deploy-kit]`
 - **Deploy path**: Hostinger auto-deploys `main` on push for both repos; a failed build keeps the
@@ -172,23 +186,37 @@ Legend: **shipped** = merged & live; **partial** = built, gated/not fully applie
 - Article-creation bug fix: unlinked article save (NULL into NOT NULL pillar/exam_entity_name) fixed by
   `[commit 02deb62]` + regression test `src/services/unifiedContentService.createArticle.test.ts`.
   `git branch -r --contains 02deb62` → **present in origin/main** `[git @2026-12-31]` (so a main-deploy
-  pipeline would include it). Whether the **live** CMS build was cut from it: **UNKNOWN from here** —
-  `admincms1.indianexaminfo.com` did not resolve on this workstation. Verifiable method (public, no
+  pipeline would include it). **ANSWERED 2027-01-01:** the live admin serves `<meta name="build" content="7da9fc3
+  dirty 2027-01-01T13:02:43Z">` `[curl @2027-01-01]` and `git merge-base --is-ancestor 02deb62 HEAD` passes,
+  so the deployed CMS does carry the fix. The method that settled it (public, no
   token): the CMS build stamps the commit into `<meta name="build">` (`<sha> <sync> <iso-time>`, via
-  the Vite `build-stamp` plugin / `src/config/buildStamp.ts`) — view-source the live admin and check that
-  sha is `02deb62` or a descendant.
+  the Vite `build-stamp` plugin / `src/config/buildStamp.ts`).
 - **Editor workability audit (batch 22, 2027-01-01)** — every editor enumerated and graded
   PASS/CODE/UNTESTED/MISSING, not by reading alone:
   `[file: docs/status/batch22-editor-workability-matrix.md]` (31 editors × 8 capabilities),
   `[file: qa/EDITOR_SMOKE_CHECKLIST.md]` (12 timed owner checks),
-  `[file: docs/design/editor-modes.md]` (the three-mode toggle design; **design only, not built** —
-  the owner has not said `BUILD EDITOR MODES`). Three silent breaks found and fixed, one test each,
+  `[file: docs/design/editor-modes.md]` (the three-mode toggle design; **design only, not built** at
+  batch 22 — the owner had not yet said `BUILD EDITOR MODES`; steps 0 + 1b were built in batch 23, see
+  the next bullet). Three silent breaks found and fixed, one test each,
   all local/unpushed: `[commit e8347e0]` the resource library offered kinds the CHECK rejects
   (`examResourcesService.kindConstraint.test.ts`, 7 tests); `[commit 394e233]` saving a menu deleted it
   instead of updating it (`menuService.saveOrder.test.ts`, 6); `[commit 33eed90]` the legacy `/exams`
   create path always failed because its default pillar violated `exams_pillar_entity_type_valid`
   (`examPillarConstraint.test.ts`, 12). Report-only findings R-1…R-6 in the matrix — R-1 (publish gated
   on INSERT but not UPDATE) has a trigger proposal, not a policy, because RLS cannot see the old row.
+- **Editor modes phase 2, steps 0 + 1b BUILT (batch 23, 2027-01-01)** — the owner's word
+  `BUILD EDITOR MODES` was said for these two steps only. Step 0: the article editor's payload moved
+  into one builder `[file: src/pages/unified-content/contentPayload.ts]` (byte-for-byte the old inline
+  object, proven against `git show HEAD:` and pinned by `contentPayload.test.ts`, 11 tests), plus the
+  mode vocabulary / per-user storage `[file: src/components/editor/mode/editorMode.ts]` (23 tests),
+  `EditorModeContext.tsx` (13) and `ModeSwitch.tsx` (14). Step 1b added the three missing affordances
+  to `/content/:id` — stale-write guard (`updateUnifiedContent(id, input, expectedUpdatedAt)`),
+  required-field gate (`src/lib/editor/contentRules.ts`, 24 tests) and draft recovery — 16 page tests
+  in `UnifiedContentEditorPage.safety.test.tsx` and 3 service tests. **Detailed mode only**; Guided and
+  Advanced are not started, R2.5 stays frozen, no DB change. Full state, scope notes and the owner's
+  guard ruling: `[file: docs/design/editor-modes.md §6.4, §9.1]`. Gates: CMS tsc clean, eslint 0 errors,
+  vitest **186 files / 2178 passed / 3 skipped** (baseline 175/2036/3), `vite build` ok; frontend tsc
+  clean, eslint 0 errors, vitest **88 files / 980 passed** `[runs @2027-01-01]`.
 
 ### 3. RBAC & security
 - Roles/permissions: RBAC permission slugs, `current_user_has_permission()`. Staff-read RLS applied:
@@ -421,14 +449,26 @@ Owner-relevant pending proposals:
 `Get-ChildItem supabase/proposed`.)
 
 ### Parked owner tasks (with repo evidence) — **re-ordered by impact, batch 23**
+- **Decide the CMS host, then unblock the edge functions** — `admincms1.indianexaminfo.com` is NXDOMAIN
+  (measured via 8.8.8.8 `[DNS @2027-01-01]`) while the admin is live on `admincms.indianexaminfo.com`, and
+  the functions' `ALLOWED_ORIGINS` still lists only the dead name: an `OPTIONS` preflight from the live
+  origin returns **403 with no `Access-Control-Allow-Origin`** `[curl @2027-01-01]`, so AI Fill,
+  social-publish and revalidate-frontend are browser-blocked in production. Fix is a secret, not a
+  migration: add `https://admincms.indianexaminfo.com` to `ALLOWED_ORIGINS` on the three functions (or
+  restore the DNS record). Evidence + both options: `[file: docs/DEPLOYMENT_GUIDE.md §Which host is canonical]`.
+- **Trigger the frontend deploy for `cfdf106`** — the push landed 2027-01-01 18:31 IST but the live stamp
+  was still `cfa45e0` when measured; the `/sarkari-naukri` phantom-year 308 is committed and not serving.
+  Hostinger → Web Apps → Redeploy, then re-read `<meta name="build">`. `[curl @2027-01-01]`
 - **APPLY CUCET HONESTY FIXES** `[proposed 20270101_cucet_honesty_fixes_PROPOSAL.sql]` — the live CUCET
   page currently prints three day-level dates nobody announced, "Once a year", and an unsourced
   nationality line. Conflict 3 itself is closed (file committed with the owner's approval wording).
 - **R-1 publish gate** — `APPLY PUBLISH GATE ON UPDATE` `[proposed 20270101_publish_gate_on_update]`, or
   accept that any role with `edit_any_post` (including the planned content-intern) can publish a draft it
   did not create. `[SQL pg_policies @2027-01-01]` proves publish is gated on INSERT only.
-- **`BUILD EDITOR MODES`** — the toggle design is complete and R2.5-independent
-  `[file: docs/design/editor-modes.md]`; step 0 (payload extraction, Detailed only) cannot change behaviour.
+- **Editor modes, the rest of the ladder** — `BUILD EDITOR MODES` **was said on 2027-01-01, for steps 0
+  and 1b only** (both landed, `[commit CMS 7da9fc3]`). Still unsaid for: step 1 (Guided on the record
+  pickers), the Advanced SEO mode, and extending the extraction to the other editors. Nothing here needs
+  a DB word; P-1/P-2/P-3/R-1 in the design doc stay proposals.
 - **Content to-dos that no code can fix:** top-20 vacancy dates + official links (0 of 361 have any
   `[SQL @2027-01-01]`); 15 real featured images with alt (`media` table is **empty**); FAQ/date depth on
   the 370 thin exam pages. `[commit CMS d9793e8 worklist]`.
@@ -458,17 +498,27 @@ Owner-relevant pending proposals:
 `APPLY USER PREFERENCES` (P-3, not needed for v1), `APPLY BULLETIN TABLES` (R-6),
 **`APPLY CUCET HONESTY FIXES`** (batch 23 item 1d — day-level dates, totalMarks 0, year in name,
 "Once a year", unsourced nationality),
-`BUILD EDITOR MODES` (starts phase 2 of the editor-modes task — a build word, not a DB word).
+`BUILD EDITOR MODES` (a build word, not a DB word — **said 2027-01-01 for phase 2 steps 0 and 1b only**,
+not for Guided/Advanced).
 `APPLY INTERN ROLE` is **NOT to be said yet** (no intern exists; §D). Cross-check: R2.5 proposal is
 still `NOT built` `[84ba560]`, so `R2.5 APPROVED` would unfreeze a frozen decision — confirm with owner.
 The editor-modes design **does not depend on R2.5** `[file: docs/design/editor-modes.md §12]`.
 
 ## G. Known gaps & risks (from the last live checks)
-- **The content/blog editor is the weakest link (batch 22, matrix row 9)** — `unifiedContentService.updateUnifiedContent`
-  has **no** `expectedUpdatedAt` (stale overwrite possible), `UnifiedContentEditorPage` has **no**
-  required-field guard and **no** draft recovery, and its free `status` select offers `published` with no
-  in-page permission check. Every other save path in the CMS has these three; this is the one the owner
-  uses daily. `[file: docs/status/batch22-editor-workability-matrix.md]`.
+- **The content/blog editor was the weakest link — three of four gaps CLOSED (batch 23 step 1b,
+  in origin/main `7da9fc3`).** What `[file: docs/status/batch22-editor-workability-matrix.md]` row 9
+  measured on 2027-01-01 was: `unifiedContentService.updateUnifiedContent` had **no** `expectedUpdatedAt`
+  (stale overwrite possible), `UnifiedContentEditorPage` had **no** required-field guard and **no** draft
+  recovery, and its free `status` select offers `published` with no in-page permission check. The first
+  three now exist (stale guard + conflict wording + autosave pause, `contentGateIssues`, `useLocalDraft`
+  banner — see §E.2). **Still open:** the fourth one — any role that can edit can set `published` in this
+  editor; the gate refuses to *publish* incomplete records but does not ask *who* may publish, and R-1
+  (publish gated on INSERT but not UPDATE) is a trigger proposal, not applied. Owner word needed: it is a
+  permission question (§D), not a code question.
+- **Frontend deploy for `cfdf106` had not landed when this was measured** — live stamp was still
+  `cfa45e0 dirty 2027-01-01T11:26:57Z` while the CMS had already built `7da9fc3`. Until the host builds
+  cfdf106, `/sarkari-naukri/{category}/{slug}-YYYY` keeps serving the base record at the phantom URL (200,
+  self-canonical) instead of 308ing. `[curl + <meta name="build"> @2027-01-01]`
 - **R-3 sanitisation** — 22 `dangerouslySetInnerHTML` sites in the frontend render CMS HTML unsanitised;
   `lib/sanitize.ts` declares an allowlist it never uses; `components/exam/sectionRenderers.tsx:307` has a
   local `safeHtml()` that sanitises nothing. `[file: indianexaminfo-frontend/lib/sanitize.ts]`.
